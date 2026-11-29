@@ -55,11 +55,11 @@ const FIELD_ACTIONS = new Set(['fSow', 'fShear', 'fSellWool', 'fSpin', 'fSellYar
 
   // Page-side helpers, all read-only except click(). Names resolve against the game's global scope.
   const view = () => page.evaluate(() => {
-    const world = document.getElementById('pageField').style.display === 'none' ? 'forest' : 'field';
+    const world = document.getElementById('pageField').hidden ? 'forest' : 'field';
     const ups = upgrades.filter(u => !isMaxed(u) && visible(u) && !busy(u) && (u.world !== 'field' || document.getElementById('tabField').offsetParent !== null)).map(u => ({
       id: u.id, name: nameOf(u), world: u.world || 'forest', price: prices(u), can: canBuy(u),
     }));
-    const btn = id => { const e = document.getElementById(id); return !!e && e.style.display !== 'none' && !e.disabled; };
+    const btn = id => { const e = document.getElementById(id); return !!e && !e.hidden && e.style.display !== 'none' && !e.disabled; };
     const actions = {};
     // An action only counts as available when it would actually do something (a human sees the toast otherwise).
     const useful = {
@@ -74,7 +74,7 @@ const FIELD_ACTIONS = new Set(['fSow', 'fShear', 'fSellWool', 'fSpin', 'fSellYar
     for (const id of Object.keys(useful)) actions[id] = btn(id) && useful[id] && (!isField(id) || fieldOpen);
     // Producer buttons that exist on screen at all (even if idle right now): a human only works toward goals they can see a way to reach.
     const shown = {};
-    for (const id of Object.keys(useful)) { const e = document.getElementById(id); shown[id] = !!e && e.style.display !== 'none' && (!isField(id) || fieldOpen); }
+    for (const id of Object.keys(useful)) { const e = document.getElementById(id); shown[id] = !!e && !e.hidden && e.style.display !== 'none' && (!isField(id) || fieldOpen); }
     const res = {};
     for (const k of ['wood', 'trees', 'coins', 'planks', 'furn', 'grass', 'fleece', 'wool', 'yarn', 'sweater', 'sheep', 'day']) res[k] = state[k];
     return { world, ups, actions, shown, res, level: lvl && typeof lvl === 'function' ? undefined : undefined, cap: capacity() };
