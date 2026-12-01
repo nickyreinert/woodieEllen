@@ -95,7 +95,7 @@ const level=()=>1+Math.floor(purchases()/3);
 const sfx=(()=>{
   let ctx=null,master=null,noiseBuf=null;
   // The generated mp3s are fetched at page load (no audio context needed) and decoded as soon as the context exists
-  const KEEP_OLD=new Set(['chop']);   // generated chop.mp3 sounded dull, the original sample stays
+  const KEEP_OLD=new Set();   // ids whose generated mp3 is ignored in favour of the base64 sample in assets/sounds.js
   const pre={};
   const preload=fetch('assets/audio/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(m=>Promise.all(Object.keys(m).filter(k=>m[k].type==='sfx'&&!KEEP_OLD.has(k)).map(k=>fetch('assets/audio/'+m[k].file,{cache:'no-cache'}).then(r=>r.ok?r.arrayBuffer():null).then(a=>{if(a)pre[k]=a}).catch(()=>{})))).catch(()=>{});
   const samples={},fromFile=new Set();   // fromFile: ids already replaced by a generated mp3, so a late base64 decode never overwrites them
