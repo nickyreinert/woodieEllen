@@ -170,7 +170,7 @@ const FIELD_HTML=`
   <div class="world-caption"><span>DEIN FELD</span><span><b id="flevel">LEVEL 1</b> · <span id="fday">TAG 1</span></span></div>
 </section>
 <section class="controls">
-  <div class="section-heading"><div><h2>Dein Feld</h2><p>Ein Schaf nach dem anderen.</p></div></div>
+  <div class="section-heading"><div><h2>Dein Feld</h2><p>Ein Schaf nach dem anderen.</p></div><div class="caps"><div class="cap" title="Weidekapazität: so viele Schafe passen auf die Weide"><span>Weide</span><i><b id="sheepFill"></b></i><em id="sheepTxt"></em></div><div class="cap" title="Graskapazität: so viel Gras passt ins Lager"><span>Gras</span><i><b id="grassFill"></b></i><em id="grassTxt"></em></div><div class="cap tick" title="Takt: Automatik arbeitet, sobald die Leiste leer ist"><span>Takt</span><i><b class="tickFill"></b></i></div></div></div>
   <div class="actions" id="factions">
     <button class="primary" id="fSow" title="Gras säen (Taste A)"><span>🌾</span><strong><i class="lbl">Gras säen </i>(A)</strong><small id="fSowInfo">gratis</small></button>
     <button id="fShear" title="Schafe scheren (Taste S)"><span>✂️</span><strong><i class="lbl">Scheren </i>(S)</strong><small id="fShearInfo"></small></button>
@@ -235,6 +235,7 @@ function renderField(){
   $('fgrassBox').hidden=!has;$('fsheepBox').hidden=!has;$('fwoolBox').hidden=!has;$('fyarnBox').hidden=!(has&&(state.yarn>0||state.spinneries>0||state.spinEdu>0));$('fsweaterBox').hidden=!(has&&(state.sweater>0||state.knitters>0||state.knitEdu>0));
   if(!has)return;
   $('rgrass').textContent=fmtN(state.grass);$('fsheep').textContent=fmtN(state.sheep);$('fwool').textContent=fmtN(state.wool);$('fyarn').textContent=fmtN(state.yarn);$('fsweater').textContent=fmtN(state.sweater);
+  setCap('sheep',state.sheep,sheepCap());setCap('grass',state.grass,grassCap());
   $('flevel').textContent='LEVEL '+fieldLevel();
   $('fday').textContent='TAG '+state.day;
   // actions: only unlocked ones are visible, details as short info plus tooltip
