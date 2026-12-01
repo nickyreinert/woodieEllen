@@ -1,0 +1,472 @@
+{
+  "chop": {
+    "file": "sfx/chop.mp3",
+    "type": "sfx",
+    "category": "forest",
+    "status": "existing",
+    "used": "Chop button (S); also quiet auto-chop each tick and as percussion in the automation song",
+    "prompt": "Single axe blow cutting into a tree trunk, sharp wooden thock followed by a short wood crack, dry, close microphone, no echo",
+    "duration": 1.2,
+    "loop": false
+  },
+  "plant": {
+    "file": "sfx/plant.mp3",
+    "type": "sfx",
+    "category": "forest",
+    "status": "existing",
+    "used": "Plant button (A), both worlds",
+    "prompt": "Small sapling pressed into soft soil, gentle earthy thud plus a soft rustle of leaves, short magical sparkle at the end, cozy game sound",
+    "duration": 1.2,
+    "loop": false
+  },
+  "sellWood": {
+    "file": "sfx/sellWood.mp3",
+    "type": "sfx",
+    "category": "trade",
+    "status": "existing",
+    "used": "Sell wood button (D)",
+    "prompt": "Few wooden logs dropped onto a cart with a dull wooden clunk, then two bright coins clinking, short and satisfying",
+    "duration": 1,
+    "loop": false
+  },
+  "sell": {
+    "file": "sfx/sell.mp3",
+    "type": "sfx",
+    "category": "trade",
+    "status": "existing",
+    "used": "EVERY sale: wood, planks, furniture, wool, yarn, sweaters; also auto sales and mute toggle",
+    "prompt": "Bright coin jingle, a handful of gold coins clinking and settling into a pile, pleasant, short and satisfying, game sell sound",
+    "duration": 1,
+    "loop": false
+  },
+  "saw": {
+    "file": "sfx/saw.mp3",
+    "type": "sfx",
+    "category": "forest",
+    "status": "existing",
+    "used": "Sawmill cut button (F); percussion in the automation song",
+    "prompt": "Hand saw or small sawmill blade cutting through a wooden board, one stroke, rasping and rhythmic, short",
+    "duration": 1,
+    "loop": false
+  },
+  "hammer": {
+    "file": "sfx/hammer.mp3",
+    "type": "sfx",
+    "category": "forest",
+    "status": "existing",
+    "used": "Craft furniture button (H); percussion in the automation song",
+    "prompt": "Carpenter hammer hitting a nail three times in quick succession, sharp wooden knocks, workshop, dry",
+    "duration": 1.2,
+    "loop": false
+  },
+  "siren": {
+    "file": "sfx/siren.mp3",
+    "type": "sfx",
+    "category": "alert",
+    "status": "existing",
+    "used": "Robot uprising warning (30 s countdown)",
+    "prompt": "Retro industrial alarm siren, two-tone warning beep repeating, slightly robotic and urgent, game alert",
+    "duration": 3,
+    "loop": false
+  },
+  "buy": {
+    "file": "sfx/buy.mp3",
+    "type": "sfx",
+    "category": "ui",
+    "status": "existing",
+    "used": "Buying an upgrade; also the Not-Aus (panic) button",
+    "prompt": "Warm natural purchase sound: a soft wooden mallet tap on a wooden block followed by a gentle coin dropping into a leather pouch, cozy and satisfying, short, dry, no chimes, no bells, no synth, no sparkle",
+    "duration": 1,
+    "loop": false
+  },
+  "levelUp": {
+    "file": "sfx/levelUp.mp3",
+    "type": "sfx",
+    "category": "ui",
+    "status": "existing",
+    "used": "Level up / study finished",
+    "prompt": "Gentle warm ascending chime melody on a soft glockenspiel and music box, a few rounded notes ending in a tender shimmering sparkle, soothing and rewarding, no brass, no fanfare, no gong, low intensity",
+    "duration": 1.5,
+    "loop": false
+  },
+  "error": {
+    "file": "sfx/error.mp3",
+    "type": "sfx",
+    "category": "ui",
+    "status": "existing",
+    "used": "Conveneint, calm but warning sound indicating an invalid action (nothing to sell, storage full, not enough resources)",
+    "prompt": "Soft negative UI buzz, short low dull thud-bonk, gentle not-allowed feedback, not harsh",
+    "duration": 0.6,
+    "loop": false
+  },
+  "reset": {
+    "file": "sfx/reset.mp3",
+    "type": "sfx",
+    "category": "ui",
+    "status": "existing",
+    "used": "Game reset",
+    "prompt": "Soft descending harp glissando slowly fading out, like a tiny music box winding down, gentle wistful and warm, quiet, no sweep, no synth",
+    "duration": 1.2,
+    "loop": false
+  },
+  "event": {
+    "file": "sfx/event.mp3",
+    "type": "sfx",
+    "category": "alert",
+    "status": "existing",
+    "used": "Random disaster (fire, pests, thieves) and sheep-field event",
+    "prompt": "Deep soft bass drum thud with a warm low hum underneath, a clearly audible worried sting that something went wrong, full and rounded, medium loud, no harsh sound",
+    "duration": 1.4,
+    "loop": false
+  },
+  "snip": {
+    "file": "sfx/snip.mp3",
+    "type": "sfx",
+    "category": "field",
+    "status": "existing",
+    "used": "Shear sheep button",
+    "prompt": "Two light soft scissor snips cutting wool, gentle and crisp but not sharp, cozy, quiet",
+    "duration": 0.7,
+    "loop": false
+  },
+  "whirr": {
+    "file": "sfx/whirr.mp3",
+    "type": "sfx",
+    "category": "field",
+    "status": "existing",
+    "used": "Spin wool into yarn button",
+    "prompt": "Old spinning wheel whirring up to speed, soft wooden mechanical hum, wool thread spinning, short",
+    "duration": 1.2,
+    "loop": false
+  },
+  "knit": {
+    "file": "sfx/knit.mp3",
+    "type": "sfx",
+    "category": "field",
+    "status": "existing",
+    "used": "Knit sweater button",
+    "prompt": "Knitting needles clicking quickly three times, soft wooden-plastic ticks, cozy",
+    "duration": 1,
+    "loop": false
+  },
+  "bleat": {
+    "file": "sfx/bleat.mp3",
+    "type": "sfx",
+    "category": "field",
+    "status": "existing",
+    "used": "Field event; hungry sheep in the automation song",
+    "prompt": "Single sheep bleating, cute and soft, low volume, outdoor meadow, close, no background noise",
+    "duration": 1.2,
+    "loop": false
+  },
+  "ui_click": {
+    "file": "sfx/ui_click.mp3",
+    "type": "sfx",
+    "category": "ui",
+    "status": "new",
+    "used": "Tab / world switch, toggles (music, autos)",
+    "prompt": "Soft wooden UI click, tiny and pleasant, short tap",
+    "duration": 0.5,
+    "loop": false
+  },
+  "ui_unlock": {
+    "file": "sfx/ui_unlock.mp3",
+    "type": "sfx",
+    "category": "ui",
+    "status": "new",
+    "used": "A locked button/feature becomes available (gate)",
+    "prompt": "Small magical unlock chime, a latch clicking open followed by a soft glittering rising tone",
+    "duration": 1.2,
+    "loop": false
+  },
+  "tree_grown": {
+    "file": "sfx/tree_grown.mp3",
+    "type": "sfx",
+    "category": "forest",
+    "status": "new",
+    "used": "Sapling matures into a tree",
+    "prompt": "Tiny magical growth sound, soft leaf rustle and a gentle rising pop, a sapling suddenly becoming a tree",
+    "duration": 1.2,
+    "loop": false
+  },
+  "tree_fall": {
+    "file": "sfx/tree_fall.mp3",
+    "type": "sfx",
+    "category": "forest",
+    "status": "new",
+    "used": "Tree felled by automation (alternative to chop)",
+    "prompt": "Tree falling slowly in a forest, soft creaking, gentle rustling branches and a muffled dull thud, calm, no violent crack",
+    "duration": 2,
+    "loop": false
+  },
+  "fire": {
+    "file": "sfx/fire.mp3",
+    "type": "sfx",
+    "category": "alert",
+    "status": "new",
+    "used": "Event: fire in the wood storage",
+    "prompt": "Cozy fireplace, close-up recording of a log fire crackling and popping in a fireplace, warm steady wood crackle, a few clear pops, no wind, no whoosh",
+    "duration": 2.5,
+    "loop": false
+  },
+  "pests": {
+    "file": "sfx/pests.mp3",
+    "type": "sfx",
+    "category": "alert",
+    "status": "new",
+    "used": "Event: vermin eating the wood",
+    "prompt": "Close-up recording of many beetles and woodworms gnawing and scratching inside dry wood, clearly audible crunchy chewing and tiny skittering, dry and detailed, no music",
+    "duration": 2,
+    "loop": false
+  },
+  "thieves": {
+    "file": "sfx/thieves.mp3",
+    "type": "sfx",
+    "category": "alert",
+    "status": "new",
+    "used": "Event: thieves steal coins",
+    "prompt": "Close-up recording of a leather coin purse being snatched: quick cloth rustle, a heavy handful of coins jingling and clinking inside the bag, then light fast footsteps running away on dirt, playful cartoon heist, clearly audible and detailed",
+    "duration": 2,
+    "loop": false
+  },
+  "shield_block": {
+    "file": "sfx/shield_block.mp3",
+    "type": "sfx",
+    "category": "alert",
+    "status": "new",
+    "used": "Event hit absorbed by a protection badge",
+    "prompt": "Soft protective shimmer with a gentle wooden tap, a warm magical bubble absorbing a hit, quiet and reassuring, no metal clang",
+    "duration": 0.8,
+    "loop": false
+  },
+  "robot_rampage": {
+    "file": "sfx/robot_rampage.mp3",
+    "type": "sfx",
+    "category": "alert",
+    "status": "new",
+    "used": "Robot uprising damage actually happens",
+    "prompt": "original 1990s personal computer iconic startup sound, Microsoft Windows 95 boot-up jingle",
+    "duration": 2,
+    "loop": false
+  },
+  "robot_stop": {
+    "file": "sfx/robot_stop.mp3",
+    "type": "sfx",
+    "category": "alert",
+    "status": "new",
+    "used": "Not-Aus pressed in time",
+    "prompt": "Nostalgic 1990s personal computer shutdown jingle, a gentle descending synth chord melody fading out with a soft final chime, calm and slightly wistful, original melody, soft and rounded",
+    "duration": 1.8,
+    "loop": false
+  },
+  "world_switch": {
+    "file": "sfx/world_switch.mp3",
+    "type": "sfx",
+    "category": "ui",
+    "status": "new",
+    "used": "Switching between forest and field",
+    "prompt": "Changing a page in a book.",
+    "duration": 1,
+    "loop": false
+  },
+  "sheep_happy": {
+    "file": "sfx/sheep_happy.mp3",
+    "type": "sfx",
+    "category": "field",
+    "status": "new",
+    "used": "Sheep herd grows / well fed",
+    "prompt": "Two or three sheep bleating happily at once, gentle meadow, cute",
+    "duration": 1.5,
+    "loop": false
+  },
+  "day_new": {
+    "file": "sfx/day_new.mp3",
+    "type": "sfx",
+    "category": "ui",
+    "status": "new",
+    "used": "New day (every 60 s)",
+    "prompt": "Cuckoo bird greeting cuck-coo",
+    "duration": 1.5,
+    "loop": false
+  },
+  "amb_forest": {
+    "file": "ambience/amb_forest.mp3",
+    "type": "sfx",
+    "category": "ambience",
+    "status": "new",
+    "used": "Forest world background, looped, under the music",
+    "prompt": "Immersive forest ambience, close and full recording, steady rustling leaves and wind moving through tree crowns, clearly audible birdsong nearby, rich and present, loud and detailed, no voices, no music, seamless loop",
+    "duration": 30,
+    "loop": true
+  },
+  "amb_field": {
+    "file": "ambience/amb_field.mp3",
+    "type": "sfx",
+    "category": "ambience",
+    "status": "new",
+    "used": "Field world background, looped, under the music",
+    "prompt": "Immersive open meadow ambience, close and full recording, steady breeze moving through tall grass, clearly audible birdsong and crickets, sheep bells jingling softly nearby with an occasional bleat, rich and present, loud and detailed, no voices, no music, seamless loop",
+    "duration": 30,
+    "loop": true
+  },
+  "amb_bees": {
+    "file": "ambience/amb_bees.mp3",
+    "type": "sfx",
+    "category": "ambience",
+    "status": "new",
+    "used": "Bee world background, looped",
+    "prompt": "Immersive summer meadow ambience, steady gentle buzzing of many bees close by, soft insect hum, warm light breeze through flowers, rich and present, no voices, no music, seamless loop",
+    "duration": 30,
+    "loop": true
+  },
+  "sow_flowers": {
+    "file": "sfx/sow_flowers.mp3",
+    "type": "sfx",
+    "category": "ui",
+    "status": "new",
+    "used": "Sowing flowers (bee world, A)",
+    "prompt": "Handful of flower seeds scattered onto soft soil, gentle earthy patter and a soft rustle, cozy game sound, short",
+    "duration": 1.2,
+    "loop": false
+  },
+  "nectar_collect": {
+    "file": "sfx/nectar_collect.mp3",
+    "type": "sfx",
+    "category": "ui",
+    "status": "new",
+    "used": "Collecting nectar (bee world, S)",
+    "prompt": "Soft bee wing flutter and a gentle sticky dripping sound of nectar into a small bucket, short, close microphone, cozy",
+    "duration": 1.2,
+    "loop": false
+  },
+  "centrifuge": {
+    "file": "sfx/centrifuge.mp3",
+    "type": "sfx",
+    "category": "ui",
+    "status": "new",
+    "used": "Spinning honey (bee world, F)",
+    "prompt": "Honey extractor centrifuge spinning up, smooth rising whirr with thick liquid sloshing, short, close microphone",
+    "duration": 1.5,
+    "loop": false
+  },
+  "honey_sell": {
+    "file": "sfx/honey_sell.mp3",
+    "type": "sfx",
+    "category": "trade",
+    "status": "new",
+    "used": "Selling honey (bee world, G)",
+    "prompt": "Thick honey glugging into a glass jar followed by two bright coin clinks, short and satisfying, cozy game sound",
+    "duration": 1,
+    "loop": false
+  },
+  "jar_fill": {
+    "file": "sfx/jar_fill.mp3",
+    "type": "sfx",
+    "category": "ui",
+    "status": "new",
+    "used": "Filling jars (bee world, H)",
+    "prompt": "Glass jar being filled with honey, then a metal lid screwed on with a soft pop and click, short, close microphone",
+    "duration": 1.2,
+    "loop": false
+  },
+  "bear_attack": {
+    "file": "sfx/bear_attack.mp3",
+    "type": "sfx",
+    "category": "alert",
+    "status": "new",
+    "used": "Event: bear raids the hives",
+    "prompt": "Heavy bear growl and clumsy crashing of wooden boxes, honey squelching, short comic menace, game sound",
+    "duration": 2,
+    "loop": false
+  },
+  "wasp_takeover": {
+    "file": "sfx/wasp_takeover.mp3",
+    "type": "sfx",
+    "category": "alert",
+    "status": "new",
+    "used": "Event: hostile wasp takeover",
+    "prompt": "Angry swarm of wasps buzzing aggressively, loud menacing insect swarm rising and fading, game alert",
+    "duration": 2,
+    "loop": false
+  },
+  "varroa": {
+    "file": "sfx/varroa.mp3",
+    "type": "sfx",
+    "category": "alert",
+    "status": "new",
+    "used": "Event: varroa mite",
+    "prompt": "Sickly low insect buzz stuttering and fading out, unsettling dry rattling, short, game alert",
+    "duration": 1.5,
+    "loop": false
+  },
+  "study_apidologie": {
+    "file": "sfx/study_apidologie.mp3",
+    "type": "sfx",
+    "category": "ui",
+    "status": "new",
+    "used": "Study finished: opens the bee world",
+    "prompt": "Short cheerful office jingle with a soft bell and a tiny group of bees buzzing in tune, light and playful, no brass",
+    "duration": 2,
+    "loop": false
+  },
+  "queen_coup": {
+    "file": "sfx/queen_coup.mp3",
+    "type": "sfx",
+    "category": "alert",
+    "status": "new",
+    "used": "Bee world: queen's coup (30 s warning)",
+    "prompt": "Regal but angry bee queen piping, a rising dramatic buzz crescendo with a tiny fanfare, comic menace, game alert",
+    "duration": 3,
+    "loop": false
+  },
+  "strike_chant": {
+    "file": "sfx/strike_chant.mp3",
+    "type": "sfx",
+    "category": "alert",
+    "status": "new",
+    "used": "Event: swarm strike",
+    "prompt": "Crowd of bees buzzing in a rhythmic protest chant, low humming in unison, comic, short",
+    "duration": 2.5,
+    "loop": false
+  },
+  "meeting": {
+    "file": "sfx/meeting.mp3",
+    "type": "sfx",
+    "category": "ui",
+    "status": "new",
+    "used": "Corp: calling a meeting",
+    "prompt": "Office meeting room sound, chairs scraping, a pen click and a short polite murmur of voices, no clear words, short",
+    "duration": 1.2,
+    "loop": false
+  },
+  "stamp": {
+    "file": "sfx/stamp.mp3",
+    "type": "sfx",
+    "category": "trade",
+    "status": "new",
+    "used": "Corp: synergies cashed in",
+    "prompt": "Rubber stamp thump on paper followed by a cash register ka-ching, short, office, game sound",
+    "duration": 1,
+    "loop": false
+  },
+  "corp_found": {
+    "file": "sfx/corp_found.mp3",
+    "type": "sfx",
+    "category": "ui",
+    "status": "new",
+    "used": "Corp: company founded",
+    "prompt": "Short corporate jingle with a soft chime, a coffee machine gurgle and a tiny applause, light and playful, no brass",
+    "duration": 2.5,
+    "loop": false
+  },
+  "amb_corp": {
+    "file": "ambience/amb_corp.mp3",
+    "type": "sfx",
+    "category": "ambience",
+    "status": "new",
+    "used": "Corp world background, looped",
+    "prompt": "Quiet open-plan office ambience, soft air conditioning hum, distant keyboard typing, faint murmur of voices, occasional phone ring far away, no music, seamless loop",
+    "duration": 30,
+    "loop": true
+  }
+}

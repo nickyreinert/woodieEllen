@@ -1,6 +1,6 @@
 # Playtest simulator
 
-Plays the game in headless Chromium with a human-like click model on a virtual clock (Playwright clock), so an hour of play takes about 3 minutes.
+Plays all four worlds (forest, field, bees, corp) in headless Chromium with a human-like click model on a virtual clock (Playwright clock), so an hour of play takes about 3 minutes.
 
     node tools/playtest/sim.js --minutes 60 --profile focused --seed 1 --out report.json
 
@@ -11,3 +11,6 @@ Human model: alternates active and away phases; while active clicks at 3 to 5 cl
 Report fields: `pageErrors`, `totals`, `firstPurchaseOfEach`, `longestGapsBetweenPurchases`, `humanStalls` (20 s or longer with nothing to do), `snapshots` (every 30 s), `purchases`.
 
 The sub agent that interprets the reports is defined in `.claude/agents/game-balance-tester.md`.
+
+
+Setup without touching the repo: `npm install playwright-core` in any folder, add a `node_modules/playwright/index.js` shim that re-exports it and launches the installed Chrome via `executablePath`, then run with `NODE_PATH=<folder>/node_modules node tools/playtest/sim.js ...`. A 240 minute run takes several minutes.

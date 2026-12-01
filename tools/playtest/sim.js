@@ -30,10 +30,23 @@ const between = ([a, b]) => a + rng() * (b - a);
 // resource -> actions that produce it, by world
 const PRODUCE = {
   wood: ['chop', 'plant'], planks: ['cut'], furn: ['craft'],
-  coins: ['sell', 'sellFurn', 'sellWood', 'fSellSwe', 'fSellYarn', 'fSellWool'],
+  coins: ['sell', 'sellFurn', 'sellWood', 'fSellSwe', 'fSellYarn', 'fSellWool', 'bSellNectar', 'bSellHoney', 'bSellJars', 'cSell', 'cSellSlide', 'cSellStrat'],
   grass: ['fSow'], fleece: ['fShear'], wool: ['fShear'], yarn: ['fSpin'], sweater: ['fKnit'],
+  flowers: ['bSow'], store: ['bGather'], nectar: ['bGather'], honey: ['bSpin'], jars: ['bFill'],
+  syn: ['cMeet'], folien: ['cSlide'], strat: ['cStrat'],
 };
-const FIELD_ACTIONS = new Set(['fSow', 'fShear', 'fSellWool', 'fSpin', 'fSellYarn', 'fKnit', 'fSellSwe']);
+// What a producer consumes: a human who needs yarn also shears and spins when the wool is missing
+const NEEDS = { planks: ['wood'], furn: ['planks'], wool: ['fleece'], yarn: ['wool'], sweater: ['yarn'], honey: ['nectar'], jars: ['honey'], nectar: ['store'], folien: ['syn'], strat: ['folien'] };
+const chain = (r, seen = new Set()) => { if (seen.has(r)) return []; seen.add(r); return [...(PRODUCE[r] || []), ...(NEEDS[r] || []).flatMap(n => chain(n, seen))]; };
+// Buttons per world; a world is open once its tab is visible
+const ACTIONS = {
+  forest: ['plant', 'chop', 'sellWood', 'cut', 'sell', 'craft', 'sellFurn'],
+  field: ['fSow', 'fShear', 'fSellWool', 'fSpin', 'fSellYarn', 'fKnit', 'fSellSwe'],
+  bees: ['bSow', 'bGather', 'bSellNectar', 'bSpin', 'bSellHoney', 'bFill', 'bSellJars'],
+  corp: ['cMeet', 'cSell', 'cSlide', 'cSellSlide', 'cStrat', 'cSellStrat'],
+};
+const TAB = { forest: '#tabForest', field: '#tabField', bees: '#tabBees', corp: '#tabCorp' };
+const worldOf = id => Object.keys(ACTIONS).find(w => ACTIONS[w].includes(id));
 
 (async () => {
   const browser = await chromium.launch();
@@ -55,8 +68,9 @@ const FIELD_ACTIONS = new Set(['fSow', 'fShear', 'fSellWool', 'fSpin', 'fSellYar
 
   // Page-side helpers, all read-only except click(). Names resolve against the game's global scope.
   const view = () => page.evaluate(() => {
-    const world = document.getElementById('pageField').hidden ? 'forest' : 'field';
-    const ups = upgrades.filter(u => !isMaxed(u) && visible(u) && !busy(u) && (u.world !== 'field' || document.getElementById('tabField').offsetParent !== null)).map(u => ({
+    const world = document.getElementById('topbar').dataset.w || 'forest';
+    const tabOpen = { forest: true, field: document.getElementById('tabField').offsetParent !== null, bees: document.getElementById('tabBees').offsetParent !== null, corp: document.getElementById('tabCorp').offsetParent !== null };
+    const ups = upgrades.filter(u => !isMaxed(u) && visible(u) && !busy(u) && tabOpen[u.world || 'forest']).map(u => ({
       id: u.id, name: nameOf(u), world: u.world || 'forest', price: prices(u), can: canBuy(u),
     }));
     const btn = id => { const e = document.getElementById(id); return !!e && !e.hidden && e.style.display !== 'none' && !e.disabled; };
@@ -67,21 +81,22 @@ const FIELD_ACTIONS = new Set(['fSow', 'fShear', 'fSellWool', 'fSpin', 'fSellYar
       sellWood: state.wood >= 1, cut: state.wood >= 1, sell: state.planks >= 1, craft: state.planks >= 1, sellFurn: state.furn >= 1,
       fSow: state.grass < grassCap(), fShear: state.fleece >= 1, fSellWool: state.wool >= 1, fSpin: state.wool >= 1,
       fSellYarn: state.yarn >= 1, fKnit: state.yarn >= 1, fSellSwe: state.sweater >= 1,
+      bSow: state.flowers < flowerCap(), bGather: state.store >= 1, bSellNectar: state.nectar >= 1, bSpin: state.nectar >= 1,
+      bSellHoney: state.honey >= 1, bFill: state.honey >= 1, bSellJars: state.jars >= 1,
+      cMeet: true, cSell: state.syn >= 1, cSlide: state.syn >= 1, cSellSlide: state.folien >= 1, cStrat: state.folien >= 1, cSellStrat: state.strat >= 1,
     };
-    // The field world is locked until its tab shows up.
-    const fieldOpen = document.getElementById('tabField').offsetParent !== null;
-    const isField = id => id.startsWith('f');
-    for (const id of Object.keys(useful)) actions[id] = btn(id) && useful[id] && (!isField(id) || fieldOpen);
+    const idWorld = id => ['forest', 'field', 'bees', 'corp'].find(w => ({ forest: 'plant chop sellWood cut sell craft sellFurn', field: 'fSow fShear fSellWool fSpin fSellYarn fKnit fSellSwe', bees: 'bSow bGather bSellNectar bSpin bSellHoney bFill bSellJars', corp: 'cMeet cSell cSlide cSellSlide cStrat cSellStrat' }[w]).split(' ').includes(id));
+    for (const id of Object.keys(useful)) actions[id] = btn(id) && useful[id] && tabOpen[idWorld(id)];
     // Producer buttons that exist on screen at all (even if idle right now): a human only works toward goals they can see a way to reach.
     const shown = {};
-    for (const id of Object.keys(useful)) { const e = document.getElementById(id); shown[id] = !!e && !e.hidden && e.style.display !== 'none' && (!isField(id) || fieldOpen); }
+    for (const id of Object.keys(useful)) { const e = document.getElementById(id); shown[id] = !!e && !e.hidden && e.style.display !== 'none' && tabOpen[idWorld(id)]; }
     const res = {};
-    for (const k of ['wood', 'trees', 'coins', 'planks', 'furn', 'grass', 'fleece', 'wool', 'yarn', 'sweater', 'sheep', 'day']) res[k] = state[k];
-    return { world, ups, actions, shown, res, level: lvl && typeof lvl === 'function' ? undefined : undefined, cap: capacity() };
+    for (const k of ['wood', 'trees', 'coins', 'planks', 'furn', 'grass', 'fleece', 'wool', 'yarn', 'sweater', 'sheep', 'hives', 'flowers', 'store', 'nectar', 'honey', 'jars', 'syn', 'folien', 'strat', 'day']) res[k] = state[k];
+    return { world, tabOpen, ups, actions, shown, res, level: lvl && typeof lvl === 'function' ? undefined : undefined, cap: capacity() };
   });
   const click = id => page.evaluate(i => document.getElementById(i).click(), id);
   const buy = id => page.evaluate(i => { const u = upgrades.find(x => x.id === i); if (!canBuy(u)) return false; buy(u); return true; }, id);
-  const setWorld = w => page.click(w === 'field' ? '#tabField' : '#tabForest');
+  const setWorld = w => page.click(TAB[w]);
 
   const snapshots = [], purchases = [], stalls = [];
   let t = 0, nextClick = 0, nextReact = 0, nextSnap = 0;
@@ -100,8 +115,12 @@ const FIELD_ACTIONS = new Set(['fSow', 'fShear', 'fSellWool', 'fSpin', 'fSellYar
     const total = u => Object.values(u.price).reduce((a, b) => a + b, 0);
     // Cheapest goal the human can see a way to progress. Goals needing a resource with no visible producer yet
     // (e.g. planks before the carpentry is bought) are skipped.
-    const reachable = u => Object.keys(u.price).every(r => v.res[r] >= u.price[r] || (PRODUCE[r] || []).some(id => v.shown[id]));
-    const target = [...v.ups].filter(reachable).sort((a, b) => total(a) - total(b))[0];
+    const reachable = u => Object.keys(u.price).every(r => v.res[r] >= u.price[r] || chain(r).some(id => v.shown[id]));
+    // The human works on one open world at a time (rotating every 90 s), so every world gets played
+    const openWorlds = Object.keys(v.tabOpen).filter(w => v.tabOpen[w]);
+    const focus = openWorlds[Math.floor(t / 90000) % openWorlds.length];
+    const cheapest = list => list.filter(reachable).sort((a, b) => total(a) - total(b))[0];
+    const target = cheapest(v.ups.filter(u => u.world === focus)) || cheapest(v.ups);
 
     if (t >= nextSnap) {
       nextSnap += 30000;
@@ -130,11 +149,11 @@ const FIELD_ACTIONS = new Set(['fSow', 'fShear', 'fSellWool', 'fSpin', 'fSellYar
     if (t < nextClick) continue;
     nextClick = t + (1000 / P.cps) * (0.6 + rng() * 0.8);
     const short = target ? Object.keys(target.price).filter(r => v.res[r] < target.price[r]) : ['coins'];
-    const wanted = (short.length ? short : ['coins']).flatMap(r => PRODUCE[r] || []);
-    const pick = wanted.find(id => v.actions[id] && (FIELD_ACTIONS.has(id) ? 'field' : 'forest') === v.world);
+    const wanted = (short.length ? short : ['coins']).flatMap(r => chain(r));
+    const pick = wanted.find(id => v.actions[id] && worldOf(id) === v.world);
     if (pick) { await click(pick); stallStart = null; continue; }
     const other = wanted.find(id => v.actions[id]);
-    if (other) { await setWorld(FIELD_ACTIONS.has(other) ? 'field' : 'forest'); await page.clock.runFor(800); t += 800; continue; }
+    if (other) { await setWorld(worldOf(other)); await page.clock.runFor(800); t += 800; continue; }
     // nothing the human can do: waiting on automation. Record how long.
     if (stallStart === null) stallStart = t;
     if (t - stallStart >= 20000 && !stalls.find(s => s.start === stallStart / 1000)) stalls.push({ start: stallStart / 1000, waitingFor: target ? target.id : null, short });
