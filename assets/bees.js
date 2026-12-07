@@ -204,6 +204,7 @@ const BEES_HTML=`
 <section class="world beesworld" id="beesWorld" aria-label="Deine Imkerei">
   <div class="sky"><span class="sun">☀</span><span class="cloud cloud1">☁</span><span class="cloud cloud2">☁</span></div>
   <div class="fhills"></div>
+  <div class="skyline fsky" id="bskyline"></div>
   <div class="fgrass" id="bmeadow"></div>
   <div class="barn" id="hive"></div>
   <div class="flock swarm" id="swarm"></div>

@@ -85,3 +85,4 @@
 .fences{pointer-events:auto}
 /* Background animations */
 .amb{position:absolute;left:0;top:0;pointer-events:none;line-height:1;white-space:nowrap;will-change:transform}
+.skyline.fsky{left:30%;right:3%;bottom:30%;justify-content:center}

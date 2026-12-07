@@ -169,6 +169,7 @@ const FIELD_HTML=`
 <section class="world fieldworld" id="fieldWorld" aria-label="Dein Feld">
   <div class="sky"><span class="sun">☀</span><span class="cloud cloud1">☁</span><span class="cloud cloud2">☁</span></div>
   <div class="fhills"></div>
+  <div class="skyline fsky" id="fskyline"></div>
   <div class="fgrass" id="fgrass"></div>
   <div class="barn" id="barn"></div>
   <div class="flock" id="flock"></div>

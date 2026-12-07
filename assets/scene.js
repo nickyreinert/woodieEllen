@@ -25,13 +25,20 @@ function renderLager(){
   if(el.dataset.k!==key){el.dataset.k=key;el.innerHTML=lagerSvg(n,fill)}
 }
 
-// --- Forest horizon: one small building per owned business, bigger the more you own ---
-const SKYLINE=[['carpentry','🏭','Sägewerk'],['carpenters','🛖','Tischlerei'],['mills','🚛','Holzhandel'],['dealers','🏬','Baumarkt'],['furnShop','🏢','Möbelhaus'],['stall','🏪','Marktstand'],['ads','🪧','Werbeagentur']];
+// --- Horizon of every world: one small building per owned business, bigger the more you own ---
+const SKYLINES={
+  skyline:[['carpentry','🏭','Sägewerk'],['carpenters','🛖','Tischlerei'],['mills','🚛','Holzhandel'],['dealers','🏬','Baumarkt'],['furnShop','🏢','Möbelhaus'],['stall','🏪','Marktstand'],['ads','🪧','Werbeagentur']],
+  fskyline:[['halls','🏚️','Wollhalle'],['spinneries','🏭','Spinnerei'],['knitters','🧶','Strickerei'],['fdealers','🛒','Wollhändlerin'],['fmarket','🏪','Wollmarkt'],['restaurant','🍽️','Restaurant'],['adField','🪧','Werbeagentur']],
+  bskyline:[['nhalls','🏚️','Nektarhalle'],['centrifuges','🏭','Schleuderei'],['fillers','🫙','Abfüllerei'],['bdealers','🛒','Honig-Händlerin'],['bmarket','🏦','Honigbörse'],['luxus','💎','Premiumlinie'],['adBees','🪧','Werbeagentur']],
+  cskyline:[['regions','🏢','Regionalbüros'],['brM','🏬','Möbelhäuser'],['brF','🛍️','Modehäuser'],['brC','☕','Cafés'],['meetRoom','🏛️','Meeting-Ort'],['moon','🚀','Mond-Projekt']]
+};
 function renderSkyline(){
-  const root=$('skyline');if(!root)return;
-  const key=SKYLINE.map(b=>Math.min(state[b[0]]||0,10)).join(',');if(root.dataset.k===key)return;root.dataset.k=key;
-  root.replaceChildren();
-  for(const [k,icon,name] of SKYLINE){const n=state[k]||0;if(n<1)continue;const el=document.createElement('span');el.textContent=icon;el.style.fontSize=(15+Math.min(n,10)*1.4)+'px';el.title=name+(n>1?' ×'+n:'');root.appendChild(el)}
+  for(const id in SKYLINES){
+    const root=$(id);if(!root)continue;const list=SKYLINES[id];
+    const key=list.map(b=>Math.min(state[b[0]]||0,10)).join(',');if(root.dataset.k===key)continue;root.dataset.k=key;
+    root.replaceChildren();
+    for(const [k,icon,name] of list){const n=state[k]||0;if(n<1)continue;const el=document.createElement('span');el.textContent=icon;el.style.fontSize=(15+Math.min(n,10)*1.4)+'px';el.title=name+(n>1?' ×'+n:'');root.appendChild(el)}
+  }
 }
 
 // --- Labels in the scenes ("Holzfällerinnen ×7") are hidden; their text becomes the tooltip of the group ---

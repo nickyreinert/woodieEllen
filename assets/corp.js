@@ -152,6 +152,7 @@ const CORP_HTML=`
 <section class="world corpworld" id="corpWorld" aria-label="Deine Konzernzentrale">
   <div class="sky"><span class="sun">☀</span><span class="cloud cloud1">☁</span><span class="cloud cloud2">☁</span></div>
   <div class="fhills"></div>
+  <div class="skyline fsky" id="cskyline"></div>
   <div class="fgrass" id="cground"></div>
   <div class="barn" id="csite"></div>
   <div class="fcrew" id="ccrew"></div>
