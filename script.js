@@ -45,12 +45,12 @@ const upgrades=[
 {id:'adPlanks',name:'Agentur-Umschulung: Bretter',icon:'🎓',req:()=>state.ads>0,msg:'Die Agentur wirbt jetzt auch für Bretter.',count:()=>state.adPlanks,tiers:[{lvl:6,c:800,desc:'Die Agentur lernt Bretter („Bretter, die die Welt bedeuten“). Die Werbung wirkt jetzt auch auf Bretter'}]},
 {id:'adFurn',name:'Agentur-Umschulung: Möbel',icon:'🎓',req:()=>state.ads>0,msg:'Die Agentur wirbt jetzt auch für Möbel.',count:()=>state.adFurn,tiers:[{lvl:17,c:15000,desc:'Die Agentur lernt Möbel („Sitzt. Passt. Wackelt kaum.“). Die Werbung wirkt jetzt auch auf Möbel'}]},
 {id:'tischler',name:'Sägewerk-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! Oben im Forstbetrieb: „Brett sägen“ (Taste F).',count:()=>state.tischler,tiers:[
-  {lvl:5,c:400,desc:'Schaltet „Brett sägen“ frei: 10 Holz → 2 Bretter pro Klick'},
+  {lvl:5,c:400,desc:'„Brett sägen“ (auch ohne Sägewerk): 10 Holz → 2 Bretter pro Klick'},
   {lvl:12,c:4000,desc:'Brett sägen: 40 Holz → 8 Bretter pro Klick'},
   {lvl:20,c:40000,desc:'Brett sägen: 200 Holz → 40 Bretter pro Klick'}]},
 {id:'carpenters',name:'Tischlerei',desc:'Baut automatisch 1 Möbel pro Takt aus 4 Brettern, abschaltbar',base:3500,scale:1.7,max:20,icon:'🪚',res:'coins',count:()=>state.carpenters,minLevel:16},
 {id:'moebel',name:'Möbelbau-Weiterbildung',icon:'🛠️',msg:'Weiterbildung abgeschlossen! „Möbel bauen“ (Taste H) ist jetzt freigeschaltet.',count:()=>state.moebel,tiers:[
-  {lvl:18,c:12000,desc:'Schaltet „Möbel bauen“ frei: 8 Bretter → 2 Möbel pro Klick'},
+  {lvl:18,c:12000,desc:'„Möbel bauen“ (auch ohne Tischlerei): 8 Bretter → 2 Möbel pro Klick'},
   {lvl:26,c:120000,desc:'Möbel bauen: 40 Bretter → 10 Möbel pro Klick'},
   {lvl:34,c:1200000,desc:'Möbel bauen: 200 Bretter → 50 Möbel pro Klick'}]},
 {id:'windbreak',name:'Windbrecher',desc:'Schützt vor Sturm (−70 % Schaden)',base:8,scale:1,icon:'🌬️',res:'planks',count:()=>state.windbreak,minLevel:6,max:1,unlock:'Gefahr im Wald! Schutzbauten sind verfügbar.'},
@@ -412,9 +412,9 @@ $('mute').addEventListener('click',()=>{state.muted=state.muted?0:1;save();rende
 // Hand selling is possible from the start (wood 1.0, planks 4.0); the Marktstand only improves the price, which then fluctuates every minute.
 // Händlerruf raises the amount per click. Holzhandel (wood), Baumarkt (planks) and Möbelhaus (furniture) sell automatically while their toggle is on.
 const PLANT_N=[1,3,10,30];
-const SELL_PLANKS=[10,30,100,300],SELL_WOOD=[20,60,200,600],SELL_FURN=[5,15,50,150],CRAFT=[[8,2],[40,10],[200,50]];
+const SELL_PLANKS=[10,30,100,300],SELL_WOOD=[20,60,200,600],SELL_FURN=[5,15,50,150],CRAFT=[[4,1],[8,2],[40,10],[200,50]];
 // Actions appear only once they are unlocked (true = hidden); pressing the key of a hidden action does nothing
-const LOCK={sellWood:()=>!(state.wood>0||state.coins>0||state.mills>0||state.workers>1||state.foresters>0||state.storage>0||state.axe>0),cut:()=>!state.tischler,sell:()=>!(state.planks>0||state.carpentry>0||state.tischler>0),craft:()=>!state.moebel,sellFurn:()=>!(state.furn>0||state.carpenters>0||state.moebel>0)};
+const LOCK={sellWood:()=>!(state.wood>0||state.coins>0||state.mills>0||state.workers>1||state.foresters>0||state.storage>0||state.axe>0),cut:()=>!(state.tischler||state.carpentry),sell:()=>!(state.planks>0||state.carpentry>0||state.tischler>0),craft:()=>!(state.moebel||state.carpenters),sellFurn:()=>!(state.furn>0||state.carpenters>0||state.moebel>0)};
 const gate=id=>LOCK[id]();
 const wasLocked={};
 function renderLocks(){
@@ -426,9 +426,9 @@ function renderLocks(){
   $('actions').dataset.n=n;
   const set=(id,text,tip)=>{$(id+'Info').textContent=text;$(id).title=tip};
   const pl=pPlank.toFixed(1).replace('.',',');
-  if(!LOCK.cut())set('cut',CUT[state.tischler-1][0]+' → '+CUT[state.tischler-1][1],'Brett sägen (Taste F): '+CUT[state.tischler-1][0]+' Holz → '+CUT[state.tischler-1][1]+' Bretter');
+  if(!LOCK.cut())set('cut',CUT[state.tischler][0]+' → '+CUT[state.tischler][1],'Brett sägen (Taste F): '+CUT[state.tischler][0]+' Holz → '+CUT[state.tischler][1]+' Bretter');
   if(!LOCK.sell())set('sell',SELL_PLANKS[state.trader]+' à '+pl+adTag('forest','planks'),'Bretter verkaufen (Taste G): '+SELL_PLANKS[state.trader]+' Bretter à '+pl+' Münzen');
-  if(!LOCK.craft())set('craft',CRAFT[state.moebel-1][0]+' → '+CRAFT[state.moebel-1][1],'Möbel bauen (Taste H): '+CRAFT[state.moebel-1][0]+' Bretter → '+CRAFT[state.moebel-1][1]+' Möbel');
+  if(!LOCK.craft())set('craft',CRAFT[state.moebel][0]+' → '+CRAFT[state.moebel][1],'Möbel bauen (Taste H): '+CRAFT[state.moebel][0]+' Bretter → '+CRAFT[state.moebel][1]+' Möbel');
   if(!LOCK.sellFurn())set('sellFurn',SELL_FURN[state.trader]+' à '+pFurn.toFixed(0)+adTag('forest','furn'),'Möbel verkaufen (Taste J): '+SELL_FURN[state.trader]+' Möbel à '+pFurn.toFixed(0)+' Münzen');
 }
 let pWood=1,pPlank=4,pFurn=24,sellLocked=false,woodLocked=false,furnLocked=false,craftLocked=false;
@@ -441,10 +441,11 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
 $('ambVol').addEventListener('input',e=>{state.ambVol=Math.min(1,Math.max(0,e.target.value/100));sfx.amb(true);save()});
 $('autoMusic').addEventListener('click',()=>{state.music=state.music?0:1;sfx.uiClick();render();save()});
 // Manual sawing (needs Sägewerk-Weiterbildung): wood -> planks per click, 1 s cooldown
-const CUT=[[10,2],[40,8],[200,40]];
+// Index 0 = without training (button comes with the Sägewerk / Tischlerei): one tick of the building per click
+const CUT=[[5,1],[10,2],[40,8],[200,40]];
 let cutLocked=false;
-$('cut').addEventListener('click',()=>{if(gate('cut')||cutLocked)return;const [w,p]=CUT[state.tischler-1];if(state.wood<w){sfx.error();toast('Zu wenig Holz: '+w+' nötig.');return}state.wood-=w;state.planks+=p;sfx.saw();cutLocked=true;$('cut').classList.add('cooling');setTimeout(()=>{cutLocked=false;$('cut').classList.remove('cooling')},1000);render();save()});
-$('craft').addEventListener('click',()=>{if(gate('craft')||craftLocked)return;const [pl,fu]=CRAFT[state.moebel-1];if(state.planks<pl){sfx.error();toast('Zu wenig Bretter: '+pl+' nötig.');return}state.planks-=pl;state.furn+=fu;sfx.hammer();craftLocked=true;$('craft').classList.add('cooling');setTimeout(()=>{craftLocked=false;$('craft').classList.remove('cooling')},1000);render();save()});
+$('cut').addEventListener('click',()=>{if(gate('cut')||cutLocked)return;const [w,p]=CUT[state.tischler];if(state.wood<w){sfx.error();toast('Zu wenig Holz: '+w+' nötig.');return}state.wood-=w;state.planks+=p;sfx.saw();cutLocked=true;$('cut').classList.add('cooling');setTimeout(()=>{cutLocked=false;$('cut').classList.remove('cooling')},1000);render();save()});
+$('craft').addEventListener('click',()=>{if(gate('craft')||craftLocked)return;const [pl,fu]=CRAFT[state.moebel];if(state.planks<pl){sfx.error();toast('Zu wenig Bretter: '+pl+' nötig.');return}state.planks-=pl;state.furn+=fu;sfx.hammer();craftLocked=true;$('craft').classList.add('cooling');setTimeout(()=>{craftLocked=false;$('craft').classList.remove('cooling')},1000);render();save()});
 $('sellFurn').addEventListener('click',()=>{if(gate('sellFurn')||furnLocked)return;const n=Math.min(Math.floor(state.furn),SELL_FURN[state.trader]);if(n<1){sfx.error();toast('Keine Möbel zum Verkaufen.');return}state.furn-=n;state.coins+=n*pFurn;sfx.sellFurn();toast(n+' Möbel verkauft: +'+Math.floor(n*pFurn)+' Münzen');furnLocked=true;$('sellFurn').classList.add('cooling');setTimeout(()=>{furnLocked=false;$('sellFurn').classList.remove('cooling')},2000/adSales('forest','furn'));render();save()});
 // Keyboard: the home row A S D F G H J K runs through the actions in button order; action keys repeat while held (every 150 ms; locked or cooling-down buttons are skipped).
 // The frame needs one click before it receives keys; each press is applied immediately.

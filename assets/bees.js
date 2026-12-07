@@ -13,7 +13,8 @@ const bSowN=()=>[1,3,10,30][state.bsower];
 // Flower seed is bought while sowing: one portion (5 flowers) costs FLOWER_PRICE coins, Gärtnerinnen pay it too
 const FLOWER_PRICE=5;
 const NECT_N=[20,60,200,600],HONEY_N=[10,30,100,300],JAR_N=[5,15,50,150];
-const BSPIN=[[10,2],[40,8],[200,40]],BFILL=[[8,2],[40,10],[200,50]];
+// Index 0 = without training (button comes with the Schleuderei / Abfüllerin): one tick of the building per click
+const BSPIN=[[5,1],[10,2],[40,8],[200,40]],BFILL=[[4,1],[8,2],[40,10],[200,50]];
 const spinBonus=()=>1+0.04*state.centTool;
 let pNectar=3,pHoney=18,pJar=100,bLastWage=0,bLastNet=0,bFed=1;
 function beesRefreshPrices(){const s=SORT_MULT[Math.min(state.bsort,7)]*LABEL_MULT[Math.min(state.blabel,3)];pNectar=3;pHoney=(state.bmarket?24+Math.random()*6:18)*s;pJar=(state.bmarket?130+Math.random()*40:100)*s*LUX_MULT[Math.min(state.luxus,8)]}
@@ -53,7 +54,7 @@ const BEES_UPGRADES=[
   {lvl:10,c:5000000,desc:'Sammeln: bis zu 100 Nektar pro Klick'},
   {lvl:18,c:50000000,desc:'Sammeln: bis zu 300 Nektar pro Klick'}]},
 {world:'bees',id:'schlEdu',name:'Schleuder-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Honig schleudern“ (Taste F) ist jetzt freigeschaltet.',count:()=>state.schlEdu,tiers:[
-  {lvl:5,c:500000,desc:'Schaltet „Honig schleudern“ frei: 10 Nektar → 2 Honig pro Klick'},
+  {lvl:5,c:500000,desc:'„Honig schleudern“ (auch ohne Schleuderei): 10 Nektar → 2 Honig pro Klick'},
   {lvl:12,c:5000000,desc:'Honig schleudern: 40 Nektar → 8 Honig pro Klick'},
   {lvl:20,c:50000000,desc:'Honig schleudern: 200 Nektar → 40 Honig pro Klick'}]},
 {world:'bees',id:'centrifuges',name:'Schleuderei',desc:'Macht aus 5 Nektar 1 Honig pro Takt, abschaltbar',base:1200000,scale:1.8,max:18,icon:'🌀',res:'coins',count:()=>state.centrifuges,minLevel:4},
@@ -61,7 +62,7 @@ const BEES_UPGRADES=[
 // Abfüllerei
 {world:'bees',id:'fillers',name:'Abfüllerin einstellen',desc:'Füllt automatisch 4 Honig in 1 Glas pro Takt, abschaltbar',base:9000000,scale:1.7,max:20,icon:'🫙',res:'coins',count:()=>state.fillers,minLevel:10},
 {world:'bees',id:'fillEdu',name:'Abfüll-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Gläser abfüllen“ (Taste H) ist jetzt freigeschaltet.',count:()=>state.fillEdu,tiers:[
-  {lvl:8,c:800000,desc:'Schaltet „Gläser abfüllen“ frei: 8 Honig → 2 Gläser pro Klick'},
+  {lvl:8,c:800000,desc:'„Gläser abfüllen“ (auch ohne Abfüllerin): 8 Honig → 2 Gläser pro Klick'},
   {lvl:14,c:8000000,desc:'Gläser abfüllen: 40 Honig → 10 Gläser pro Klick'},
   {lvl:22,c:80000000,desc:'Gläser abfüllen: 200 Honig → 50 Gläser pro Klick'}]},
 {world:'bees',id:'bsort',name:'Honigsorte',names:['Akazienhonig','Lindenhonig','Waldhonig','Manuka-Honig','Goldhonig','Platinhonig','Mondhonig'],icon:'🍯',pres:'honey',count:()=>state.bsort,tiers:[
@@ -186,7 +187,7 @@ function beesRoll(){
   state.bEvNext=now+300000;
 }
 
-const BLOCK={bSellNectar:()=>!(state.nectar>0||state.beekeepers>0||state.nhalls>0),bSpin:()=>!state.schlEdu,bSellHoney:()=>!(state.honey>0||state.centrifuges>0||state.schlEdu>0),bFill:()=>!state.fillEdu,bSellJars:()=>!(state.jars>0||state.fillers>0||state.fillEdu>0)};
+const BLOCK={bSellNectar:()=>!(state.nectar>0||state.beekeepers>0||state.nhalls>0),bSpin:()=>!(state.schlEdu||state.centrifuges),bSellHoney:()=>!(state.honey>0||state.centrifuges>0||state.schlEdu>0),bFill:()=>!(state.fillEdu||state.fillers),bSellJars:()=>!(state.jars>0||state.fillers>0||state.fillEdu>0)};
 const bgate=id=>BLOCK[id]&&BLOCK[id]();
 const BKEYMAP={k:'bPanic',a:'bSow',s:'bGather',d:'bSellNectar',f:'bSpin',g:'bSellHoney',h:'bFill',j:'bSellJars',1:'autoNectar',2:'autoBSpin',3:'autoBFill',4:'autoBDeal'};
 const BHOLDABLE=['bSow','bGather','bSellNectar','bSpin','bSellHoney','bFill','bSellJars'];
@@ -236,9 +237,9 @@ function beesInit(){
   on('bSow',()=>{const room=flowerCap()-state.flowers;if(room<=0){sfx.error();toast('Die Wiese blüht schon überall.');return}const p=Math.min(bSowN(),Math.ceil(room/5),Math.floor(state.coins/FLOWER_PRICE));if(p<1){sfx.error();toast('Zu wenig Münzen: eine Portion Blumensamen kostet '+FLOWER_PRICE+' Münzen.');return}state.coins-=p*FLOWER_PRICE;state.flowers=Math.min(flowerCap(),state.flowers+5*p);sfx.sowFlowers();render();save()});
   on('bGather',()=>{const take=Math.min(Math.floor(state.store),bGatherAmt());if(take<1){sfx.error();toast('Die Völker haben noch keinen Nektar.');return}state.store-=take;state.nectar+=take;sfx.nectarCollect();render();save()});
   on('bSellNectar',()=>{if(bgate('bSellNectar'))return;const n=Math.min(Math.floor(state.nectar),NECT_N[state.btrader]);if(n<1){sfx.error();toast('Kein Nektar zum Verkaufen.');return}state.nectar-=n;state.coins+=n*pNectar;sfx.sellWood();toast(n+' Nektar verkauft: +'+Math.floor(n*pNectar)+' Münzen');cool('bSellNectar',2000/adSales('bees'));render();save()});
-  on('bSpin',()=>{if(bgate('bSpin'))return;const [w,h]=BSPIN[state.schlEdu-1];if(state.nectar<w){sfx.error();toast('Zu wenig Nektar: '+w+' nötig.');return}state.nectar-=w;state.honey+=h*spinBonus();sfx.centrifuge();cool('bSpin',1000);render();save()});
+  on('bSpin',()=>{if(bgate('bSpin'))return;const [w,h]=BSPIN[state.schlEdu];if(state.nectar<w){sfx.error();toast('Zu wenig Nektar: '+w+' nötig.');return}state.nectar-=w;state.honey+=h*spinBonus();sfx.centrifuge();cool('bSpin',1000);render();save()});
   on('bSellHoney',()=>{if(bgate('bSellHoney'))return;const n=Math.min(Math.floor(state.honey),HONEY_N[state.btrader]);if(n<1){sfx.error();toast('Kein Honig zum Verkaufen.');return}state.honey-=n;state.coins+=n*pHoney;sfx.honeySell();toast(n+' Honig verkauft: +'+Math.floor(n*pHoney)+' Münzen');cool('bSellHoney',2000/adSales('bees'));render();save()});
-  on('bFill',()=>{if(bgate('bFill'))return;const [h,j]=BFILL[state.fillEdu-1];if(state.honey<h){sfx.error();toast('Zu wenig Honig: '+h+' nötig.');return}state.honey-=h;state.jars+=j;sfx.jarFill();cool('bFill',1000);render();save()});
+  on('bFill',()=>{if(bgate('bFill'))return;const [h,j]=BFILL[state.fillEdu];if(state.honey<h){sfx.error();toast('Zu wenig Honig: '+h+' nötig.');return}state.honey-=h;state.jars+=j;sfx.jarFill();cool('bFill',1000);render();save()});
   on('bSellJars',()=>{if(bgate('bSellJars'))return;const n=Math.min(Math.floor(state.jars),JAR_N[state.btrader]);if(n<1){sfx.error();toast('Keine Gläser zum Verkaufen.');return}state.jars-=n;state.coins+=n*pJar;sfx.sellFurn();toast(n+' Gläser verkauft: +'+Math.floor(n*pJar)+' Münzen');cool('bSellJars',2000/adSales('bees'));render();save()});
   on('bPanic',()=>{if(!coupTimer)return;clearTimeout(coupTimer);coupTimer=null;$('bPanic').hidden=true;state.qNext=Date.now()+1800000;sfx.robotStop();toast('Abfindung angeboten. Die Königin ist „vorerst zufrieden“.',3500);save()});
   on('tabBees',()=>setWorld('bees'));
@@ -257,9 +258,9 @@ function renderBees(){
   set('bSow',(bSowN()>1?bSowN()+' Portionen · ':'')+bSowN()*FLOWER_PRICE+' Münzen','Blumen säen (Taste A): Blumensamen kaufen und säen, '+FLOWER_PRICE+' Münzen pro Portion');
   set('bGather','bis '+bGatherAmt(),'Nektar sammeln (Taste S): bis zu '+bGatherAmt()+' Nektar pro Klick, '+Math.floor(state.store)+' bereit');
   set('bSellNectar',NECT_N[state.btrader]+' à 3,0'+adTag('bees'),'Nektar verkaufen (Taste D): '+NECT_N[state.btrader]+' Nektar à 3 Münzen');
-  if(!BLOCK.bSpin())set('bSpin',BSPIN[state.schlEdu-1][0]+' → '+BSPIN[state.schlEdu-1][1],'Honig schleudern (Taste F): '+BSPIN[state.schlEdu-1][0]+' Nektar → '+BSPIN[state.schlEdu-1][1]+' Honig');
+  if(!BLOCK.bSpin())set('bSpin',BSPIN[state.schlEdu][0]+' → '+BSPIN[state.schlEdu][1],'Honig schleudern (Taste F): '+BSPIN[state.schlEdu][0]+' Nektar → '+BSPIN[state.schlEdu][1]+' Honig');
   if(!BLOCK.bSellHoney())set('bSellHoney',HONEY_N[state.btrader]+' à '+pHoney.toFixed(0)+adTag('bees'),'Honig verkaufen (Taste G): '+HONEY_N[state.btrader]+' Honig à '+pHoney.toFixed(0)+' Münzen');
-  if(!BLOCK.bFill())set('bFill',BFILL[state.fillEdu-1][0]+' → '+BFILL[state.fillEdu-1][1],'Gläser abfüllen (Taste H): '+BFILL[state.fillEdu-1][0]+' Honig → '+BFILL[state.fillEdu-1][1]+' Gläser');
+  if(!BLOCK.bFill())set('bFill',BFILL[state.fillEdu][0]+' → '+BFILL[state.fillEdu][1],'Gläser abfüllen (Taste H): '+BFILL[state.fillEdu][0]+' Honig → '+BFILL[state.fillEdu][1]+' Gläser');
   if(!BLOCK.bSellJars())set('bSellJars',JAR_N[state.btrader]+' à '+pJar.toFixed(0)+adTag('bees'),'Gläser verkaufen (Taste J): '+JAR_N[state.btrader]+' Gläser à '+pJar.toFixed(0)+' Münzen');
   const am=attEff(),d1=x=>x<1e4?x.toLocaleString('de-DE',{maximumFractionDigits:1}):fmtN(x);
   showCard('bKeep',state.beekeepers>0);showCard('bNet',state.beekeepers>0||state.nhalls>0||state.centrifuges>0||state.fillers>0||state.bdealers>0);

@@ -8,7 +8,8 @@ const SUPPLY_MULT=[1,1.3,1.7,2.3,3.2,4.5,6.5];
 const meetGain=()=>MEET_MULT[Math.min(state.meetRoom,7)]*SUPPLY_MULT[Math.min(state.supply,6)];
 const pSyn=()=>4e4*CONS_MULT[Math.min(state.consult,5)]*(1+0.1*state.regions);
 // Slides and strategies: second and third product of the office chain; branches sell the goods of the other worlds under their own brand
-const SLIDE=[[10,2],[40,8],[200,40]],STRAT=[[8,2],[40,10],[200,50]];
+// Index 0 = without training (button comes with the Praktikantin / Beraterin): one tick of the staff per click
+const SLIDE=[[5,1],[10,2],[40,8],[200,40]],STRAT=[[4,1],[8,2],[40,10],[200,50]];
 const pFolie=()=>pSyn()*7,pStrat=()=>pFolie()*5;
 const BR_MULT=[1,1.2,1.5,2,2.8,4,6];
 const BRANCHES=[['brM','autoBrM','furn','brandM',20,4e3,'Möbel'],['brF','autoBrF','sweater','brandF',10,1e4,'Pullover'],['brC','autoBrC','jars','brandC',8,2e4,'Gläser']];
@@ -40,11 +41,11 @@ const CORP_UPGRADES=[
 ,
 // Office chain and branches
 {world:'corp',id:'slideEdu',name:'Präsentations-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Folien erstellen“ (Taste D) ist jetzt freigeschaltet.',count:()=>state.slideEdu,tiers:[
-  {lvl:3,c:2e7,desc:'Schaltet „Folien erstellen“ frei: 10 Synergien → 2 Folien pro Klick'},
+  {lvl:3,c:2e7,desc:'„Folien erstellen“ (auch ohne Praktikantin): 10 Synergien → 2 Folien pro Klick'},
   {lvl:8,c:1e8,desc:'Folien erstellen: 40 Synergien → 8 Folien pro Klick'},
   {lvl:14,c:5e8,desc:'Folien erstellen: 200 Synergien → 40 Folien pro Klick'}]},
 {world:'corp',id:'stratEdu',name:'Strategie-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Strategie entwickeln“ (Taste G) ist jetzt freigeschaltet.',count:()=>state.stratEdu,tiers:[
-  {lvl:5,c:4e7,desc:'Schaltet „Strategie entwickeln“ frei: 8 Folien → 2 Strategien pro Klick'},
+  {lvl:5,c:4e7,desc:'„Strategie entwickeln“ (auch ohne Beraterin): 8 Folien → 2 Strategien pro Klick'},
   {lvl:11,c:2e8,desc:'Strategie entwickeln: 40 Folien → 10 Strategien pro Klick'},
   {lvl:18,c:1e9,desc:'Strategie entwickeln: 200 Folien → 50 Strategien pro Klick'}]},
 {world:'corp',id:'slideStaff',name:'Folien-Praktikantin',desc:'Macht automatisch aus 5 Synergien 1 Folie pro Takt und Stufe („Layout ist alles“)',base:3e7,scale:1.6,max:20,icon:'📑',res:'coins',count:()=>state.slideStaff},
@@ -133,7 +134,7 @@ function corpStep(){
   return{ok:true,meet,sold,bought};
 }
 
-const CLOCKS={cSlide:()=>!state.slideEdu,cSellSlide:()=>!(state.folien>0||state.slideStaff>0||state.slideEdu>0),cStrat:()=>!state.stratEdu,cSellStrat:()=>!(state.strat>0||state.stratStaff>0||state.stratEdu>0)};
+const CLOCKS={cSlide:()=>!(state.slideEdu||state.slideStaff),cSellSlide:()=>!(state.folien>0||state.slideStaff>0||state.slideEdu>0),cStrat:()=>!(state.stratEdu||state.stratStaff),cSellStrat:()=>!(state.strat>0||state.stratStaff>0||state.stratEdu>0)};
 const cgate=id=>CLOCKS[id]&&CLOCKS[id]();
 const CKEYMAP={a:'cMeet',s:'cSell',d:'cSlide',f:'cSellSlide',g:'cStrat',h:'cSellStrat',1:'autoIntern',2:'autoSec',3:'autoDeptF'};
 const CHOLDABLE=['cMeet','cSell','cSlide','cSellSlide','cStrat','cSellStrat'];
@@ -178,9 +179,9 @@ function corpInit(){
   on('cMeet',()=>{state.syn+=meetGain();sfx.meeting();const L=['Meeting ohne Ergebnis.','Man müsste mal darüber reden.','Das nehmen wir mit in den Folgetermin.','Alle sind sich einig, dass man sich einig ist.','Es gab Kaffee.'];if(Math.random()<0.15)toast('🗓️ '+L[Math.floor(Math.random()*L.length)]+' Synergien +'+fmtN(meetGain()),2500);render();save()});
   on('cSell',()=>{const n=Math.floor(state.syn);if(n<1){sfx.error();toast('Keine Synergien zum Verwerten.');return}state.syn-=n;state.coins+=n*pSyn();sfx.stamp();toast(fmtN(n)+' Synergien verwertet: +'+fmtN(n*pSyn())+' Münzen');render();save()});
   const cool=(id,ms)=>{$(id).disabled=true;setTimeout(()=>{$(id).disabled=false},ms)};
-  on('cSlide',()=>{if(cgate('cSlide'))return;const [s,f]=SLIDE[state.slideEdu-1];if(state.syn<s){sfx.error();toast('Zu wenig Synergien: '+s+' nötig.');return}state.syn-=s;state.folien+=f;sfx.knit();cool('cSlide',1000);render();save()});
+  on('cSlide',()=>{if(cgate('cSlide'))return;const [s,f]=SLIDE[state.slideEdu];if(state.syn<s){sfx.error();toast('Zu wenig Synergien: '+s+' nötig.');return}state.syn-=s;state.folien+=f;sfx.knit();cool('cSlide',1000);render();save()});
   on('cSellSlide',()=>{if(cgate('cSellSlide'))return;const n=Math.floor(state.folien);if(n<1){sfx.error();toast('Keine Folien zum Verwerten.');return}state.folien-=n;state.coins+=n*pFolie();sfx.stamp();toast(fmtN(n)+' Folien verwertet: +'+fmtN(n*pFolie())+' Münzen');cool('cSellSlide',1000);render();save()});
-  on('cStrat',()=>{if(cgate('cStrat'))return;const [fo,st]=STRAT[state.stratEdu-1];if(state.folien<fo){sfx.error();toast('Zu wenig Folien: '+fo+' nötig.');return}state.folien-=fo;state.strat+=st;sfx.whirr();cool('cStrat',1000);render();save()});
+  on('cStrat',()=>{if(cgate('cStrat'))return;const [fo,st]=STRAT[state.stratEdu];if(state.folien<fo){sfx.error();toast('Zu wenig Folien: '+fo+' nötig.');return}state.folien-=fo;state.strat+=st;sfx.whirr();cool('cStrat',1000);render();save()});
   on('cSellStrat',()=>{if(cgate('cSellStrat'))return;const n=Math.floor(state.strat);if(n<1){sfx.error();toast('Keine Strategien zum Verwerten.');return}state.strat-=n;state.coins+=n*pStrat();sfx.stamp();toast(fmtN(n)+' Strategien verwertet: +'+fmtN(n*pStrat())+' Münzen');cool('cSellStrat',1000);render();save()});
   on('tabCorp',()=>setWorld('corp'));
 }
@@ -198,9 +199,9 @@ function renderCorp(){
   $('cSynInfo').textContent=state.interns>0&&state.autoIntern?'+'+fmtN(Math.floor(state.interns*attEff())*meetGain())+' Synergien/Takt':'1 Synergie = '+fmtN(pSyn())+' Münzen';
   for(const [card,n,a,k] of [['cDF','cDFn','cDFinfo','deptF'],['cDFi','cDFin','cDFiinfo','deptFi'],['cDB','cDBn','cDBinfo','deptB']]){$(card).style.display=state[k]>0?'':'none';$(n).textContent=state[k];$(a).textContent='kauft '+state[k]+' Upgrade'+(state[k]>1?'s':'')+'/Takt'}
   {let n=2;for(const id in CLOCKS){const hide=CLOCKS[id]();$(id).style.display=hide?'none':'';if(!hide)n++}$('cactions').dataset.n=n}
-  if(!cgate('cSlide'))$('cSlideInfo').textContent=SLIDE[state.slideEdu-1][0]+' → '+SLIDE[state.slideEdu-1][1];
+  if(!cgate('cSlide'))$('cSlideInfo').textContent=SLIDE[state.slideEdu][0]+' → '+SLIDE[state.slideEdu][1];
   if(!cgate('cSellSlide'))$('cSellSlideInfo').textContent=fmtN(Math.floor(state.folien))+' à '+fmtN(pFolie());
-  if(!cgate('cStrat'))$('cStratInfo').textContent=STRAT[state.stratEdu-1][0]+' → '+STRAT[state.stratEdu-1][1];
+  if(!cgate('cStrat'))$('cStratInfo').textContent=STRAT[state.stratEdu][0]+' → '+STRAT[state.stratEdu][1];
   if(!cgate('cSellStrat'))$('cSellStratInfo').textContent=fmtN(Math.floor(state.strat))+' à '+fmtN(pStrat());
   for(const [k,a,stock,bk,per,price,label] of BRANCHES){const card={brM:'cBrM',brF:'cBrF',brC:'cBrC'}[k];$(card).style.display=state[k]>0?'':'none';$(card+'n').textContent=state[k];$(card+'info').textContent=fmtN(per*state[k])+' '+label+'/Takt zu '+fmtN(price*BR_MULT[Math.min(state[bk],6)])}
   $('cMeetInfo').textContent='+'+fmtN(meetGain())+' Synergien';
