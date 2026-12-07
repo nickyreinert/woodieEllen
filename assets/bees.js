@@ -114,7 +114,7 @@ const BEES_UPGRADES=[
 ];
 
 // Study (in the field): opens the bee world; timed like the field study, also runs offline
-const APID_UPGRADE={world:'field',id:'apid',name:'Studium: Apidologie',icon:'🐝',delay:1200000,req:()=>state.studium>0,busy:()=>state.apidEnd>0,busyText:()=>'🐝 Studium läuft – noch '+fmmss((state.apidEnd-Date.now())/1000),msg:'Studium begonnen! In 20 Minuten summt es in der Imkerei (läuft auch offline).',count:()=>state.apid,tiers:[{lvl:30,c:2500000,desc:'Dauert 20 Minuten, auch offline. Danach öffnet sich die Imkerei (Reiter 🐝).'}]};
+const APID_UPGRADE={id:'apid',name:'Studium: Apidologie',icon:'🐝',delay:1200000,req:()=>state.studium>0,busy:()=>state.apidEnd>0,busyText:()=>'🐝 Studium läuft – noch '+fmmss((state.apidEnd-Date.now())/1000),msg:'Studium begonnen! In 20 Minuten summt es in der Imkerei (läuft auch offline).',count:()=>state.apid,tiers:[{lvl:40,c:2500000,desc:'Dauert 20 Minuten, auch offline. Danach öffnet sich die Imkerei (Reiter 🐝).'}]};
 function beesStudyTick(){
   if(state.apidEnd>0&&Date.now()>=state.apidEnd){
     state.apidEnd=0;state.apid=1;

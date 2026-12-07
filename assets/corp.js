@@ -17,7 +17,7 @@ const CORP_NO_AUTOBUY=['studium','apid','corp','robots'];
 // cheapest upgrade of a world that can be bought right now (coin price decides, items priced in goods count as expensive)
 const cheapest=w=>{let best=null,bp=Infinity;for(const u of upgrades){if((u.world||'forest')!==w||CORP_NO_AUTOBUY.includes(u.id)||!canBuy(u))continue;const p=prices(u).coins||1e18;if(p<bp){bp=p;best=u}}return best};
 
-const CORP_FOUND={id:'corp',name:'Konzernzentrale gründen',icon:'🏢',req:()=>state.apid>0,count:()=>state.corp,msg:'Konzern gegründet! Frau Honigmann bringt den ersten Kaffee. Neuer Reiter „🏢 Konzern“.',onBuy:()=>{sfx.corpFound();setTimeout(()=>setWorld('corp'),500)},tiers:[{lvl:40,c:4e7,desc:'Aus dem Familienbetrieb wird ein Konzern: neuer Reiter 🏢 Konzern, der das Einkaufen automatisiert.'}]};
+const CORP_FOUND={id:'corp',name:'Konzernzentrale gründen',icon:'🏢',req:()=>state.apid>0,count:()=>state.corp,msg:'Konzern gegründet! Frau Honigmann bringt den ersten Kaffee. Neuer Reiter „🏢 Konzern“.',onBuy:()=>{sfx.corpFound();setTimeout(()=>setWorld('corp'),500)},tiers:[{lvl:60,c:4e7,desc:'Aus dem Familienbetrieb wird ein Konzern: neuer Reiter 🏢 Konzern, der das Einkaufen automatisiert.'}]};
 const CORP_UPGRADES=[
 {world:'corp',id:'interns',name:'Praktikantin einstellen',desc:'Hält automatisch ein Meeting pro Takt (Ergebnis: Synergien)',base:1e7,scale:1.5,max:30,icon:'🧑‍💼',res:'coins',count:()=>state.interns},
 {world:'corp',id:'secretary',name:'Sekretärin einstellen',desc:'Frau Honigmann verwertet automatisch bis zu 10 Synergien pro Takt und Stufe',base:2e7,scale:1.7,max:20,icon:'👩‍💼',res:'coins',count:()=>state.secretary},

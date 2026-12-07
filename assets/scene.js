@@ -100,12 +100,11 @@ function ambientSpawn(){
 }
 (function ambLoop(first){setTimeout(()=>{ambientSpawn();ambLoop(false)},first?rnd(8000,15000):rnd(20000,50000))})(true);
 
-// --- Button feedback: a successful action makes the button wobble a little, a failed one fades briefly.
+// --- Button feedback: a failed action makes the button shake (success already shows the pressed-down look).
 // If a capacity is the reason (forest full, storage full, pasture full), its bar flashes with a little star.
 const LIMITS={plant:['tree',()=>state.trees+state.saplings>=maxTrees()],chop:['cap',()=>state.wood>=capacity()],fSow:['grass',()=>state.grass>=grassCap()]};
 const replay=(el,cls)=>{el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls);clearTimeout(el['_'+cls]);el['_'+cls]=setTimeout(()=>el.classList.remove(cls),700)};
 function btnFx(b,ok){
-  b.classList.remove(ok?'fx-fail':'fx-shake');replay(b,ok?'fx-shake':'fx-fail');
-  if(ok)return;const lim=LIMITS[b.id];
+  if(ok)return;replay(b,'fx-shake');const lim=LIMITS[b.id];
   if(lim&&lim[1]()){const f=$(lim[0]+'Fill');const cap=f&&f.closest('.cap');if(cap)replay(cap,'fx-limit')}
 }
