@@ -7,7 +7,8 @@ const beePurchases=()=>state.gardeners+state.beekeepers+state.nhalls+state.meado
 const beeLevel=()=>levelW('bees');
 const nhRate=()=>[4,8,16,32,64][state.bpress];
 const bWage=()=>0.08*nhRate()*3.9;
-const RACE_MULT=[1,1.25,1.5,1.9,2.5,3.3,4.3,6],MIX_MULT=[1,1.2,1.4,1.7,2.1,2.7,3.5,4.5],SORT_MULT=[1,1.2,1.45,1.8,2.3,3,4,5.5],LABEL_MULT=[1,1.15,1.35,1.7],LUX_MULT=[1,1.3,1.7,2.4,3.5,5.5,9,16,25];
+// Race × mix × drones × swarm stays near ×10 at the top, so 470 colonies grow about as much nectar as halls and Schleuderei take (≈4.900 per tick)
+const RACE_MULT=[1,1.25,1.5,1.9,2.1,2.3,2.5,2.7],MIX_MULT=[1,1.2,1.4,1.7,1.8,1.9,2,2.1],SORT_MULT=[1,1.2,1.45,1.8,2.3,3,4,5.5],LABEL_MULT=[1,1.15,1.35,1.7],LUX_MULT=[1,1.3,1.7,2.4,3.5,5.5,9,16,25];
 const bGatherAmt=()=>[10,30,100,300][state.bgather];
 const bSowN=()=>[1,3,10,30][state.bsower];
 // Flower seed is bought while sowing: one portion (5 flowers) costs FLOWER_PRICE coins, Gärtnerinnen pay it too
@@ -33,24 +34,24 @@ const BEES_UPGRADES=[
   {lvl:8,c:900000,desc:'Carnica: ×1,25 Nektar pro Volk'},
   {lvl:15,c:6000000,p:200,desc:'Buckfast: ×1,5 Nektar pro Volk'},
   {lvl:21,c:20000000,p:600,desc:'Italienerinnen: ×1,9 Nektar pro Volk'},
-  {lvl:27,c:70000000,p:2000,desc:'Kaukasierinnen: ×2,5 Nektar pro Volk'},
-  {lvl:33,c:250000000,p:6000,desc:'Hochleistungsbienen „Marke Fleißig“: ×3,3 Nektar pro Volk'},
-  {lvl:39,c:900000000,p:20000,desc:'Cyber-Bienen: ×4,3 Nektar pro Volk'},
-  {lvl:44,c:3000000000,p:70000,desc:'Mondbienen: ×6 Nektar pro Volk'}]},
+  {lvl:27,c:70000000,p:2000,desc:'Kaukasierinnen: ×2,1 Nektar pro Volk'},
+  {lvl:33,c:250000000,p:6000,desc:'Hochleistungsbienen „Marke Fleißig“: ×2,3 Nektar pro Volk'},
+  {lvl:39,c:900000000,p:20000,desc:'Cyber-Bienen: ×2,5 Nektar pro Volk'},
+  {lvl:44,c:3000000000,p:70000,desc:'Mondbienen: ×2,7 Nektar pro Volk'}]},
 {world:'bees',id:'bmix',name:'Blütenmischung',names:['Löwenzahn','Klee','Raps','Linde','Akazie','Lavendel','Orchideen'].map(n=>n+'-Mischung'),icon:'🌸',pres:'honey',count:()=>state.bmix,tiers:[
   {lvl:7,c:1200000,desc:'Löwenzahn: ×1,2 Nektar pro Volk'},
   {lvl:11,c:3500000,desc:'Klee: ×1,4 Nektar pro Volk'},
   {lvl:15,c:8000000,p:260,desc:'Raps: ×1,7 Nektar pro Volk'},
-  {lvl:20,c:25000000,p:800,desc:'Linde: ×2,1 Nektar pro Volk'},
-  {lvl:26,c:90000000,p:2500,desc:'Akazie: ×2,7 Nektar pro Volk'},
-  {lvl:32,c:300000000,p:8000,desc:'Lavendel: ×3,5 Nektar pro Volk, edle Blüten'},
-  {lvl:38,c:1000000000,p:25000,desc:'Orchideen-Luxusmischung: ×4,5 Nektar pro Volk'}]},
+  {lvl:20,c:25000000,p:800,desc:'Linde: ×1,8 Nektar pro Volk'},
+  {lvl:26,c:90000000,p:2500,desc:'Akazie: ×1,9 Nektar pro Volk'},
+  {lvl:32,c:300000000,p:8000,desc:'Lavendel: ×2 Nektar pro Volk, edle Blüten'},
+  {lvl:38,c:1000000000,p:25000,desc:'Orchideen-Luxusmischung: ×2,1 Nektar pro Volk'}]},
 // Schleuderei
-{world:'bees',id:'beekeepers',name:'Imkerin einstellen',desc:'Sammelt automatisch 5 Nektar pro Takt, bekommt Lohn pro Arbeitsschritt',base:240000,scale:1.5,max:30,icon:'🧑‍🌾',res:'coins',count:()=>state.beekeepers},
+{world:'bees',id:'beekeepers',name:'Imkerin einstellen',desc:()=>'Sammelt automatisch bis zu '+bGatherAmt()+' Nektar pro Takt (so viel wie ein Klick auf „Sammeln“, die Rauchpfeife erhöht das), bekommt Lohn pro Arbeitsschritt',base:240000,scale:1.5,max:30,icon:'🧑‍🌾',res:'coins',count:()=>state.beekeepers},
 {world:'bees',id:'bgather',name:'Rauchpfeife',icon:'💨',count:()=>state.bgather,tiers:[
-  {lvl:3,c:500000,desc:'Sammeln: bis zu 30 Nektar pro Klick'},
-  {lvl:10,c:5000000,desc:'Sammeln: bis zu 100 Nektar pro Klick'},
-  {lvl:18,c:50000000,desc:'Sammeln: bis zu 300 Nektar pro Klick'}]},
+  {lvl:3,c:500000,desc:'Sammeln: bis zu 30 Nektar pro Klick und pro Imkerin'},
+  {lvl:10,c:5000000,desc:'Sammeln: bis zu 100 Nektar pro Klick und pro Imkerin'},
+  {lvl:18,c:50000000,desc:'Sammeln: bis zu 300 Nektar pro Klick und pro Imkerin'}]},
 {world:'bees',id:'schlEdu',name:'Schleuder-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Honig schleudern“ (Taste F) ist jetzt freigeschaltet.',count:()=>state.schlEdu,tiers:[
   {lvl:5,c:500000,desc:'„Honig schleudern“ (auch ohne Schleuderei): 10 Nektar → 2 Honig pro Klick'},
   {lvl:12,c:5000000,desc:'Honig schleudern: 40 Nektar → 8 Honig pro Klick'},
@@ -106,8 +107,8 @@ const BEES_UPGRADES=[
 {world:'bees',id:'smoker',name:'Räucherpfeife',desc:'Schützt vor Varroa-Milben (−70 % Schaden)',base:60,scale:1,icon:'💨',res:'honey',count:()=>state.smoker,minLevel:6,max:1},
 {world:'bees',id:'wasp',name:'Wespenfalle',desc:'Schützt vor feindlichen Wespen-Übernahmen (−70 % Schaden)',base:80,scale:1,icon:'🪤',res:'honey',count:()=>state.wasp,minLevel:6,max:1},
 {world:'bees',id:'union',name:'Anti-Gewerkschafts-Berater',desc:'Schützt vor Schwarm-Streiks (−70 % Schaden)',base:100,scale:1,icon:'⚖️',res:'honey',count:()=>state.union,minLevel:8,max:1},
-{world:'bees',id:'drones',name:'Drohnen-Praktikantin',desc:'Unbezahlt. +5 % Nektar pro Volk. Übernahme-Chance 0 %, Übernahme-Hoffnung 100 %.',base:2000000,scale:1.4,max:20,icon:'🧑‍💼',res:'coins',count:()=>state.drones,minLevel:10},
-{world:'bees',id:'swarm',name:'Schwarm-KI',desc:'Schwarmintelligenz, jetzt mit echter Intelligenz: +50 % Nektar pro Stufe. Die Königin sieht das kritisch (Putsch-Gefahr).',base:5000000000,scale:2,max:6,icon:'🧠',res:'coins',count:()=>state.swarm,minLevel:30},
+{world:'bees',id:'drones',name:'Drohnen-Praktikantin',desc:'Unbezahlt. +2 % Nektar pro Volk. Übernahme-Chance 0 %, Übernahme-Hoffnung 100 %.',base:2000000,scale:1.4,max:20,icon:'🧑‍💼',res:'coins',count:()=>state.drones,minLevel:10},
+{world:'bees',id:'swarm',name:'Schwarm-KI',desc:'Schwarmintelligenz, jetzt mit echter Intelligenz: +5 % Nektar pro Stufe. Die Königin sieht das kritisch (Putsch-Gefahr).',base:5000000000,scale:2,max:6,icon:'🧠',res:'coins',count:()=>state.swarm,minLevel:30},
 {world:'bees',id:'prdept',name:'PR-Abteilung',desc:'Schützt vor Honig-Skandalen (−70 % Schaden)',base:120,scale:1,icon:'📰',res:'honey',count:()=>state.prdept,minLevel:6,max:1}
 ];
 
@@ -130,10 +131,10 @@ function beesStep(){
   state.flowers=Math.min(fcap,state.flowers+1+Math.floor(state.flowers*0.05));
   for(let i=0;i<(state.autoBSow?cnt(state.gardeners):0);i++){const w=bWage()+FLOWER_PRICE*bSowN();if(state.coins>=w&&state.flowers<fcap){state.flowers=Math.min(fcap,state.flowers+5*bSowN());state.coins-=w;paid+=w}}
   const need=0.5*state.hives,eaten=Math.min(state.flowers,need);bFed=need?eaten/need:1;state.flowers-=eaten;
-  state.store=Math.min(state.hives*20,state.store+(Date.now()<state.bStrikeEnd?0:state.hives*bFed*RACE_MULT[Math.min(state.brace,7)]*MIX_MULT[Math.min(state.bmix,7)]*(1+0.05*state.drones)*(1+0.5*state.swarm)));
+  state.store=Math.min(state.hives*20,state.store+(Date.now()<state.bStrikeEnd?0:state.hives*bFed*RACE_MULT[Math.min(state.brace,7)]*MIX_MULT[Math.min(state.bmix,7)]*(1+0.02*state.drones)*(1+0.05*state.swarm)));
   if(bFed>0.9&&state.hives<hcap){state.hbreed+=state.hives*0.03;while(state.hbreed>=1&&state.hives<hcap){state.hives++;state.hbreed--}}
   if(bFed<0.3){state.bHunger++;if(state.bHunger>=5){state.hives=Math.max(2,state.hives-1);state.bHunger=0}}else state.bHunger=0;
-  for(let i=0;i<(state.autoBGather?cnt(state.beekeepers):0);i++){const w=bWage();if(state.coins<w||state.store<=0)continue;const take=Math.min(state.store,5);state.store-=take;state.nectar+=take;state.coins-=w;paid+=w;gathered++}
+  for(let i=0;i<(state.autoBGather?cnt(state.beekeepers):0);i++){const w=bWage();if(state.coins<w||state.store<=0)continue;const take=Math.min(state.store,bGatherAmt());state.store-=take;state.nectar+=take;state.coins-=w;paid+=w;gathered++}
   for(let i=0;i<(state.autoBSpin?cnt(state.centrifuges):0);i++){const w=bWage();if(state.nectar>=5&&state.coins>=w){state.nectar-=5;state.honey+=procOut('bSpin');state.coins-=w;paid+=w;spun++}}
   for(let i=0;i<(state.autoBFill?cnt(state.fillers):0);i++){const w=bWage();if(state.honey>=4&&state.coins>=w){state.honey-=4;state.jars+=procOut('bFill');state.coins-=w;paid+=w;filled++}}
   for(let i=0;i<(state.autoNectar?cnt(state.nhalls*adAuto('bees')):0);i++){const n=Math.min(state.nectar,nhRate());if(n>0){state.nectar-=n;state.coins+=n*3.9;sold++}}
@@ -268,7 +269,7 @@ function renderBees(){
   $('bFlow').textContent=fmtN(state.flowers)+' / '+fmtN(flowerCap());
   $('bFlowInfo').textContent=Math.floor(state.flowers/flowerCap()*100)+' % blühend';
   $('bKeep').textContent=state.beekeepers;
-  $('bKeepInfo').textContent='+'+Math.floor(state.beekeepers*am)*5+' gesammelt/Takt';
+  $('bKeepInfo').textContent='bis +'+Math.floor(state.beekeepers*am)*bGatherAmt()+' gesammelt/Takt';
   const net=bLastNet,nb=$('bNet');
   nb.textContent=(net>=0?'+':'−')+d1(Math.abs(net))+'/Takt';nb.classList.toggle('pos',net>0);nb.classList.toggle('neg',net<0);
   $('bNetInfo').textContent='+'+d1(net+bLastWage)+' Einnahmen − '+d1(bLastWage)+' Löhne';

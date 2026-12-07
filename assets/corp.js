@@ -6,6 +6,8 @@ const corpLevel=()=>levelW('corp');
 const MEET_MULT=[1,1.5,2.2,3.2,4.5,6.5,9,13],CONS_MULT=[1,1.25,1.6,2.1,2.8,3.8];
 const SUPPLY_MULT=[1,1.3,1.7,2.3,3.2,4.5,6.5];
 const meetGain=()=>MEET_MULT[Math.min(state.meetRoom,7)]*SUPPLY_MULT[Math.min(state.supply,6)];
+// Secretary: each level turns the yield of 10 meetings into coins per tick, so better meeting places do not pile up synergies
+const secCap=()=>Math.floor(10*meetGain())*state.secretary;
 const pSyn=()=>4e4*CONS_MULT[Math.min(state.consult,5)]*(1+0.1*state.regions);
 // Slides and strategies: second and third product of the office chain; branches sell the goods of the other worlds under their own brand
 const pFolie=()=>pSyn()*7,pStrat=()=>pFolie()*5;
@@ -18,7 +20,7 @@ const cheapest=w=>{let best=null,bp=Infinity;for(const u of upgrades){if((u.worl
 const CORP_FOUND={id:'corp',name:'Konzernzentrale gründen',icon:'🏢',req:()=>state.apid>0,count:()=>state.corp,msg:'Konzern gegründet! Frau Honigmann bringt den ersten Kaffee. Neuer Reiter „🏢 Konzern“.',onBuy:()=>{sfx.corpFound();setTimeout(()=>setWorld('corp'),500)},tiers:[{lvl:60,c:4e7,desc:'Aus dem Familienbetrieb wird ein Konzern: neuer Reiter 🏢 Konzern, der das Einkaufen automatisiert.'}]};
 const CORP_UPGRADES=[
 {world:'corp',id:'interns',name:'Praktikantin einstellen',desc:'Hält automatisch ein Meeting pro Takt (Ergebnis: Synergien)',base:1e7,scale:1.5,max:30,icon:'🧑‍💼',res:'coins',count:()=>state.interns},
-{world:'corp',id:'secretary',name:'Sekretärin einstellen',desc:'Frau Honigmann verwertet automatisch bis zu 10 Synergien pro Takt und Stufe',base:2e7,scale:1.7,max:20,icon:'👩‍💼',res:'coins',count:()=>state.secretary},
+{world:'corp',id:'secretary',name:'Sekretärin einstellen',desc:()=>'Frau Honigmann verwertet automatisch pro Takt und Stufe so viele Synergien, wie 10 Meetings bringen (jetzt '+fmtN(10*meetGain())+')',base:2e7,scale:1.7,max:20,icon:'👩‍💼',res:'coins',count:()=>state.secretary},
 {world:'corp',id:'deptF',name:'Abteilungsleiterin Wald',desc:'Kauft pro Takt und Stufe das billigste bezahlbare Wald-Upgrade',base:4e7,scale:1.8,max:20,icon:'🌲',res:'coins',count:()=>state.deptF},
 {world:'corp',id:'deptFi',name:'Abteilungsleiterin Feld',desc:'Kauft pro Takt und Stufe das billigste bezahlbare Feld-Upgrade',base:4e7,scale:1.8,max:20,icon:'🐑',res:'coins',count:()=>state.deptFi},
 {world:'corp',id:'deptB',name:'Abteilungsleiterin Imkerei',desc:'Kauft pro Takt und Stufe das billigste bezahlbare Imkerei-Upgrade',base:4e7,scale:1.8,max:20,icon:'🐝',res:'coins',count:()=>state.deptB},
@@ -120,7 +122,7 @@ function corpStep(){
   const am=attEff(),cnt=n=>Math.floor(n*am+Math.random());
   let meet=0,sold=0,bought=0;
   if(state.autoIntern&&state.interns>0){const n=cnt(state.interns);state.syn+=n*meetGain();meet=n}
-  if(state.autoSec&&state.secretary>0){const n=Math.min(Math.floor(state.syn),10*state.secretary);if(n>0){state.syn-=n;state.coins+=n*pSyn();sold=n}}
+  if(state.autoSec&&state.secretary>0){const n=Math.min(Math.floor(state.syn),secCap());if(n>0){state.syn-=n;state.coins+=n*pSyn();sold=n}}
   if(state.autoSlide&&state.slideStaff>0){for(let i=0,n=cnt(state.slideStaff);i<n;i++){if(state.syn>=5){state.syn-=5;state.folien+=procOut('cSlide')}}}
   if(state.autoStrat&&state.stratStaff>0){for(let i=0,n=cnt(state.stratStaff);i<n;i++){if(state.folien>=4){state.folien-=4;state.strat+=procOut('cStrat')}}}
   if(state.autoCtrl&&state.controller>0){const f=Math.min(Math.floor(state.folien),10*state.controller),t=Math.min(Math.floor(state.strat),5*state.controller);if(f>0){state.folien-=f;state.coins+=f*pFolie();sold+=f}if(t>0){state.strat-=t;state.coins+=t*pStrat();sold+=t}}

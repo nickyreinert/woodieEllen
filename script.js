@@ -8,10 +8,11 @@ const capacity=()=>Math.max(100+state.storage*100,Math.floor(100*Math.pow(1.6,st
 const maxTrees=()=>20+state.foresters*10+state.land*10;
 const SEED_MULT=[1,1.2,1.4,1.7,2.1,2.7,3.5,4.5,6];
 const chopGain=()=>Math.floor((5+state.axe*2)*SEED_MULT[Math.min(state.oak,8)]);
-const millRate=()=>[2,4,8,16,32][state.belt];
+const millRate=()=>[2,4,20,50,150][state.belt];
 const millPrice=()=>[1.5,2,2.5][state.saw];
 // Wage per work step of a hired hand (Holzfäller beyond the first, Förster, Sägewerk, Tischlerei): scales with Holzhandel throughput; only paid when work happens
-const wageAct=()=>0.08*millRate()*millPrice();
+// The wage keeps the old Fuhrpark curve (2, 4, 8, 16, 32): the bigger later tiers let the trade keep up with the felling, they are no pay rise
+const wageAct=()=>0.08*Math.pow(2,state.belt+1)*millPrice();
 // Planting buys the sapling: every tree planted (by click or by a Försterin) costs SEED_PRICE coins
 const SEED_PRICE=2;
 // Werbeagentur: each campaign stage of a world adds one manual sale per tick (sell button cooldown 2 s / sales)
@@ -65,9 +66,9 @@ const upgrades=[
 {id:'stall',name:'Marktstand',icon:'🏪',msg:'Marktstand gebaut! Holz und Bretter erzielen jetzt schwankende Marktpreise (höher als zuvor).',count:()=>state.stall,tiers:[{lvl:10,c:1000,p:52,desc:'Besserer Preis: Holz Ø 1,7 (statt 1,0), Bretter Ø 6,0 (statt 4,0), Möbel Ø 36 (statt 24); schwankt jede Minute'}]},
 {id:'belt',name:'Fuhrpark',icon:'🚚',count:()=>state.belt,tiers:[
   {lvl:12,c:1500,p:65,desc:'Sägewerke verkaufen 4 Holz pro Takt'},
-  {lvl:16,c:6000,p:260,desc:'Sägewerke verkaufen 8 Holz pro Takt'},
-  {lvl:20,c:24000,p:1040,desc:'Sägewerke verkaufen 16 Holz pro Takt'},
-  {lvl:24,c:100000,p:4160,desc:'Sägewerke verkaufen 32 Holz pro Takt'}]},
+  {lvl:16,c:6000,p:260,desc:'Sägewerke verkaufen 20 Holz pro Takt'},
+  {lvl:20,c:24000,p:1040,desc:'Sägewerke verkaufen 50 Holz pro Takt'},
+  {lvl:24,c:100000,p:4160,desc:'Sägewerke verkaufen 150 Holz pro Takt'}]},
 {id:'saw',name:'Großkundenvertrag',icon:'📜',count:()=>state.saw,tiers:[
   {lvl:14,c:3000,p:130,desc:'Sägewerke zahlen 2,0 Taler pro Holz'},
   {lvl:22,c:20000,p:975,desc:'Sägewerke zahlen 2,5 Taler pro Holz'}]},
