@@ -13,8 +13,6 @@ const bSowN=()=>[1,3,10,30][state.bsower];
 // Flower seed is bought while sowing: one portion (5 flowers) costs FLOWER_PRICE coins, Gärtnerinnen pay it too
 const FLOWER_PRICE=5;
 const NECT_N=[20,60,200,600],HONEY_N=[10,30,100,300],JAR_N=[5,15,50,150];
-// Index 0 = without training (button comes with the Schleuderei / Abfüllerin): one tick of the building per click
-const BSPIN=[[5,1],[10,2],[40,8],[200,40]],BFILL=[[4,1],[8,2],[40,10],[200,50]];
 const spinBonus=()=>1+0.04*state.centTool;
 let pNectar=3,pHoney=18,pJar=100,bLastWage=0,bLastNet=0,bFed=1;
 function beesRefreshPrices(){const s=SORT_MULT[Math.min(state.bsort,7)]*LABEL_MULT[Math.min(state.blabel,3)];pNectar=3;pHoney=(state.bmarket?24+Math.random()*6:18)*s;pJar=(state.bmarket?130+Math.random()*40:100)*s*LUX_MULT[Math.min(state.luxus,8)]}
@@ -136,8 +134,8 @@ function beesStep(){
   if(bFed>0.9&&state.hives<hcap){state.hbreed+=state.hives*0.03;while(state.hbreed>=1&&state.hives<hcap){state.hives++;state.hbreed--}}
   if(bFed<0.3){state.bHunger++;if(state.bHunger>=5){state.hives=Math.max(2,state.hives-1);state.bHunger=0}}else state.bHunger=0;
   for(let i=0;i<(state.autoBGather?cnt(state.beekeepers):0);i++){const w=bWage();if(state.coins<w||state.store<=0)continue;const take=Math.min(state.store,5);state.store-=take;state.nectar+=take;state.coins-=w;paid+=w;gathered++}
-  for(let i=0;i<(state.autoBSpin?cnt(state.centrifuges):0);i++){const w=bWage();if(state.nectar>=5&&state.coins>=w){state.nectar-=5;state.honey+=spinBonus();state.coins-=w;paid+=w;spun++}}
-  for(let i=0;i<(state.autoBFill?cnt(state.fillers):0);i++){const w=bWage();if(state.honey>=4&&state.coins>=w){state.honey-=4;state.jars++;state.coins-=w;paid+=w;filled++}}
+  for(let i=0;i<(state.autoBSpin?cnt(state.centrifuges):0);i++){const w=bWage();if(state.nectar>=5&&state.coins>=w){state.nectar-=5;state.honey+=procOut('bSpin');state.coins-=w;paid+=w;spun++}}
+  for(let i=0;i<(state.autoBFill?cnt(state.fillers):0);i++){const w=bWage();if(state.honey>=4&&state.coins>=w){state.honey-=4;state.jars+=procOut('bFill');state.coins-=w;paid+=w;filled++}}
   for(let i=0;i<(state.autoNectar?cnt(state.nhalls*adAuto('bees')):0);i++){const n=Math.min(state.nectar,nhRate());if(n>0){state.nectar-=n;state.coins+=n*3.9;sold++}}
   if(state.autoBDeal){const dn=Math.floor(state.bdealers*adAuto('bees')*am+Math.random());for(let i=0;i<dn;i++){const n=Math.min(Math.max(0,Math.floor(state.honey)-honeyNeed()),8);if(n>0){state.honey-=n;state.coins+=n*pHoney;sold++}const k=Math.min(Math.floor(state.jars),2);if(k>=1){state.jars-=k;state.coins+=k*pJar;sold++}}}
   bLastWage=paid;bLastNet=state.coins-c0;
@@ -238,9 +236,9 @@ function beesInit(){
   on('bSow',()=>{const room=flowerCap()-state.flowers;if(room<=0){sfx.error();toast('Die Wiese blüht schon überall.');return}const p=Math.min(bSowN(),Math.ceil(room/5),Math.floor(state.coins/FLOWER_PRICE));if(p<1){sfx.error();toast('Zu wenig Taler: eine Portion Blumensamen kostet '+FLOWER_PRICE+' Taler.');return}state.coins-=p*FLOWER_PRICE;state.flowers=Math.min(flowerCap(),state.flowers+5*p);sfx.sowFlowers();render();save()});
   on('bGather',()=>{const take=Math.min(Math.floor(state.store),bGatherAmt());if(take<1){sfx.error();toast('Die Völker haben noch keinen Nektar.');return}state.store-=take;state.nectar+=take;sfx.nectarCollect();render();save()});
   on('bSellNectar',()=>{if(bgate('bSellNectar'))return;const n=Math.min(Math.floor(state.nectar),NECT_N[state.btrader]);if(n<1){sfx.error();toast('Kein Nektar zum Verkaufen.');return}state.nectar-=n;state.coins+=n*pNectar;sfx.sellWood();toast(n+' Nektar verkauft: +'+Math.floor(n*pNectar)+' Taler');cool('bSellNectar',2000/adSales('bees'));render();save()});
-  on('bSpin',()=>{if(bgate('bSpin'))return;const [w,h]=BSPIN[state.schlEdu];if(state.nectar<w){sfx.error();toast('Zu wenig Nektar: '+w+' nötig.');return}state.nectar-=w;state.honey+=h*spinBonus();sfx.centrifuge();cool('bSpin',1000);render();save()});
+  on('bSpin',()=>{if(bgate('bSpin'))return;if(!procClick('bSpin'))return;sfx.centrifuge();cool('bSpin',1000);render();save()});
   on('bSellHoney',()=>{if(bgate('bSellHoney'))return;const n=Math.min(Math.floor(state.honey),HONEY_N[state.btrader]);if(n<1){sfx.error();toast('Kein Honig zum Verkaufen.');return}state.honey-=n;state.coins+=n*pHoney;sfx.honeySell();toast(n+' Honig verkauft: +'+Math.floor(n*pHoney)+' Taler');cool('bSellHoney',2000/adSales('bees'));render();save()});
-  on('bFill',()=>{if(bgate('bFill'))return;const [h,j]=BFILL[state.fillEdu];if(state.honey<h){sfx.error();toast('Zu wenig Honig: '+h+' nötig.');return}state.honey-=h;state.jars+=j;sfx.jarFill();cool('bFill',1000);render();save()});
+  on('bFill',()=>{if(bgate('bFill'))return;if(!procClick('bFill'))return;sfx.jarFill();cool('bFill',1000);render();save()});
   on('bSellJars',()=>{if(bgate('bSellJars'))return;const n=Math.min(Math.floor(state.jars),JAR_N[state.btrader]);if(n<1){sfx.error();toast('Keine Gläser zum Verkaufen.');return}state.jars-=n;state.coins+=n*pJar;sfx.sellFurn();toast(n+' Gläser verkauft: +'+Math.floor(n*pJar)+' Taler');cool('bSellJars',2000/adSales('bees'));render();save()});
   on('bPanic',()=>{if(!coupTimer)return;clearTimeout(coupTimer);coupTimer=null;$('bPanic').hidden=true;state.qNext=Date.now()+1800000;sfx.robotStop();toast('Abfindung angeboten. Die Königin ist „vorerst zufrieden“.',3500);save()});
   on('tabBees',()=>setWorld('bees'));
@@ -259,9 +257,9 @@ function renderBees(){
   set('bSow',(bSowN()>1?bSowN()+' Portionen · ':'')+bSowN()*FLOWER_PRICE+' Taler','Blumen säen (Taste A): Blumensamen kaufen und säen, '+FLOWER_PRICE+' Taler pro Portion');
   set('bGather','bis '+bGatherAmt(),'Nektar sammeln (Taste S): bis zu '+bGatherAmt()+' Nektar pro Klick, '+Math.floor(state.store)+' bereit');
   set('bSellNectar',NECT_N[state.btrader]+' à 3,0'+adTag('bees'),'Nektar verkaufen (Taste D): '+NECT_N[state.btrader]+' Nektar à 3 Taler');
-  if(!BLOCK.bSpin())set('bSpin',BSPIN[state.schlEdu][0]+' → '+BSPIN[state.schlEdu][1],'Honig schleudern (Taste F): '+BSPIN[state.schlEdu][0]+' Nektar → '+BSPIN[state.schlEdu][1]+' Honig');
+  if(!BLOCK.bSpin())set('bSpin',procPair('bSpin')[0]+' → '+procPair('bSpin')[1],'Honig schleudern (Taste F): '+procPair('bSpin')[0]+' Nektar → '+procPair('bSpin')[1]+' Honig');
   if(!BLOCK.bSellHoney())set('bSellHoney',HONEY_N[state.btrader]+' à '+pHoney.toFixed(0)+adTag('bees'),'Honig verkaufen (Taste G): '+HONEY_N[state.btrader]+' Honig à '+pHoney.toFixed(0)+' Taler');
-  if(!BLOCK.bFill())set('bFill',BFILL[state.fillEdu][0]+' → '+BFILL[state.fillEdu][1],'Gläser abfüllen (Taste H): '+BFILL[state.fillEdu][0]+' Honig → '+BFILL[state.fillEdu][1]+' Gläser');
+  if(!BLOCK.bFill())set('bFill',procPair('bFill')[0]+' → '+procPair('bFill')[1],'Gläser abfüllen (Taste H): '+procPair('bFill')[0]+' Honig → '+procPair('bFill')[1]+' Gläser');
   if(!BLOCK.bSellJars())set('bSellJars',JAR_N[state.btrader]+' à '+pJar.toFixed(0)+adTag('bees'),'Gläser verkaufen (Taste J): '+JAR_N[state.btrader]+' Gläser à '+pJar.toFixed(0)+' Taler');
   const am=attEff(),d1=x=>x<1e4?x.toLocaleString('de-DE',{maximumFractionDigits:1}):fmtN(x);
   showCard('bKeep',state.beekeepers>0);showCard('bNet',state.beekeepers>0||state.nhalls>0||state.centrifuges>0||state.fillers>0||state.bdealers>0);

@@ -25,9 +25,9 @@ function clampState(){state.wood=Math.min(state.wood,capacity());const over=stat
 try{const saved=localStorage.getItem('lumberjack-save-v1');if(saved){const parsed=JSON.parse(saved);for(const k of Object.keys(initial)){if(Number.isFinite(parsed[k])&&parsed[k]>=0)state[k]=parsed[k];}if(!('furnShop' in parsed)&&parsed.dealers>0&&(parsed.carpenters>0||parsed.moebel>0))state.furnShop=Math.min(24,parsed.dealers)}}catch(e){}
 clampState();
 const upgrades=[
-{id:'axe',name:'Axt-Upgrade',names:['Stein','Kupfer','Bronze','Eisen','Stahl','Hartstahl','Edelstahl','Silber','Gold','Platin','Titan','Mithril','Obsidian','Diamant','Rubin','Saphir','Smaragd','Meteorit','Adamant','Sternenstahl','Dunkelmaterie','Neutronium','Unobtainium','Antimaterie','Regenbogen','Einhorn','Quanten','Singularitäts','Multiversum','Gott'].map(m=>m+'-Axt'),desc:'+2 Holz pro Baum',base:25,scale:1.55,max:30,icon:'🪓',res:'wood',count:()=>state.axe},
-{id:'storage',name:'Größeres Lager',desc:'+100 Lagerkapazität, später ×1,6 (Holz)',base:45,scale:1.55,max:30,icon:'📦',res:'wood',count:()=>state.storage},
-{id:'mills',name:'Holzhandel',desc:()=>'Verkauft automatisch '+millRate()+' Holz pro Takt für je '+String(millPrice()).replace('.',',')+' Taler',base:150,scale:1.55,max:30,icon:'🪵',res:'wood',count:()=>state.mills},
+{id:'axe',name:'Axt-Upgrade',names:['Stein','Kupfer','Bronze','Eisen','Stahl','Hartstahl','Edelstahl','Silber','Gold','Platin','Titan','Mithril','Obsidian','Diamant','Rubin','Saphir','Smaragd','Meteorit','Adamant','Sternenstahl','Dunkelmaterie','Neutronium','Unobtainium','Antimaterie','Regenbogen','Einhorn','Quanten','Singularitäts','Multiversum','Gott'].map(m=>m+'-Axt'),desc:'+2 Holz pro Baum',base:25,scale:1.55,max:30,icon:'🪓',res:'wood',mix:[3,0.5],count:()=>state.axe},
+{id:'storage',name:'Größeres Lager',desc:'+100 Lagerkapazität, später ×1,6 (Holz)',base:45,scale:1.55,max:30,icon:'📦',res:'wood',mix:[3,0.5],count:()=>state.storage},
+{id:'mills',name:'Holzhandel',desc:()=>'Verkauft automatisch '+millRate()+' Holz pro Takt für je '+String(millPrice()).replace('.',',')+' Taler',base:150,scale:1.55,max:30,icon:'🪵',res:'wood',mix:[3,0.5],count:()=>state.mills},
 {id:'workers',name:'Weitere Holzfällerin',desc:'Fällt automatisch Bäume (Lohn in Taler)',base:30,scale:1.5,max:30,icon:'🧔',res:'coins',count:()=>state.workers-1},
 {id:'foresters',name:'Försterin einstellen',desc:'Pflanzt automatisch Bäume (Setzling 2 Taler + Lohn), +10 Waldfläche',base:50,scale:1.5,max:30,icon:'🌱',res:'coins',count:()=>state.foresters},
 {id:'land',name:'Land kaufen',desc:'Neue Parzelle: +10 Waldfläche',base:80,scale:1.55,max:30,icon:'🏞️',res:'coins',count:()=>state.land,minLevel:2},
@@ -89,10 +89,38 @@ const upgrades=[
 {id:'firmware',name:'Firmware-Update',icon:'🛡️',count:()=>state.firmware,req:()=>state.robots>0,tiers:[{lvl:30,c:150000,p:1950,desc:'Aufstände: halbe Chance, 60 % weniger Schaden'}]}
 ];
 upgrades.push(...FIELD_UPGRADES,...BEES_UPGRADES,APID_UPGRADE,...CORP_UPGRADES,CORP_FOUND);
+// Processing: the building decides HOW MUCH is processed (one batch per building and tick; a click processes as many batches as you
+// have buildings, at least one), the training decides HOW WELL (less waste: each training step +50 % output per batch). Same in every world.
+const PROC={
+  cut:{build:'carpentry',edu:'tischler',in:'wood',out:'planks',batch:10,base:2,inN:'Holz',outN:'Bretter',bN:'Sägewerke',btn:'Brett sägen'},
+  craft:{build:'carpenters',edu:'moebel',in:'planks',out:'furn',batch:4,base:1,inN:'Bretter',outN:'Möbel',bN:'Tischlereien',btn:'Möbel bauen'},
+  fSpin:{build:'spinneries',edu:'spinEdu',in:'wool',out:'yarn',batch:5,base:1,inN:'Wolle',outN:'Garn',bN:'Spinnereien',btn:'Garn spinnen'},
+  fKnit:{build:'knitters',edu:'knitEdu',in:'yarn',out:'sweater',batch:4,base:1,inN:'Garn',outN:'Pullover',bN:'Strickereien',btn:'Pullover stricken'},
+  bSpin:{build:'centrifuges',edu:'schlEdu',in:'nectar',out:'honey',batch:5,base:1,mult:()=>spinBonus(),inN:'Nektar',outN:'Honig',bN:'Schleudereien',btn:'Honig schleudern'},
+  bFill:{build:'fillers',edu:'fillEdu',in:'honey',out:'jars',batch:4,base:1,inN:'Honig',outN:'Gläser',bN:'Abfüllerinnen',btn:'Gläser abfüllen'},
+  cSlide:{build:'slideStaff',edu:'slideEdu',in:'syn',out:'folien',batch:5,base:1,inN:'Synergien',outN:'Folien',bN:'Folien-Praktikantinnen',btn:'Folien erstellen'},
+  cStrat:{build:'stratStaff',edu:'stratEdu',in:'folien',out:'strat',batch:4,base:1,inN:'Folien',outN:'Strategien',bN:'Strategieberaterinnen',btn:'Strategie entwickeln'}
+};
+const fmtD=n=>n<1e4?(Math.round(n*10)/10).toLocaleString('de-DE'):fmtN(n);
+const procOut=(k,edu)=>{const p=PROC[k];return p.base*(1+0.5*(edu===undefined?state[p.edu]:edu))*(p.mult?p.mult():1)};
+const procBatches=k=>Math.max(1,state[PROC[k].build]||0);
+const procPair=k=>{const n=procBatches(k);return [fmtD(n*PROC[k].batch),fmtD(n*procOut(k))]};
+function procClick(k){const p=PROC[k],b=Math.min(procBatches(k),Math.floor(state[p.in]/p.batch));if(b<1){sfx.error();toast('Zu wenig '+p.inN+': '+p.batch+' nötig.');return false}state[p.in]-=b*p.batch;state[p.out]+=b*procOut(k);return true}
+// Card texts say what the next purchase changes ("jetzt → danach")
+const U_=id=>upgrades.find(u=>u.id===id);
+for(const k in PROC){const p=PROC[k],E=U_(p.edu);
+  U_(p.build).info=()=>{const n=state[p.build],o=procOut(k);return 'Verarbeitet pro Takt '+p.batch+' '+p.inN+' → '+fmtD(o)+' '+p.outN+' (Lohn, abschaltbar). Jetzt: '+(n?fmtD(n*p.batch)+' → '+fmtD(n*o):'nichts')+' · danach: '+fmtD((n+1)*p.batch)+' → '+fmtD((n+1)*o)+' '+p.outN+' pro Takt. Ein Klick auf „'+p.btn+'“ schafft genauso viel'};
+  E.info=()=>{const e=state[p.edu],now=p.batch+' '+p.inN+' → '+fmtD(procOut(k,e))+' '+p.outN;if(isMaxed(E))return 'Ausbeute: '+now+'. Weniger Verschnitt geht nicht';return 'Weniger Verschnitt. Jetzt '+now+' → danach '+p.batch+' '+p.inN+' → '+fmtD(procOut(k,e+1))+' '+p.outN+'. Gilt für '+p.bN+' und „'+p.btn+'“'+(!e&&!state[p.build]?'. Schaltet „'+p.btn+'“ frei':'')}}
+const capAt=s=>Math.max(100+s*100,Math.floor(100*Math.pow(1.6,s)));
+U_('storage').info=()=>'Mehr Platz für Holz. Jetzt '+fmtN(capAt(state.storage))+' → danach '+fmtN(capAt(state.storage+1))+' Holz';
+U_('axe').info=()=>{const g=a=>Math.floor((5+a*2)*SEED_MULT[Math.min(state.oak,8)]);return 'Mehr Holz pro Baum. Jetzt '+g(state.axe)+' → danach '+g(state.axe+1)+' Holz'};
+U_('mills').info=()=>'Verkauft automatisch '+millRate()+' Holz pro Takt für je '+String(millPrice()).replace('.',',')+' Taler. Jetzt '+state.mills*millRate()+' → danach '+(state.mills+1)*millRate()+' Holz pro Takt';
+
 const cost=u=>Math.floor(u.base*Math.pow(u.scale,u.count()));
 // Tiered upgrades list their tiers (level, coins, planks, text); classic ones use base/scale/res
 const tierOf=u=>u.tiers&&u.tiers[u.count()];
-const prices=u=>u.tiers?(tierOf(u)?{coins:tierOf(u).c,...(tierOf(u).p?{[u.pres||'planks']:tierOf(u).p}:{})}:{}):{[u.res]:cost(u)};
+// mix:[fromLevel,share] adds Taler worth share × the main price once the upgrade has that many levels
+const prices=u=>u.tiers?(tierOf(u)?{coins:tierOf(u).c,...(tierOf(u).p?{[u.pres||'planks']:tierOf(u).p}:{})}:{}):{[u.res]:cost(u),...(u.mix&&u.count()>=u.mix[0]?{coins:Math.floor(cost(u)*u.mix[1])}:{})};
 const levelOf=u=>u.tiers?(tierOf(u)?tierOf(u).lvl:0):(u.minLevel||0);
 const isMaxed=u=>u.tiers?!tierOf(u):!!(u.max&&u.count()>=u.max);
 const lvl=u=>u.world==='field'?fieldLevel():u.world==='bees'?beeLevel():u.world==='corp'?corpLevel():level();
@@ -102,7 +130,7 @@ const canBuy=u=>!isMaxed(u)&&!busy(u)&&visible(u)&&(!u.can||u.can())&&Object.ent
 // Names: material ladders (axe) show the item itself, tiers get numerals, capped classic upgrades show their level
 const ladderName=(u,n)=>n.toLowerCase().includes(u.name.toLowerCase())?n:u.name+': '+n;
 const nameOf=u=>u.names?ladderName(u,u.names[Math.min(u.count(),u.names.length-1)]):u.tiers&&u.tiers.length>1?u.name+' '+['I','II','III','IV'][Math.min(u.count(),u.tiers.length-1)]:u.max>1?u.name+' ('+u.count()+'/'+u.max+')':u.name;
-const descOf=u=>{if(busy(u))return u.busyText();const d=(tierOf(u)&&tierOf(u).desc)||u.desc||'';return typeof d==='function'?d():d};
+const descOf=u=>{if(busy(u))return u.busyText();if(u.info)return u.info();const d=(tierOf(u)&&tierOf(u).desc)||u.desc||'';return typeof d==='function'?d():d};
 // Dealers keep back the planks the cheapest visible plank upgrade needs, so they never sell what you are saving for
 const plankNeed=()=>{let n=Infinity;for(const u of upgrades){if((u.world&&u.world!=='forest')||isMaxed(u)||!visible(u))continue;const p=prices(u).planks;if(p>0&&p<n)n=p}return isFinite(n)?n:0};
 const purchases=()=>state.workers-1+state.foresters+state.mills+state.axe+state.storage+state.land+state.carpentry+state.cheat;
@@ -413,7 +441,7 @@ $('mute').addEventListener('click',()=>{state.muted=state.muted?0:1;save();rende
 // Hand selling is possible from the start (wood 1.0, planks 4.0); the Marktstand only improves the price, which then fluctuates every minute.
 // Händlerruf raises the amount per click. Holzhandel (wood), Baumarkt (planks) and Möbelhaus (furniture) sell automatically while their toggle is on.
 const PLANT_N=[1,3,10,30];
-const SELL_PLANKS=[10,30,100,300],SELL_WOOD=[20,60,200,600],SELL_FURN=[5,15,50,150],CRAFT=[[4,1],[8,2],[40,10],[200,50]];
+const SELL_PLANKS=[10,30,100,300],SELL_WOOD=[20,60,200,600],SELL_FURN=[5,15,50,150];
 // Actions appear only once they are unlocked (true = hidden); pressing the key of a hidden action does nothing
 const LOCK={sellWood:()=>!(state.wood>0||state.coins>0||state.mills>0||state.workers>1||state.foresters>0||state.storage>0||state.axe>0),cut:()=>!(state.tischler||state.carpentry),sell:()=>!(state.planks>0||state.carpentry>0||state.tischler>0),craft:()=>!(state.moebel||state.carpenters),sellFurn:()=>!(state.furn>0||state.carpenters>0||state.moebel>0)};
 const gate=id=>LOCK[id]();
@@ -427,9 +455,9 @@ function renderLocks(){
   $('actions').dataset.n=n;
   const set=(id,text,tip)=>{$(id+'Info').textContent=text;$(id).title=tip};
   const pl=pPlank.toFixed(1).replace('.',',');
-  if(!LOCK.cut())set('cut',CUT[state.tischler][0]+' → '+CUT[state.tischler][1],'Brett sägen (Taste F): '+CUT[state.tischler][0]+' Holz → '+CUT[state.tischler][1]+' Bretter');
+  if(!LOCK.cut())set('cut',procPair('cut')[0]+' → '+procPair('cut')[1],'Brett sägen (Taste F): '+procPair('cut')[0]+' Holz → '+procPair('cut')[1]+' Bretter');
   if(!LOCK.sell())set('sell',SELL_PLANKS[state.trader]+' à '+pl+adTag('forest','planks'),'Bretter verkaufen (Taste G): '+SELL_PLANKS[state.trader]+' Bretter à '+pl+' Taler');
-  if(!LOCK.craft())set('craft',CRAFT[state.moebel][0]+' → '+CRAFT[state.moebel][1],'Möbel bauen (Taste H): '+CRAFT[state.moebel][0]+' Bretter → '+CRAFT[state.moebel][1]+' Möbel');
+  if(!LOCK.craft())set('craft',procPair('craft')[0]+' → '+procPair('craft')[1],'Möbel bauen (Taste H): '+procPair('craft')[0]+' Bretter → '+procPair('craft')[1]+' Möbel');
   if(!LOCK.sellFurn())set('sellFurn',SELL_FURN[state.trader]+' à '+pFurn.toFixed(0)+adTag('forest','furn'),'Möbel verkaufen (Taste J): '+SELL_FURN[state.trader]+' Möbel à '+pFurn.toFixed(0)+' Taler');
 }
 let pWood=1,pPlank=4,pFurn=24,sellLocked=false,woodLocked=false,furnLocked=false,craftLocked=false;
@@ -442,11 +470,9 @@ document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest
 $('ambVol').addEventListener('input',e=>{state.ambVol=Math.min(1,Math.max(0,e.target.value/100));sfx.amb(true);save()});
 $('autoMusic').addEventListener('click',()=>{state.music=state.music?0:1;sfx.uiClick();render();save()});
 // Manual sawing (needs Sägewerk-Weiterbildung): wood -> planks per click, 1 s cooldown
-// Index 0 = without training (button comes with the Sägewerk / Tischlerei): one tick of the building per click
-const CUT=[[5,1],[10,2],[40,8],[200,40]];
 let cutLocked=false;
-$('cut').addEventListener('click',()=>{if(gate('cut')||cutLocked)return;const [w,p]=CUT[state.tischler];if(state.wood<w){sfx.error();toast('Zu wenig Holz: '+w+' nötig.');return}state.wood-=w;state.planks+=p;sfx.saw();cutLocked=true;$('cut').classList.add('cooling');setTimeout(()=>{cutLocked=false;$('cut').classList.remove('cooling')},1000);render();save()});
-$('craft').addEventListener('click',()=>{if(gate('craft')||craftLocked)return;const [pl,fu]=CRAFT[state.moebel];if(state.planks<pl){sfx.error();toast('Zu wenig Bretter: '+pl+' nötig.');return}state.planks-=pl;state.furn+=fu;sfx.hammer();craftLocked=true;$('craft').classList.add('cooling');setTimeout(()=>{craftLocked=false;$('craft').classList.remove('cooling')},1000);render();save()});
+$('cut').addEventListener('click',()=>{if(gate('cut')||cutLocked)return;if(!procClick('cut'))return;sfx.saw();cutLocked=true;$('cut').classList.add('cooling');setTimeout(()=>{cutLocked=false;$('cut').classList.remove('cooling')},1000);render();save()});
+$('craft').addEventListener('click',()=>{if(gate('craft')||craftLocked)return;if(!procClick('craft'))return;sfx.hammer();craftLocked=true;$('craft').classList.add('cooling');setTimeout(()=>{craftLocked=false;$('craft').classList.remove('cooling')},1000);render();save()});
 $('sellFurn').addEventListener('click',()=>{if(gate('sellFurn')||furnLocked)return;const n=Math.min(Math.floor(state.furn),SELL_FURN[state.trader]);if(n<1){sfx.error();toast('Keine Möbel zum Verkaufen.');return}state.furn-=n;state.coins+=n*pFurn;sfx.sellFurn();toast(n+' Möbel verkauft: +'+Math.floor(n*pFurn)+' Taler');furnLocked=true;$('sellFurn').classList.add('cooling');setTimeout(()=>{furnLocked=false;$('sellFurn').classList.remove('cooling')},2000/adSales('forest','furn'));render();save()});
 // Keyboard: the home row A S D F G H J K runs through the actions in button order; action keys repeat while held (every 150 ms; locked or cooling-down buttons are skipped).
 // The frame needs one click before it receives keys; each press is applied immediately.
@@ -495,7 +521,7 @@ function addClickEp(w){
   state[k]+=EP_CLICK;state[k+'N']+=EP_CLICK;
   if(levelW(w)>L){sfx.levelUp();toast('⭐ Level '+levelW(w)+' erreicht!',3000);render();save()}else renderXp();
 }
-function step(){let changed=false,sold=false,chopped=false,paid=0,felled=0,planted=0,milled=0,sawn=0,crafted=0,dealt=0,matured=0;const am=attEff(),c0=state.coins,m=robotMult()*am;const cnt=n=>Math.floor(n*m+Math.random());for(let i=0;i<(state.autoWood?cnt(state.mills*adAuto('forest','wood')):0);i++){const processed=Math.min(state.wood,millRate());if(processed>0){state.wood-=processed;state.coins+=processed*millPrice();changed=true;sold=true;milled++}}for(let i=0;i<(state.autoSaw?cnt(state.carpentry):0);i++){const w=wageAct();if(state.wood>=10&&state.coins>=w){state.wood-=10;state.planks+=2;state.coins-=w;paid+=w;changed=true;sawn++}}for(let i=0;i<(state.autoCraft?cnt(state.carpenters):0);i++){const w=wageAct();if(state.planks>=4&&state.coins>=w){state.planks-=4;state.furn++;state.coins-=w;paid+=w;changed=true;crafted++}}for(let i=0;i<(state.autoChop?cnt(state.workers-1):0);i++){const w=wageAct();if(state.coins<w)continue;if(fellTree()>0){state.coins-=w;paid+=w;changed=true;chopped=true;felled++}}for(let i=0;i<(state.autoPlant?cnt(state.foresters):0);i++){const w=wageAct()+SEED_PRICE;if(state.coins<w)continue;if(addTree(true)){state.coins-=w;paid+=w;changed=true;planted++}}if(state.saplings>0){const grown=Math.ceil(state.saplings/2);state.saplings-=grown;state.trees+=grown;changed=true;matured=grown}if(state.autoPlanks){for(let i=0;i<Math.floor(state.dealers*adAuto('forest','planks')*am+Math.random());i++){const n=Math.min(Math.max(0,Math.floor(state.planks)-plankNeed()),10);if(n>0){state.planks-=n;state.coins+=n*pPlank;changed=true;sold=true;dealt++}}}if(state.autoFurn){for(let i=0;i<Math.floor(state.furnShop*adAuto('forest','furn')*am+Math.random());i++){const k=Math.min(Math.floor(state.furn),3);if(k>=1){state.furn-=k;state.coins+=k*pFurn;changed=true;sold=true;dealt++}}}lastWage=paid;lastNet=state.coins-c0;return{changed,sold,chopped,felled,planted,milled,sawn,crafted,dealt,matured}}
+function step(){let changed=false,sold=false,chopped=false,paid=0,felled=0,planted=0,milled=0,sawn=0,crafted=0,dealt=0,matured=0;const am=attEff(),c0=state.coins,m=robotMult()*am;const cnt=n=>Math.floor(n*m+Math.random());for(let i=0;i<(state.autoWood?cnt(state.mills*adAuto('forest','wood')):0);i++){const processed=Math.min(state.wood,millRate());if(processed>0){state.wood-=processed;state.coins+=processed*millPrice();changed=true;sold=true;milled++}}for(let i=0;i<(state.autoSaw?cnt(state.carpentry):0);i++){const w=wageAct();if(state.wood>=10&&state.coins>=w){state.wood-=10;state.planks+=procOut('cut');state.coins-=w;paid+=w;changed=true;sawn++}}for(let i=0;i<(state.autoCraft?cnt(state.carpenters):0);i++){const w=wageAct();if(state.planks>=4&&state.coins>=w){state.planks-=4;state.furn+=procOut('craft');state.coins-=w;paid+=w;changed=true;crafted++}}for(let i=0;i<(state.autoChop?cnt(state.workers-1):0);i++){const w=wageAct();if(state.coins<w)continue;if(fellTree()>0){state.coins-=w;paid+=w;changed=true;chopped=true;felled++}}for(let i=0;i<(state.autoPlant?cnt(state.foresters):0);i++){const w=wageAct()+SEED_PRICE;if(state.coins<w)continue;if(addTree(true)){state.coins-=w;paid+=w;changed=true;planted++}}if(state.saplings>0){const grown=Math.ceil(state.saplings/2);state.saplings-=grown;state.trees+=grown;changed=true;matured=grown}if(state.autoPlanks){for(let i=0;i<Math.floor(state.dealers*adAuto('forest','planks')*am+Math.random());i++){const n=Math.min(Math.max(0,Math.floor(state.planks)-plankNeed()),10);if(n>0){state.planks-=n;state.coins+=n*pPlank;changed=true;sold=true;dealt++}}}if(state.autoFurn){for(let i=0;i<Math.floor(state.furnShop*adAuto('forest','furn')*am+Math.random());i++){const k=Math.min(Math.floor(state.furn),3);if(k>=1){state.furn-=k;state.coins+=k*pFurn;changed=true;sold=true;dealt++}}}lastWage=paid;lastNet=state.coins-c0;return{changed,sold,chopped,felled,planted,milled,sawn,crafted,dealt,matured}}
 setInterval(()=>{tickAt=performance.now();const r=step(),fr=fieldStep(),br=beesStep(),cr=corpStep();if(r.matured&&world==='forest')sfx.treeGrown(true);if(bornNow){bornNow=false;if(world==='field')sfx.sheepHappy(true)}if(state.music){sfx.bar(r);sfx.fbar(fr);sfx.bbar(br);sfx.cbar(cr)}else if(world==='field'){if(fr.sold)sfx.sell(true)}else if(world==='bees'){if(br.sold)sfx.sell(true)}else if(world==='corp'){if(cr.sold)sfx.sell(true)}else{if(r.sold||fr.sold)sfx.sell(true);if(r.chopped)sfx.treeFall(true)}if(r.changed||fr.ok||br.ok||cr.ok){renderForest();render();save()}},2000);
 // Thieves take 25 % of your Taler (7,5 % with the Zaun), so they scale with wealth.
 // Random events (level 6+): 5 min grace after unlock, 5 min minimum gap, 20 % chance per minute afterwards (about one per 10 min),
