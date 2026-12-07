@@ -3,7 +3,7 @@ const FIELD_INITIAL={restaurant:0,vegan:0,studium:0,studiumEnd:0,sheep:0,grass:0
 const grassCap=()=>100+100*state.pasture;
 const sheepCap=()=>20+15*state.pasture;
 const fieldPurchases=()=>state.shepherds+state.sowers+state.halls+state.pasture+state.spinneries+state.knitters;
-const fieldLevel=()=>1+Math.floor(fieldPurchases()/3);
+const fieldLevel=()=>levelW('field');
 const hallRate=()=>[4,8,16,32,64][state.press];
 const hallPrice=()=>3.9;
 // Dealers keep back the yarn the cheapest visible yarn upgrade needs
@@ -15,6 +15,8 @@ const REST_RATE=[0,1,2,4,8,16,32,64],VEGAN_SHARE=[0,0.2,0.4,0.55,0.7,0.85,1],pDi
 const BREED_MULT=[1,1.25,1.5,1.9,2.5,3.3,4.3,6];
 const shearAmt=()=>[10,30,100,300][state.shearer];
 const sowN=()=>[1,3,10,30][state.seeder];
+// Grass seed is bought while sowing: one portion (5 grass) costs GRASS_PRICE coins, Säerinnen pay it too
+const GRASS_PRICE=5;
 const WOOL_N=[20,60,200,600],YARN_N=[10,30,100,300],SWE_N=[5,15,50,150];
 const SPIN=[[10,2],[40,8],[200,40]],KNIT=[[8,2],[40,10],[200,50]];
 let pWool=3,pYarn=18,pSweater=100,fLastWage=0,fLastNet=0,fFed=1,world='forest',bornNow=false;
@@ -56,6 +58,10 @@ const FIELD_UPGRADES=[
   {lvl:12,c:50000,desc:'Garn spinnen: 40 Wolle → 8 Garn pro Klick'},
   {lvl:20,c:500000,desc:'Garn spinnen: 200 Wolle → 40 Garn pro Klick'}]},
 {world:'field',id:'fdealers',name:'Wollhändlerin einstellen',desc:'Verkauft automatisch 8 Garn und 2 Pullover pro Takt zum vollen Marktpreis, Garn nur über dem Bedarf des nächsten Upgrades, abschaltbar',base:3000,scale:1.6,max:24,icon:'🧑‍💼',res:'coins',count:()=>state.fdealers,minLevel:8},
+{world:'field',id:'adField',name:'Werbeagentur',names:['Agentur-Umschulung: Wolle','Werbung: Unboxing-Video','Werbung: Hashtag-Challenge'],icon:'📢',req:()=>state.ads>0,msg:'Die Agentur wirbt jetzt für Wolle, Garn und Pullover.',count:()=>state.adField,tiers:[
+  {lvl:4,c:8000,desc:'Die Agentur aus dem Wald lernt Wolle. Erste Kampagne: Influencerin mit Schaf im Arm (#nofilter, Schaf gemietet). Verkaufen 2× pro Takt, Automatik +50 %'},
+  {lvl:9,c:40000,desc:'Unboxing-Video: 40 Minuten lang einen Pullover auspacken. Verkaufen 3× pro Takt, Automatik +100 %'},
+  {lvl:15,c:200000,desc:'Hashtag-Challenge #MährWolle: alle tragen Pullover im Hochsommer. Verkaufen 4× pro Takt, Automatik +150 %'}]},
 {world:'field',id:'fmarket',name:'Wollmarkt',icon:'🏪',pres:'yarn',msg:'Wollmarkt gebaut! Wolle, Garn und Pullover erzielen jetzt schwankende Marktpreise.',count:()=>state.fmarket,tiers:[{lvl:10,c:12000,p:40,desc:'Besserer Preis: Wolle Ø 4,5 (statt 3), Garn Ø 27 (statt 18), Pullover Ø 150 (statt 100)'}]},
 {world:'field',id:'press',name:'Wollpresse',icon:'⚙️',pres:'yarn',count:()=>state.press,tiers:[
   {lvl:12,c:6000,p:50,desc:'Hallen verkaufen 8 Wolle pro Takt'},
@@ -92,7 +98,7 @@ function fieldStep(){
   let paid=0,sheared=0,spun=0,knit=0,sold=0;const c0=state.coins;
   const gcap=grassCap(),scap=sheepCap();
   state.grass=Math.min(gcap,state.grass+1+Math.floor(state.grass*0.05));
-  for(let i=0;i<(state.autoSow?cnt(state.sowers):0);i++){const w=fWage();if(state.coins>=w){state.grass=Math.min(gcap,state.grass+5*sowN());state.coins-=w;paid+=w}}
+  for(let i=0;i<(state.autoSow?cnt(state.sowers):0);i++){const w=fWage()+GRASS_PRICE*sowN();if(state.coins>=w&&state.grass<gcap){state.grass=Math.min(gcap,state.grass+5*sowN());state.coins-=w;paid+=w}}
   const need=0.5*state.sheep,eaten=Math.min(state.grass,need);fFed=need?eaten/need:1;state.grass-=eaten;
   state.fleece=Math.min(state.sheep*20,state.fleece+state.sheep*fFed*BREED_MULT[Math.min(state.merino,7)]);
   if(fFed>0.9&&state.sheep<scap){const s0=state.sheep;state.breed+=state.sheep*0.03;while(state.breed>=1&&state.sheep<scap){state.sheep++;state.breed--}if(state.sheep>s0)bornNow=true}
@@ -100,8 +106,8 @@ function fieldStep(){
   for(let i=0;i<(state.autoShear?cnt(state.shepherds):0);i++){const w=fWage();if(state.coins<w||state.fleece<=0)continue;const take=Math.min(state.fleece,5);state.fleece-=take;state.wool+=take;state.coins-=w;paid+=w;sheared++}
   for(let i=0;i<(state.autoSpin?cnt(state.spinneries):0);i++){const w=fWage();if(state.wool>=5&&state.coins>=w){state.wool-=5;state.yarn++;state.coins-=w;paid+=w;spun++}}
   for(let i=0;i<(state.autoKnit?cnt(state.knitters):0);i++){const w=fWage();if(state.yarn>=4&&state.coins>=w){state.yarn-=4;state.sweater++;state.coins-=w;paid+=w;knit++}}
-  for(let i=0;i<(state.autoWool?cnt(state.halls):0);i++){const n=Math.min(state.wool,hallRate());if(n>0){state.wool-=n;state.coins+=n*hallPrice();sold++}}
-  if(state.autoDeal){const dn=Math.floor(state.fdealers*am+Math.random());for(let i=0;i<dn;i++){const n=Math.min(Math.max(0,Math.floor(state.yarn)-yarnNeed()),8);if(n>0){state.yarn-=n;state.coins+=n*pYarn;sold++}const k=Math.min(Math.floor(state.sweater),2);if(k>=1){state.sweater-=k;state.coins+=k*pSweater;sold++}}}
+  for(let i=0;i<(state.autoWool?cnt(state.halls*adAuto('field')):0);i++){const n=Math.min(state.wool,hallRate());if(n>0){state.wool-=n;state.coins+=n*hallPrice();sold++}}
+  if(state.autoDeal){const dn=Math.floor(state.fdealers*adAuto('field')*am+Math.random());for(let i=0;i<dn;i++){const n=Math.min(Math.max(0,Math.floor(state.yarn)-yarnNeed()),8);if(n>0){state.yarn-=n;state.coins+=n*pYarn;sold++}const k=Math.min(Math.floor(state.sweater),2);if(k>=1){state.sweater-=k;state.coins+=k*pSweater;sold++}}}
   if(state.restaurant>0){const rate=REST_RATE[Math.min(state.restaurant,7)],sh=VEGAN_SHARE[Math.min(state.vegan,6)];const avail=Math.max(0,state.sheep-Math.ceil(sheepCap()*0.25));const real=Math.min(Math.round(rate*(1-sh)),avail);const dishes=real+rate*sh;if(dishes>0){state.sheep-=real;state.coins+=dishes*pDish()*(1+0.5*sh);sold++}}
   fLastWage=paid;fLastNet=state.coins-c0;
   return{ok:true,sheared,spun,knit,sold,fed:fFed,sheep:state.sheep};
@@ -213,13 +219,13 @@ function fieldInit(){
   fieldRefreshPrices();
   const on=(id,fn)=>$(id).addEventListener('click',fn);
   const cool=(id,ms)=>{$(id).disabled=true;setTimeout(()=>{$(id).disabled=false},ms)};
-  on('fSow',()=>{const add=Math.min(5*sowN(),grassCap()-state.grass);if(add<=0){sfx.error();toast('Die Weide ist voll bewachsen.');return}state.grass+=add;sfx.plant();render();save()});
+  on('fSow',()=>{const room=grassCap()-state.grass;if(room<=0){sfx.error();toast('Die Weide ist voll bewachsen.');return}const p=Math.min(sowN(),Math.ceil(room/5),Math.floor(state.coins/GRASS_PRICE));if(p<1){sfx.error();toast('Zu wenig Münzen: eine Portion Grassamen kostet '+GRASS_PRICE+' Münzen.');return}state.coins-=p*GRASS_PRICE;state.grass=Math.min(grassCap(),state.grass+5*p);sfx.plant();render();save()});
   on('fShear',()=>{const take=Math.min(Math.floor(state.fleece),shearAmt());if(take<1){sfx.error();toast('Die Schafe haben noch keine Wolle.');return}state.fleece-=take;state.wool+=take;sfx.snip();render();save()});
-  on('fSellWool',()=>{if(fgate('fSellWool'))return;const n=Math.min(Math.floor(state.wool),WOOL_N[state.ftrader]);if(n<1){sfx.error();toast('Keine Wolle zum Verkaufen.');return}state.wool-=n;state.coins+=n*pWool;sfx.sellWood();toast(n+' Wolle verkauft: +'+Math.floor(n*pWool)+' Münzen');cool('fSellWool',2000);render();save()});
+  on('fSellWool',()=>{if(fgate('fSellWool'))return;const n=Math.min(Math.floor(state.wool),WOOL_N[state.ftrader]);if(n<1){sfx.error();toast('Keine Wolle zum Verkaufen.');return}state.wool-=n;state.coins+=n*pWool;sfx.sellWood();toast(n+' Wolle verkauft: +'+Math.floor(n*pWool)+' Münzen');cool('fSellWool',2000/adSales('field'));render();save()});
   on('fSpin',()=>{if(fgate('fSpin'))return;const [w,y]=SPIN[state.spinEdu-1];if(state.wool<w){sfx.error();toast('Zu wenig Wolle: '+w+' nötig.');return}state.wool-=w;state.yarn+=y;sfx.whirr();cool('fSpin',1000);render();save()});
-  on('fSellYarn',()=>{if(fgate('fSellYarn'))return;const n=Math.min(Math.floor(state.yarn),YARN_N[state.ftrader]);if(n<1){sfx.error();toast('Kein Garn zum Verkaufen.');return}state.yarn-=n;state.coins+=n*pYarn;sfx.sellPlanks();toast(n+' Garn verkauft: +'+Math.floor(n*pYarn)+' Münzen');cool('fSellYarn',2000);render();save()});
+  on('fSellYarn',()=>{if(fgate('fSellYarn'))return;const n=Math.min(Math.floor(state.yarn),YARN_N[state.ftrader]);if(n<1){sfx.error();toast('Kein Garn zum Verkaufen.');return}state.yarn-=n;state.coins+=n*pYarn;sfx.sellPlanks();toast(n+' Garn verkauft: +'+Math.floor(n*pYarn)+' Münzen');cool('fSellYarn',2000/adSales('field'));render();save()});
   on('fKnit',()=>{if(fgate('fKnit'))return;const [y,p]=KNIT[state.knitEdu-1];if(state.yarn<y){sfx.error();toast('Zu wenig Garn: '+y+' nötig.');return}state.yarn-=y;state.sweater+=p;sfx.knit();cool('fKnit',1000);render();save()});
-  on('fSellSwe',()=>{if(fgate('fSellSwe'))return;const n=Math.min(Math.floor(state.sweater),SWE_N[state.ftrader]);if(n<1){sfx.error();toast('Keine Pullover zum Verkaufen.');return}state.sweater-=n;state.coins+=n*pSweater;sfx.sellFurn();toast(n+' Pullover verkauft: +'+Math.floor(n*pSweater)+' Münzen');cool('fSellSwe',2000);render();save()});
+  on('fSellSwe',()=>{if(fgate('fSellSwe'))return;const n=Math.min(Math.floor(state.sweater),SWE_N[state.ftrader]);if(n<1){sfx.error();toast('Keine Pullover zum Verkaufen.');return}state.sweater-=n;state.coins+=n*pSweater;sfx.sellFurn();toast(n+' Pullover verkauft: +'+Math.floor(n*pSweater)+' Münzen');cool('fSellSwe',2000/adSales('field'));render();save()});
   on('tabForest',()=>setWorld('forest'));
   on('tabField',()=>setWorld('field'));
   // swipe: any clearly horizontal gesture switches between forest and field
@@ -241,13 +247,13 @@ function renderField(){
   // actions: only unlocked ones are visible, details as short info plus tooltip
   let n=2;for(const id in FLOCK){const hide=FLOCK[id]();$(id).style.display=hide?'none':'';if(!hide)n++}$('factions').dataset.n=n;
   const set=(id,text,tip)=>{$(id+'Info').textContent=text;$(id).title=tip};
-  set('fSow',sowN()>1?sowN()+' Portionen':'gratis','Gras säen (Taste A)');
+  set('fSow',(sowN()>1?sowN()+' Portionen · ':'')+sowN()*GRASS_PRICE+' Münzen','Gras säen (Taste A): Grassamen kaufen und säen, '+GRASS_PRICE+' Münzen pro Portion');
   set('fShear','bis '+shearAmt(),'Schafe scheren (Taste S): bis zu '+shearAmt()+' Wolle pro Klick, '+Math.floor(state.fleece)+' bereit');
-  set('fSellWool',WOOL_N[state.ftrader]+' à '+pWool.toFixed(1).replace('.',','),'Wolle verkaufen (Taste D): '+WOOL_N[state.ftrader]+' Wolle à '+pWool.toFixed(1).replace('.',',')+' Münzen');
+  set('fSellWool',WOOL_N[state.ftrader]+' à '+pWool.toFixed(1).replace('.',',')+adTag('field'),'Wolle verkaufen (Taste D): '+WOOL_N[state.ftrader]+' Wolle à '+pWool.toFixed(1).replace('.',',')+' Münzen');
   if(!FLOCK.fSpin())set('fSpin',SPIN[state.spinEdu-1][0]+' → '+SPIN[state.spinEdu-1][1],'Garn spinnen (Taste F): '+SPIN[state.spinEdu-1][0]+' Wolle → '+SPIN[state.spinEdu-1][1]+' Garn');
-  if(!FLOCK.fSellYarn())set('fSellYarn',YARN_N[state.ftrader]+' à '+pYarn.toFixed(0),'Garn verkaufen (Taste G): '+YARN_N[state.ftrader]+' Garn à '+pYarn.toFixed(0)+' Münzen');
+  if(!FLOCK.fSellYarn())set('fSellYarn',YARN_N[state.ftrader]+' à '+pYarn.toFixed(0)+adTag('field'),'Garn verkaufen (Taste G): '+YARN_N[state.ftrader]+' Garn à '+pYarn.toFixed(0)+' Münzen');
   if(!FLOCK.fKnit())set('fKnit',KNIT[state.knitEdu-1][0]+' → '+KNIT[state.knitEdu-1][1],'Pullover stricken (Taste H): '+KNIT[state.knitEdu-1][0]+' Garn → '+KNIT[state.knitEdu-1][1]+' Pullover');
-  if(!FLOCK.fSellSwe())set('fSellSwe',SWE_N[state.ftrader]+' à '+pSweater.toFixed(0),'Pullover verkaufen (Taste J): '+SWE_N[state.ftrader]+' Pullover à '+pSweater.toFixed(0)+' Münzen');
+  if(!FLOCK.fSellSwe())set('fSellSwe',SWE_N[state.ftrader]+' à '+pSweater.toFixed(0)+adTag('field'),'Pullover verkaufen (Taste J): '+SWE_N[state.ftrader]+' Pullover à '+pSweater.toFixed(0)+' Münzen');
   // cards
   const am=attEff(),d1=x=>x<1e4?x.toLocaleString('de-DE',{maximumFractionDigits:1}):fmtN(x);
   showCard('fShep',state.shepherds>0);showCard('fNet',state.shepherds>0||state.halls>0||state.spinneries>0||state.knitters>0||state.fdealers>0);

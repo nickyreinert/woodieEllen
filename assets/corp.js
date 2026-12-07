@@ -2,7 +2,7 @@
 // Synergies come from meetings and are "verwertet" into coins; department heads automatically buy upgrades of one world.
 const CORP_INITIAL={corp:0,syn:0,interns:0,secretary:0,deptF:0,deptFi:0,deptB:0,meetRoom:0,consult:0,taxadv:0,comms:0,regions:0,supply:0,moon:0,folien:0,strat:0,slideEdu:0,stratEdu:0,slideStaff:0,stratStaff:0,controller:0,brM:0,brF:0,brC:0,brandM:0,brandF:0,brandC:0,autoSlide:1,autoStrat:1,autoCtrl:1,autoBrM:1,autoBrF:1,autoBrC:1,cEvNext:0,autoIntern:1,autoSec:1,autoDeptF:1,autoDeptFi:1,autoDeptB:1};
 const corpPurchases=()=>state.interns+state.secretary+state.deptF+state.deptFi+state.deptB+state.regions+state.slideStaff+state.stratStaff+state.controller+state.brM+state.brF+state.brC;
-const corpLevel=()=>1+Math.floor(corpPurchases()/3);
+const corpLevel=()=>levelW('corp');
 const MEET_MULT=[1,1.5,2.2,3.2,4.5,6.5,9,13],CONS_MULT=[1,1.25,1.6,2.1,2.8,3.8];
 const SUPPLY_MULT=[1,1.3,1.7,2.3,3.2,4.5,6.5];
 const meetGain=()=>MEET_MULT[Math.min(state.meetRoom,7)]*SUPPLY_MULT[Math.min(state.supply,6)];
