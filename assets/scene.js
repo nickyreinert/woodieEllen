@@ -49,7 +49,7 @@ function renderScene(){renderLager();renderSkyline();labelTips()}
 // --- Ambient: every 20-50 s something small happens in the background of the visible world ---
 const rnd=(a,b)=>a+Math.random()*(b-a);
 const reduceMotion=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-function ambEl(w,e,size,z,before){const el=document.createElement('span');el.className='amb';el.textContent=e;el.style.fontSize=size+'px';if(z)el.style.zIndex=z;if(before)w.insertBefore(el,before);else w.appendChild(el);return el}
+function ambEl(w,e,size,z,before){const el=document.createElement('span');el.className='ambfx';el.textContent=e;el.style.fontSize=size+'px';if(z)el.style.zIndex=z;if(before)w.insertBefore(el,before);else w.appendChild(el);return el}
 // crosses the scene horizontally; face = direction the emoji looks by default, flipped when it moves the other way
 function cross(w,e,o){
   o=Object.assign({size:16,face:'l',y:[8,30],dur:[14,22],z:1,wave:0,extra:''},o);
@@ -93,7 +93,7 @@ const AMBIENT=[
 ];
 function ambientSpawn(){
   if(reduceMotion||document.hidden)return;
-  const w=[...document.querySelectorAll('.world')].find(x=>x.offsetParent);if(!w||w.querySelectorAll('.amb').length>2)return;
+  const w=[...document.querySelectorAll('.world')].find(x=>x.offsetParent);if(!w||w.querySelectorAll('.ambfx').length>2)return;
   const m=w.querySelector('.mountains');
   const pool=AMBIENT.filter(a=>!a.ok||a.ok(m)),total=pool.reduce((s,a)=>s+a.w,0);
   let r=Math.random()*total;for(const a of pool){r-=a.w;if(r<=0){a.run(w,m);return}}
