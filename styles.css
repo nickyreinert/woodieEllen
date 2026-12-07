@@ -72,3 +72,16 @@
 .lvbox small{font-size:9px;color:#72806b;white-space:nowrap}
 .actions button[data-xp]::after{content:attr(data-xp);font-size:8px;color:#8a927c;line-height:1}
 .upgrade small.xp{font-size:9px;color:#8a927c}
+
+/* Trees stay on the meadow: the strip is anchored to the ground and scales with the scene height */
+.forest{bottom:20%;height:8%;right:21%}
+/* Lager (grows with storage) at the right edge, small businesses on the horizon behind the trees */
+.lager{position:absolute;right:2%;bottom:19%;z-index:3;max-width:18%;cursor:help}
+.lager svg{display:block;width:100%;height:auto;overflow:visible}
+.skyline{position:absolute;left:36%;right:22%;bottom:29%;z-index:1;display:flex;gap:6px;align-items:flex-end;justify-content:flex-end;line-height:1}
+.skyline span{filter:saturate(.75) drop-shadow(1px 1px 0 rgba(38,55,43,.35));cursor:help}
+/* Scene labels only as tooltips (Woodie Ellen keeps his name tag) */
+.world .plabel{display:none!important}
+.fences{pointer-events:auto}
+/* Background animations */
+.amb{position:absolute;left:0;top:0;pointer-events:none;line-height:1;white-space:nowrap;will-change:transform}

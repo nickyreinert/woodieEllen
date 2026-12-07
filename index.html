@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="dev" id="dev"><b>IDDQD – Testleiste</b><button data-d="god">👑 Kapitalismus gewonnen: ALLES MAX</button><button data-d="coins">+10k Taler</button><button data-d="wood">+1k Holz</button><button data-d="planks">+1k Bretter</button><button data-d="furn">+1k Möbel</button><button data-d="lvl">Level +3</button><button data-d="away" data-v="600">+10 Min weg</button><button data-d="away" data-v="3600">+1 Std weg</button><button data-d="away" data-v="10800">+3 Std weg</button><button data-d="away" data-v="28800">+8 Std weg</button><button data-d="band">Band voll 🎵</button><button data-d="bandOff">Band leer</button><b>Feld</b><button data-d="robotsOn">Studium-Bedingungen</button><button data-d="studiumNow">Studium sofort</button><button data-d="studiumSkip">Studium fertig</button><button data-d="fieldFull">Feld voll</button><button data-d="sheep10">Schafe +10</button><button data-d="fgoods">Wolle/Garn/Pullover +</button><button data-d="fev" data-v="dog">Wolf</button><button data-d="fev" data-v="well">Dürre</button><button data-d="fev" data-v="vet">Seuche</button><button data-d="fev" data-v="ffence">Viehdiebe</button><b>Untätig</b><button data-d="idle" data-v="120">+2 Min</button><button data-d="idle" data-v="600">+10 Min</button><button data-d="idle" data-v="1800">+30 Min</button><b>Ereignisse</b><button data-d="ev" data-v="windbreak">Sturm</button><button data-d="ev" data-v="watchtower">Feuer</button><button data-d="ev" data-v="cats">Ungeziefer</button><button data-d="ev" data-v="fence">Diebe</button><button data-d="riot">Aufstand</button><b>Sounds</b><button data-d="snd" data-v="chop">Fällen</button><button data-d="snd" data-v="plant">Pflanzen</button><button data-d="snd" data-v="sellWood">Holz verk.</button><button data-d="snd" data-v="saw">Sägen</button><button data-d="snd" data-v="sellPlanks">Bretter verk.</button><button data-d="snd" data-v="hammer">Möbel bauen</button><button data-d="snd" data-v="sellFurn">Möbel verk.</button><button data-d="snd" data-v="siren">Alarm</button></div>
+  <div class="dev" id="dev"><b>IDDQD – Testleiste</b><button data-d="god">👑 Kapitalismus gewonnen: ALLES MAX</button><button data-d="coins">+10k Taler</button><button data-d="wood">+1k Holz</button><button data-d="planks">+1k Bretter</button><button data-d="furn">+1k Möbel</button><button data-d="lvl">Level +3</button><button data-d="away" data-v="600">+10 Min weg</button><button data-d="away" data-v="3600">+1 Std weg</button><button data-d="away" data-v="10800">+3 Std weg</button><button data-d="away" data-v="28800">+8 Std weg</button><button data-d="band">Band voll 🎵</button><button data-d="bandOff">Band leer</button><b>Feld</b><button data-d="robotsOn">Studium-Bedingungen</button><button data-d="studiumNow">Studium sofort</button><button data-d="studiumSkip">Studium fertig</button><button data-d="fieldFull">Feld voll</button><button data-d="sheep10">Schafe +10</button><button data-d="fgoods">Wolle/Garn/Pullover +</button><button data-d="fev" data-v="dog">Wolf</button><button data-d="fev" data-v="well">Dürre</button><button data-d="fev" data-v="vet">Seuche</button><button data-d="fev" data-v="ffence">Viehdiebe</button><b>Untätig</b><button data-d="idle" data-v="120">+2 Min</button><button data-d="idle" data-v="600">+10 Min</button><button data-d="idle" data-v="1800">+30 Min</button><b>Ereignisse</b><button data-d="ev" data-v="windbreak">Sturm</button><button data-d="ev" data-v="watchtower">Feuer</button><button data-d="ev" data-v="cats">Ungeziefer</button><button data-d="ev" data-v="fence">Diebe</button><button data-d="riot">Aufstand</button><button data-d="amb">Hintergrund-Animation</button><b>Sounds</b><button data-d="snd" data-v="chop">Fällen</button><button data-d="snd" data-v="plant">Pflanzen</button><button data-d="snd" data-v="sellWood">Holz verk.</button><button data-d="snd" data-v="saw">Sägen</button><button data-d="snd" data-v="sellPlanks">Bretter verk.</button><button data-d="snd" data-v="hammer">Möbel bauen</button><button data-d="snd" data-v="sellFurn">Möbel verk.</button><button data-d="snd" data-v="siren">Alarm</button></div>
   <main class="game">
     <header class="topbar" id="topbar" data-w="forest">
       <div class="brand"><span class="brand-icon">🪓</span><div><h1>WOODIE ELLEN</h1><small id="brandSub">TIMBER TYCOON</small></div></div>
@@ -22,8 +22,10 @@
     <section class="world" aria-label="Dein Wald">
       <div class="sky"><span class="sun">☀</span><span class="cloud cloud1">☁</span><span class="cloud cloud2">☁</span></div>
       <div class="mountains"></div>
+      <div class="skyline" id="skyline"></div>
       <div class="forest" id="forest"><div class="tree-placeholder">🌲</div></div>
       <div class="cabin" id="cabin"></div>
+      <div class="lager" id="lager"></div>
       <div class="worker" id="worker"><div class="worker-head" title="Woodie Ellen – der entspannteste Holzfäller im Wald">🧔</div><div class="worker-label">WOODIE ELLEN</div></div>
       <div class="ground"></div>
       <div class="crew" id="crew"></div>
@@ -60,6 +62,7 @@
   <script src="assets/bees.js"></script>
   <script src="assets/corp.js"></script>
   <script src="assets/houses.js"></script>
+  <script src="assets/scene.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
