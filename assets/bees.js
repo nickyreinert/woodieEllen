@@ -94,7 +94,7 @@ const BEES_UPGRADES=[
   {lvl:20,c:24000000,p:1040,desc:'Nektarhallen verkaufen 32 Nektar pro Takt'},
   {lvl:24,c:100000000,p:4160,desc:'Nektarhallen verkaufen 64 Nektar pro Takt'}]},
 {world:'bees',id:'bdealers',name:'Honig-Händlerin einstellen',desc:'Verkauft automatisch 8 Honig und 2 Gläser pro Takt zum vollen Marktpreis, Honig nur über dem Bedarf des nächsten Upgrades, abschaltbar',base:3000000,scale:1.6,max:24,icon:'🧑‍💼',res:'coins',count:()=>state.bdealers,minLevel:8},
-{world:'bees',id:'adBees',name:'Werbeagentur',names:['Agentur-Umschulung: Honig','Werbung: Guerilla-Marketing','Werbung: Virales Bienen-Meme'],icon:'📢',req:()=>state.ads>0,msg:'Die Agentur wirbt jetzt für Nektar, Honig und Gläser.',count:()=>state.adBees,tiers:[
+{world:'bees',id:'adBees',name:'Werbeagentur',names:['Umschulung auf Honig','Guerilla-Marketing','Virales Bienen-Meme'],icon:'📢',req:()=>state.ads>0,msg:'Die Agentur wirbt jetzt für Nektar, Honig und Gläser.',count:()=>state.adBees,tiers:[
   {lvl:4,c:800000,desc:'Die Agentur lernt Honig. Erste Kampagne: Native Advertising, ein „unabhängiger“ Testbericht, geschrieben von der Königin. Verkaufen 2× pro Takt, Automatik +50 %'},
   {lvl:9,c:4000000,desc:'Guerilla-Marketing: nachts Honigwaben an Bushaltestellen kleben. Verkaufen 3× pro Takt, Automatik +100 %'},
   {lvl:15,c:20000000,desc:'Virales Meme „Bee yourself“: 40 Mio. Aufrufe, niemand weiß, wofür. Verkaufen 4× pro Takt, Automatik +150 %'}]},

@@ -59,7 +59,7 @@ const FIELD_UPGRADES=[
   {lvl:12,c:50000,desc:'Garn spinnen: 40 Wolle → 8 Garn pro Klick'},
   {lvl:20,c:500000,desc:'Garn spinnen: 200 Wolle → 40 Garn pro Klick'}]},
 {world:'field',id:'fdealers',name:'Wollhändlerin einstellen',desc:'Verkauft automatisch 8 Garn und 2 Pullover pro Takt zum vollen Marktpreis, Garn nur über dem Bedarf des nächsten Upgrades, abschaltbar',base:3000,scale:1.6,max:24,icon:'🧑‍💼',res:'coins',count:()=>state.fdealers,minLevel:8},
-{world:'field',id:'adField',name:'Werbeagentur',names:['Agentur-Umschulung: Wolle','Werbung: Unboxing-Video','Werbung: Hashtag-Challenge'],icon:'📢',req:()=>state.ads>0,msg:'Die Agentur wirbt jetzt für Wolle, Garn und Pullover.',count:()=>state.adField,tiers:[
+{world:'field',id:'adField',name:'Werbeagentur',names:['Umschulung auf Wolle','Unboxing-Video','Hashtag-Challenge'],icon:'📢',req:()=>state.ads>0,msg:'Die Agentur wirbt jetzt für Wolle, Garn und Pullover.',count:()=>state.adField,tiers:[
   {lvl:4,c:8000,desc:'Die Agentur aus dem Wald lernt Wolle. Erste Kampagne: Influencerin mit Schaf im Arm (#nofilter, Schaf gemietet). Verkaufen 2× pro Takt, Automatik +50 %'},
   {lvl:9,c:40000,desc:'Unboxing-Video: 40 Minuten lang einen Pullover auspacken. Verkaufen 3× pro Takt, Automatik +100 %'},
   {lvl:15,c:200000,desc:'Hashtag-Challenge #MährWolle: alle tragen Pullover im Hochsommer. Verkaufen 4× pro Takt, Automatik +150 %'}]},

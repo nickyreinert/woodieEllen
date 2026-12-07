@@ -38,7 +38,7 @@ const upgrades=[
   {lvl:22,c:150000,desc:'Ein Klick auf „Pflanzen“ sät 30 Setzlinge'}]},
 {id:'dealers',name:'Baumarkt',desc:'Verkauft automatisch 10 Bretter pro Takt zum vollen Marktpreis, nur über dem Bedarf des nächsten Upgrades, abschaltbar',base:400,scale:1.6,max:24,icon:'🧱',res:'coins',count:()=>state.dealers,minLevel:5},
 {id:'furnShop',name:'Möbelhaus',desc:'Verkauft automatisch 3 Möbel pro Takt zum vollen Marktpreis, abschaltbar',base:3000,scale:1.6,max:24,icon:'🛋️',res:'coins',count:()=>state.furnShop,minLevel:16},
-{id:'ads',name:'Werbeagentur',names:['Werbeagentur gründen','Werbung: Postwurfsendung','Werbung: Radio-Jingle'],icon:'📢',msg:'Werbeagentur gegründet! Holz verkauft sich jetzt öfter pro Takt.',count:()=>state.ads,tiers:[
+{id:'ads',name:'Werbeagentur',names:['Werbeagentur gründen','Postwurfsendung','Radio-Jingle'],icon:'📢',msg:'Werbeagentur gegründet! Holz verkauft sich jetzt öfter pro Takt.',count:()=>state.ads,tiers:[
   {lvl:3,c:250,desc:'Erste Kampagne, Außenwerbung: ein Schild am Waldrand („HOLZ!“). Gilt für Holz. Verkaufen 2× pro Takt, Automatik +50 %'},
   {lvl:7,c:2000,desc:'Postwurfsendung: 10.000 Flyer, gelesen von drei Leuten. Verkaufen 3× pro Takt, Automatik +100 %'},
   {lvl:12,c:10000,desc:'Radio-Jingle nachts um drei, garantiert ohrwurmsicher. Verkaufen 4× pro Takt, Automatik +150 %'}]},
@@ -100,7 +100,8 @@ const busy=u=>!!(u.busy&&u.busy());
 const visible=u=>isMaxed(u)||(lvl(u)>=levelOf(u)&&(!u.req||u.req()));
 const canBuy=u=>!isMaxed(u)&&!busy(u)&&visible(u)&&(!u.can||u.can())&&Object.entries(prices(u)).every(([r,v])=>state[r]>=v);
 // Names: material ladders (axe) show the item itself, tiers get numerals, capped classic upgrades show their level
-const nameOf=u=>u.names?u.names[Math.min(u.count(),u.names.length-1)]:u.tiers&&u.tiers.length>1?u.name+' '+['I','II','III','IV'][Math.min(u.count(),u.tiers.length-1)]:u.max>1?u.name+' ('+u.count()+'/'+u.max+')':u.name;
+const ladderName=(u,n)=>n.toLowerCase().includes(u.name.toLowerCase())?n:u.name+': '+n;
+const nameOf=u=>u.names?ladderName(u,u.names[Math.min(u.count(),u.names.length-1)]):u.tiers&&u.tiers.length>1?u.name+' '+['I','II','III','IV'][Math.min(u.count(),u.tiers.length-1)]:u.max>1?u.name+' ('+u.count()+'/'+u.max+')':u.name;
 const descOf=u=>{if(busy(u))return u.busyText();const d=(tierOf(u)&&tierOf(u).desc)||u.desc||'';return typeof d==='function'?d():d};
 // Dealers keep back the planks the cheapest visible plank upgrade needs, so they never sell what you are saving for
 const plankNeed=()=>{let n=Infinity;for(const u of upgrades){if((u.world&&u.world!=='forest')||isMaxed(u)||!visible(u))continue;const p=prices(u).planks;if(p>0&&p<n)n=p}return isFinite(n)?n:0};
@@ -550,28 +551,28 @@ window.addEventListener('pagehide',save);document.addEventListener('visibilitych
 // The same stages drive the offline summary (time away counts as idle time).
 const ATT=[
   {at:0,eff:[1,1],ev:1,name:'Voll dabei',lines:['Kurze Pause']},
-  {at:120,eff:[0.6,0.8],ev:1,name:'Kaffeepause',lines:['Kaffeepause','Mittagsschlaf']},
-  {at:600,eff:[0.4,0.6],ev:2,name:'Mittagsschlaf',lines:['Woodie Ellen hat gepennt','Chef hat nicht hingeschaut','Alle haben Unsinn gemacht']},
-  {at:1800,eff:[0.2,0.4],ev:3,name:'Urlaub',lines:['Betriebsausflug','Alle im Urlaub','Woodie Ellen liegt am See']},
-  {at:3600,eff:[0.1,0.2],ev:4,name:'Schlendrian',lines:['Keiner weiß, wer heute Chef ist','Nur die Kaffeemaschine hat gearbeitet']},
-  {at:28800,eff:[0.03,0.08],ev:6,name:'Chef verschollen',lines:['Gerücht: Der Chef ist ausgewandert','Die Belegschaft hat Karten gespielt']},
-  {at:86400,eff:[0,0.02],ev:8,name:'Betrieb verwaist',lines:['Das Tor stand offen','Die Belegschaft hat sich neue Jobs gesucht']}
+  {at:120,eff:[0.75,0.85],ev:1,name:'Kaffeepause',lines:['Kaffeepause','Mittagsschlaf']},
+  {at:600,eff:[0.6,0.7],ev:2,name:'Mittagsschlaf',lines:['Woodie Ellen hat gepennt','Chef hat nicht hingeschaut','Alle haben Unsinn gemacht']},
+  {at:1800,eff:[0.45,0.55],ev:3,name:'Urlaub',lines:['Betriebsausflug','Alle im Urlaub','Woodie Ellen liegt am See']},
+  {at:3600,eff:[0.35,0.45],ev:4,name:'Schlendrian',lines:['Keiner weiß, wer heute Chef ist','Nur die Kaffeemaschine hat gearbeitet']},
+  {at:28800,eff:[0.25,0.35],ev:5,name:'Chef verschollen',lines:['Gerücht: Der Chef ist ausgewandert','Die Belegschaft hat Karten gespielt']},
+  {at:172800,eff:[0.2,0.3],ev:6,name:'Betrieb verwaist',lines:['Das Tor stand offen','Die Belegschaft hat sich neue Jobs gesucht']}
 ];
-// Long absence costs: every full day without input 20 % of the staff quits (EP already earned stay), and thieves help themselves.
+// Long absence costs: from the second day without input 10 % of the staff quits per day (EP already earned stay), and thieves help themselves.
 const QUIT=[['forest','workers','Holzfällerinnen',1],['forest','foresters','Försterinnen',0],['field','shepherds','Schäferinnen',0],['field','sowers','Säerinnen',0],['bees','gardeners','Gärtnerinnen',0],['bees','beekeepers','Imkerinnen',0],['bees','fillers','Abfüllerinnen',0],['corp','interns','Praktikantinnen',0]];
 function staffQuits(days){
   if(days<1)return '';
-  const frac=1-Math.pow(0.8,days),out=[];
+  const frac=Math.min(0.5,1-Math.pow(0.9,days)),out=[];
   for(const [w,k,name,keep] of QUIT){const hired=(state[k]||0)-keep,n=Math.round(hired*frac);if(n<1)continue;state[k]-=n;state[XPW[w][0]]+=n*EP_BUY;out.push(n+' '+name)}
   return out.length?' 🚪 Gekündigt: '+out.join(', ')+'.':'';
 }
-// Thieves after an absence: 5 % from 1 h, 15 % from 8 h, 25 % from a day plus 5 % per extra day (max 50 %); the Zaun stops 70 %
+// Thieves after an absence: 5 % from 8 h, 10 % from a day plus 5 % per extra day (max 40 %); the Zaun stops 70 %
 function absenceTheft(sec){
-  if(sec<3600||state.coins<10)return '';
-  const days=Math.floor(sec/86400),share=Math.min(0.5,sec>=86400?0.25+0.05*(days-1):sec>=28800?0.15:0.05)*(state.fence?0.3:1),n=Math.floor(state.coins*share);
+  if(sec<28800||state.coins<10)return '';
+  const days=Math.floor(sec/86400),share=Math.min(0.4,sec>=86400?0.1+0.05*(days-1):0.05)*(state.fence?0.3:1),n=Math.floor(state.coins*share);
   if(n<1)return '';state.coins-=n;return ' 🥷 Diebe: −'+fmtN(n)+' Taler'+(state.fence?' (Zaun hat geholfen)':'')+'.';
 }
-const ATT_TIP='Ohne Tasten oder Klicks wird die Belegschaft nachlässig:\n• ab 2 Min „Kaffeepause“: Betrieb nur zu etwa 70 %\n• ab 10 Min „Mittagsschlaf“: etwa 50 % und Ereignisse doppelt so häufig\n• ab 30 Min „Urlaub“: etwa 30 % und Ereignisse dreimal so häufig\n• ab 1 Std „Schlendrian“: etwa 15 %, Ereignisse viermal so häufig\n• ab 8 Std „Chef verschollen“: etwa 5 %, Diebe bedienen sich\n• ab 24 Std „Betrieb verwaist“: fast nichts läuft, jeden Tag kündigen 20 % der Leute\nJede Taste und jeder Klick setzt den Timer zurück.';
+const ATT_TIP='Ohne Tasten oder Klicks wird die Belegschaft nachlässig:\n• ab 2 Min „Kaffeepause“: Betrieb nur zu etwa 80 %\n• ab 10 Min „Mittagsschlaf“: etwa 65 % und Ereignisse doppelt so häufig\n• ab 30 Min „Urlaub“: etwa 50 % und Ereignisse dreimal so häufig\n• ab 1 Std „Schlendrian“: etwa 40 %, Ereignisse viermal so häufig\n• ab 8 Std „Chef verschollen“: etwa 30 %, Diebe bedienen sich\n• ab 2 Tagen „Betrieb verwaist“: etwa 25 %, ab dem 2. Tag kündigen täglich 10 % der Leute\nJede Taste und jeder Klick setzt den Timer zurück.';
 const attStage=sec=>{let s=0;for(let i=0;i<ATT.length;i++)if(sec>=ATT[i].at)s=i;return s};
 let lastInput=Date.now(),lastStage=0,quitDays=0;
 const idleSec=()=>(Date.now()-lastInput)/1000;
@@ -582,7 +583,7 @@ function renderAttention(){
   const sec=idleSec(),st=attStage(sec),a=ATT[st],nxt=ATT[st+1],eff=Math.round(attEff()*100);
   const mmss=s=>(s>=3600?Math.floor(s/3600)+':':'')+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
   const icons=['⏱','☕','😴','🏖️','🃏','🕵️','🏚️'];
-  const days=Math.floor(sec/86400);if(days>quitDays){const msg=staffQuits(days-quitDays);quitDays=days;if(msg){toast(msg.trim(),8000);render();save()}}
+  const days=Math.max(0,Math.floor(sec/86400)-1);if(days>quitDays){const msg=staffQuits(days-quitDays);quitDays=days;if(msg){toast(msg.trim(),8000);render();save()}}
   $('attnText').textContent=nxt?icons[st]+' '+(st?a.name+' ('+eff+' %) – ':'Aufmerksamkeit – ')+nxt.name+' in '+mmss(nxt.at-sec):icons[st]+' '+a.name+' ('+eff+' %) – Taste drücken!';
   $('attnBar').style.width=nxt?Math.min(100,(sec-a.at)/(nxt.at-a.at)*100)+'%':'100%';
   const box=$('attn');box.className='attn s'+st;box.title=ATT_TIP;
@@ -603,7 +604,7 @@ function offline(away){
   if(state.evNext)state.evNext=Math.max(state.evNext,Date.now()+120000);
   if(state.rbNext)state.rbNext=Math.max(state.rbNext,Date.now()+120000);
   save();
-  const extra=staffQuits(Math.floor(away/86400))+absenceTheft(away);
+  const extra=staffQuits(Math.max(0,Math.floor(away/86400)-1))+absenceTheft(away);
   const gain=Math.floor(state.coins-before.coins);
   const lines=st.lines;
   const span=away>=172800?Math.floor(away/86400)+' Tage':away>=3600?(away/3600).toFixed(1).replace('.',',')+' Std':Math.round(away/60)+' Min';

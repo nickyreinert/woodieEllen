@@ -129,7 +129,7 @@ function corpStep(){
   for(const [k,a,stock,bk,per,price] of BRANCHES){if(!state[a]||!state[k])continue;const n=Math.min(Math.floor(state[stock]),per*state[k]);if(n>0){state[stock]-=n;state.coins+=n*price*BR_MULT[Math.min(state[bk],6)];sold++}}
   for(const [k,w,a] of [['deptF','forest','autoDeptF'],['deptFi','field','autoDeptFi'],['deptB','bees','autoDeptB']]){
     if(!state[a]||!state[k])continue;
-    for(let i=0;i<state[k];i++){const u=cheapest(w);if(!u)break;buy(u,true);bought++}
+    for(let i=0;i<state[k];i++){const u=cheapest(w);if(!u)break;const c0=u.count();buy(u,true);if(u.count()>c0&&givesEp(u))state[XPW[w][0]]-=EP_BUY;bought++}  // automatic purchases give no EP
   }
   return{ok:true,meet,sold,bought};
 }
