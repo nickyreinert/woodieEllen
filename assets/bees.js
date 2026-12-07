@@ -9,6 +9,8 @@ const nhRate=()=>[4,8,16,32,64][state.bpress];
 const bWage=()=>0.08*nhRate()*3.9;
 // Race × mix × drones × swarm stays near ×10 at the top, so 470 colonies grow about as much nectar as halls and Schleuderei take (≈4.900 per tick)
 const RACE_MULT=[1,1.25,1.5,1.9,2.1,2.3,2.5,2.7],MIX_MULT=[1,1.2,1.4,1.7,1.8,1.9,2,2.1],SORT_MULT=[1,1.2,1.45,1.8,2.3,3,4,5.5],LABEL_MULT=[1,1.15,1.35,1.7],LUX_MULT=[1,1.3,1.7,2.4,3.5,5.5,9,16,25];
+// Nectar per colony and tick: race × mix × drones × swarm (growth and the colony card use the same value)
+const nectarMult=()=>RACE_MULT[Math.min(state.brace,7)]*MIX_MULT[Math.min(state.bmix,7)]*(1+0.02*state.drones)*(1+0.05*state.swarm);
 const bGatherAmt=()=>[10,30,100,300][state.bgather];
 const bSowN=()=>[1,3,10,30][state.bsower];
 // Flower seed is bought while sowing: one portion (5 flowers) costs FLOWER_PRICE coins, Gärtnerinnen pay it too
@@ -131,7 +133,7 @@ function beesStep(){
   state.flowers=Math.min(fcap,state.flowers+1+Math.floor(state.flowers*0.05));
   for(let i=0;i<(state.autoBSow?cnt(state.gardeners):0);i++){const w=bWage()+FLOWER_PRICE*bSowN();if(state.coins>=w&&state.flowers<fcap){state.flowers=Math.min(fcap,state.flowers+5*bSowN());state.coins-=w;paid+=w}}
   const need=0.5*state.hives,eaten=Math.min(state.flowers,need);bFed=need?eaten/need:1;state.flowers-=eaten;
-  state.store=Math.min(state.hives*20,state.store+(Date.now()<state.bStrikeEnd?0:state.hives*bFed*RACE_MULT[Math.min(state.brace,7)]*MIX_MULT[Math.min(state.bmix,7)]*(1+0.02*state.drones)*(1+0.05*state.swarm)));
+  state.store=Math.min(state.hives*20,state.store+(Date.now()<state.bStrikeEnd?0:state.hives*bFed*nectarMult()));
   if(bFed>0.9&&state.hives<hcap){state.hbreed+=state.hives*0.03;while(state.hbreed>=1&&state.hives<hcap){state.hives++;state.hbreed--}}
   if(bFed<0.3){state.bHunger++;if(state.bHunger>=5){state.hives=Math.max(2,state.hives-1);state.bHunger=0}}else state.bHunger=0;
   for(let i=0;i<(state.autoBGather?cnt(state.beekeepers):0);i++){const w=bWage();if(state.coins<w||state.store<=0)continue;const take=Math.min(state.store,bGatherAmt());state.store-=take;state.nectar+=take;state.coins-=w;paid+=w;gathered++}
@@ -265,7 +267,7 @@ function renderBees(){
   const am=attEff(),d1=x=>x<1e4?x.toLocaleString('de-DE',{maximumFractionDigits:1}):fmtN(x);
   showCard('bKeep',state.beekeepers>0);showCard('bNet',state.beekeepers>0||state.nhalls>0||state.centrifuges>0||state.fillers>0||state.bdealers>0);
   $('bHive').textContent=fmtN(state.hives)+' / '+hiveCap();
-  $('bHiveInfo').textContent=Date.now()<state.bStrikeEnd?'✊ Streik! Kein Nektar':bFed<0.9?'⚠ Hunger – säe Blumen!':'+'+fmtN(state.hives*RACE_MULT[Math.min(state.brace,7)]*MIX_MULT[Math.min(state.bmix,7)])+' Nektar/Takt wächst';
+  $('bHiveInfo').textContent=Date.now()<state.bStrikeEnd?'✊ Streik! Kein Nektar':bFed<0.9?'⚠ Hunger – säe Blumen!':'+'+fmtN(state.hives*nectarMult())+' Nektar/Takt wächst';
   $('bFlow').textContent=fmtN(state.flowers)+' / '+fmtN(flowerCap());
   $('bFlowInfo').textContent=Math.floor(state.flowers/flowerCap()*100)+' % blühend';
   $('bKeep').textContent=state.beekeepers;

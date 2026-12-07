@@ -65,10 +65,10 @@ const upgrades=[
   {lvl:38,c:20000000,desc:'„Fair gehandeltes Tropenholz***“ (***Teak aus dem Gartenmarkt): ×2,4 im Preis'}]},
 {id:'stall',name:'Marktstand',icon:'🏪',msg:'Marktstand gebaut! Holz und Bretter erzielen jetzt schwankende Marktpreise (höher als zuvor).',count:()=>state.stall,tiers:[{lvl:10,c:1000,p:52,desc:'Besserer Preis: Holz Ø 1,7 (statt 1,0), Bretter Ø 6,0 (statt 4,0), Möbel Ø 36 (statt 24); schwankt jede Minute'}]},
 {id:'belt',name:'Fuhrpark',icon:'🚚',count:()=>state.belt,tiers:[
-  {lvl:12,c:1500,p:65,desc:'Sägewerke verkaufen 4 Holz pro Takt'},
-  {lvl:16,c:6000,p:260,desc:'Sägewerke verkaufen 20 Holz pro Takt'},
-  {lvl:20,c:24000,p:1040,desc:'Sägewerke verkaufen 50 Holz pro Takt'},
-  {lvl:24,c:100000,p:4160,desc:'Sägewerke verkaufen 150 Holz pro Takt'}]},
+  {lvl:12,c:1500,p:65,desc:'Holzhandel verkauft 4 Holz pro Takt'},
+  {lvl:16,c:6000,p:260,desc:'Holzhandel verkauft 20 Holz pro Takt'},
+  {lvl:20,c:24000,p:1040,desc:'Holzhandel verkauft 50 Holz pro Takt'},
+  {lvl:24,c:100000,p:4160,desc:'Holzhandel verkauft 150 Holz pro Takt'}]},
 {id:'saw',name:'Großkundenvertrag',icon:'📜',count:()=>state.saw,tiers:[
   {lvl:14,c:3000,p:130,desc:'Sägewerke zahlen 2,0 Taler pro Holz'},
   {lvl:22,c:20000,p:975,desc:'Sägewerke zahlen 2,5 Taler pro Holz'}]},
@@ -115,7 +115,7 @@ for(const k in PROC){const p=PROC[k],E=U_(p.edu);
 const capAt=s=>Math.max(100+s*100,Math.floor(100*Math.pow(1.6,s)));
 U_('storage').info=()=>'Mehr Platz für Holz. Jetzt '+fmtN(capAt(state.storage))+' → danach '+fmtN(capAt(state.storage+1))+' Holz';
 U_('axe').info=()=>{const g=a=>Math.floor((5+a*2)*SEED_MULT[Math.min(state.oak,8)]);return 'Mehr Holz pro Baum. Jetzt '+g(state.axe)+' → danach '+g(state.axe+1)+' Holz'};
-U_('mills').info=()=>'Verkauft automatisch '+millRate()+' Holz pro Takt für je '+String(millPrice()).replace('.',',')+' Taler. Jetzt '+state.mills*millRate()+' → danach '+(state.mills+1)*millRate()+' Holz pro Takt';
+U_('mills').info=()=>'Verkauft automatisch '+millRate()+' Holz pro Takt für je '+String(millPrice()).replace('.',',')+' Taler. Jetzt '+fmtN(state.mills*millRate()*adAuto('forest','wood'))+' → danach '+fmtN((state.mills+1)*millRate()*adAuto('forest','wood'))+' Holz pro Takt'+(adAuto('forest','wood')>1?' (mit Werbung)':'');
 
 const cost=u=>Math.floor(u.base*Math.pow(u.scale,u.count()));
 // Tiered upgrades list their tiers (level, coins, planks, text); classic ones use base/scale/res
