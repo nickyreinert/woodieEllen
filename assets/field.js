@@ -38,7 +38,7 @@ const FIELD_UPGRADES=[
   {lvl:34,c:600000000,desc:'Erbsenprotein-Schaf: 70 % ohne Schaf, Instagram-tauglich'},
   {lvl:40,c:2400000000,desc:'Laborfleisch ohne Labor: 85 % ohne Schaf, die Herkunft bleibt geheim'},
   {lvl:44,c:10000000000,desc:'Schaf aus dem 3D-Drucker (Premium-Vegan-Plus): 100 % ohne Schaf, ×1,5 im Preis. Kein Schaf wurde verletzt, nur der Geschmack.'}]},
-{world:'field',id:'shepherds',name:'Schäferin einstellen',desc:'Schert automatisch 5 Wolle pro Takt, bekommt Lohn pro Arbeitsschritt',base:2400,scale:1.5,max:30,icon:'🧑‍🌾',res:'coins',count:()=>state.shepherds},
+{world:'field',id:'shepherds',name:'Schäferin einstellen',desc:()=>'Schert automatisch bis zu '+shearAmt()+' Wolle pro Takt (so viel wie ein Klick auf „Scheren“, die Schermaschine erhöht das), bekommt Lohn pro Arbeitsschritt',base:2400,scale:1.5,max:30,icon:'🧑‍🌾',res:'coins',count:()=>state.shepherds},
 {world:'field',id:'sowers',name:'Säerin einstellen',desc:'Sät automatisch Gras, bekommt Lohn pro Arbeitsschritt',base:1800,scale:1.5,max:30,icon:'🌾',res:'coins',count:()=>state.sowers},
 {world:'field',id:'halls',name:'Wollhalle',desc:()=>'Verkauft '+hallRate()+' Wolle pro Takt für je 3,9 Taler, abschaltbar',base:1800,scale:1.55,max:30,icon:'🏠',res:'coins',count:()=>state.halls},
 {world:'field',id:'pasture',name:'Weide erweitern',desc:'+100 Gras-Kapazität und Platz für 15 weitere Schafe',base:3600,scale:1.55,max:30,icon:'🏞️',res:'coins',count:()=>state.pasture,minLevel:2},
@@ -48,9 +48,9 @@ const FIELD_UPGRADES=[
   {lvl:12,c:30000,desc:'Ein Klick auf „Gras säen“ sät 10 Portionen'},
   {lvl:20,c:300000,desc:'Ein Klick auf „Gras säen“ sät 30 Portionen'}]},
 {world:'field',id:'shearer',name:'Schermaschine',icon:'✂️',count:()=>state.shearer,tiers:[
-  {lvl:3,c:5000,desc:'Scheren: bis zu 30 Wolle pro Klick'},
-  {lvl:10,c:50000,desc:'Scheren: bis zu 100 Wolle pro Klick'},
-  {lvl:18,c:500000,desc:'Scheren: bis zu 300 Wolle pro Klick'}]},
+  {lvl:3,c:5000,desc:'Scheren: bis zu 30 Wolle pro Klick und pro Schäferin'},
+  {lvl:10,c:50000,desc:'Scheren: bis zu 100 Wolle pro Klick und pro Schäferin'},
+  {lvl:18,c:500000,desc:'Scheren: bis zu 300 Wolle pro Klick und pro Schäferin'}]},
 {world:'field',id:'spinneries',name:'Spinnerei',desc:'Macht aus 5 Wolle 1 Garn pro Takt, abschaltbar',base:12000,scale:1.8,max:18,icon:'🧵',res:'coins',count:()=>state.spinneries,minLevel:4},
 {world:'field',id:'spinEdu',name:'Spinn-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Garn spinnen“ (Taste F) ist jetzt freigeschaltet.',count:()=>state.spinEdu,tiers:[
   {lvl:5,c:5000,desc:'„Garn spinnen“ (auch ohne Spinnerei): 10 Wolle → 2 Garn pro Klick'},
@@ -102,7 +102,7 @@ function fieldStep(){
   state.fleece=Math.min(state.sheep*20,state.fleece+state.sheep*fFed*BREED_MULT[Math.min(state.merino,7)]);
   if(fFed>0.9&&state.sheep<scap){const s0=state.sheep;state.breed+=state.sheep*0.03;while(state.breed>=1&&state.sheep<scap){state.sheep++;state.breed--}if(state.sheep>s0)bornNow=true}
   if(fFed<0.3){state.hunger++;if(state.hunger>=5){state.sheep=Math.max(2,state.sheep-1);state.hunger=0}}else state.hunger=0;
-  for(let i=0;i<(state.autoShear?cnt(state.shepherds):0);i++){const w=fWage();if(state.coins<w||state.fleece<=0)continue;const take=Math.min(state.fleece,5);state.fleece-=take;state.wool+=take;state.coins-=w;paid+=w;sheared++}
+  for(let i=0;i<(state.autoShear?cnt(state.shepherds):0);i++){const w=fWage();if(state.coins<w||state.fleece<=0)continue;const take=Math.min(state.fleece,shearAmt());state.fleece-=take;state.wool+=take;state.coins-=w;paid+=w;sheared++}
   for(let i=0;i<(state.autoSpin?cnt(state.spinneries):0);i++){const w=fWage();if(state.wool>=5&&state.coins>=w){state.wool-=5;state.yarn+=procOut('fSpin');state.coins-=w;paid+=w;spun++}}
   for(let i=0;i<(state.autoKnit?cnt(state.knitters):0);i++){const w=fWage();if(state.yarn>=4&&state.coins>=w){state.yarn-=4;state.sweater+=procOut('fKnit');state.coins-=w;paid+=w;knit++}}
   for(let i=0;i<(state.autoWool?cnt(state.halls*adAuto('field')):0);i++){const n=Math.min(state.wool,hallRate());if(n>0){state.wool-=n;state.coins+=n*hallPrice();sold++}}
@@ -262,7 +262,7 @@ function renderField(){
   $('fGrass').textContent=fmtN(state.grass)+' / '+fmtN(grassCap());
   $('fGrassInfo').textContent=Math.floor(state.grass/grassCap()*100)+' % frisch';
   $('fShep').textContent=state.shepherds;
-  $('fShepInfo').textContent='+'+Math.floor(state.shepherds*am)*5+' geschoren/Takt';
+  $('fShepInfo').textContent='bis +'+Math.floor(state.shepherds*am)*shearAmt()+' geschoren/Takt';
   const net=fLastNet,nb=$('fNet');
   nb.textContent=(net>=0?'+':'−')+d1(Math.abs(net))+'/Takt';nb.classList.toggle('pos',net>0);nb.classList.toggle('neg',net<0);
   $('fNetInfo').textContent='+'+d1(net+fLastWage)+' Einnahmen − '+d1(fLastWage)+' Löhne';
