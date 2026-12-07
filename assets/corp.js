@@ -33,11 +33,11 @@ const CORP_UPGRADES=[
   {lvl:34,c:6e10,desc:'Raumstation: ×9 Synergien pro Meeting'},
   {lvl:40,c:3e11,desc:'Mondbasis: ×13 Synergien pro Meeting, Aussicht inklusive'}]},
 {world:'corp',id:'consult',name:'Unternehmensberatung',names:['Berater-Azubi','Junior-Beraterin','Senior-Beratung','Partner-Beratung','Weltmarktführer-Beratung'],icon:'📊',count:()=>state.consult,tiers:[
-  {lvl:6,c:4e7,desc:'Berater-Azubi: Synergien bringen ×1,25 Münzen („Wir haben das Wording geschärft“)'},
-  {lvl:12,c:2e8,desc:'Junior-Beraterin: ×1,6 Münzen pro Synergie'},
-  {lvl:20,c:1e9,desc:'Senior-Beratung: ×2,1 Münzen pro Synergie'},
-  {lvl:28,c:6e9,desc:'Partner-Beratung: ×2,8 Münzen pro Synergie („Die Folien sind teurer als der Plan“)'},
-  {lvl:36,c:4e10,desc:'Weltmarktführer-Beratung: ×3,8 Münzen pro Synergie'}]}
+  {lvl:6,c:4e7,desc:'Berater-Azubi: Synergien bringen ×1,25 Taler („Wir haben das Wording geschärft“)'},
+  {lvl:12,c:2e8,desc:'Junior-Beraterin: ×1,6 Taler pro Synergie'},
+  {lvl:20,c:1e9,desc:'Senior-Beratung: ×2,1 Taler pro Synergie'},
+  {lvl:28,c:6e9,desc:'Partner-Beratung: ×2,8 Taler pro Synergie („Die Folien sind teurer als der Plan“)'},
+  {lvl:36,c:4e10,desc:'Weltmarktführer-Beratung: ×3,8 Taler pro Synergie'}]}
 ,
 // Office chain and branches
 {world:'corp',id:'slideEdu',name:'Präsentations-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Folien erstellen“ (Taste D) ist jetzt freigeschaltet.',count:()=>state.slideEdu,tiers:[
@@ -76,7 +76,7 @@ const CORP_UPGRADES=[
   {lvl:32,c:9.6e10,desc:'Co-Working-Bereich (ohne Steckdosen): ×4 im Preis, alle arbeiten, niemand lädt'},
   {lvl:38,c:4e11,desc:'Weltweite Kette: ×6 im Preis, an jeder Ecke und überall derselbe Kaffee'}]},
 // Expansion: global corporation and the Moon (the ending)
-{world:'corp',id:'regions',name:'Regionalbüro eröffnen',desc:'+10 % Münzen pro Synergie. Jedes Büro hat eine eigene Kaffeemaschine und denselben Plan.',base:1e9,scale:1.6,max:20,icon:'🌍',res:'coins',count:()=>state.regions,minLevel:12},
+{world:'corp',id:'regions',name:'Regionalbüro eröffnen',desc:'+10 % Taler pro Synergie. Jedes Büro hat eine eigene Kaffeemaschine und denselben Plan.',base:1e9,scale:1.6,max:20,icon:'🌍',res:'coins',count:()=>state.regions,minLevel:12},
 {world:'corp',id:'supply',name:'Lieferkette',names:['Lokale Lieferkette','Regionale Lieferkette','Nationale Lieferkette','Kontinentale Lieferkette','Globale Lieferkette','Interplanetare Lieferkette'],icon:'🚚',count:()=>state.supply,tiers:[
   {lvl:14,c:2e9,desc:'Lokal: ×1,3 Synergien pro Meeting („Man kennt sich“)'},
   {lvl:20,c:1e10,desc:'Regional: ×1,7 Synergien pro Meeting'},
@@ -94,7 +94,7 @@ const CORP_UPGRADES=[
 
 const CORP_TITLES=['Praktikantin','Sachbearbeiterin','Teamleiterin','Abteilungsleiterin','Bereichsleiterin','Direktorin','Vorständin','CEO','Aufsichtsrätin','Weltkonzern-Chefin','Mondbasis-Kommandantin'];
 const CEVENTS=[
-  {key:'taxadv',ok:()=>state.coins>=1e6,hit:p=>{const n=Math.max(1,Math.floor(state.coins*0.04*p));state.coins-=n;return '🧾 Betriebsprüfung! '+fmtN(n)+' Münzen Nachzahlung.'}},
+  {key:'taxadv',ok:()=>state.coins>=1e6,hit:p=>{const n=Math.max(1,Math.floor(state.coins*0.04*p));state.coins-=n;return '🧾 Betriebsprüfung! '+fmtN(n)+' Taler Nachzahlung.'}},
   {key:'comms',ok:()=>state.syn>=10,hit:p=>{const n=Math.max(1,Math.floor(state.syn*0.5*p));state.syn-=n;return '📱 Shitstorm! '+fmtN(n)+' Synergien verbrannt.'}}
 ];
 function corpFire(e){
@@ -177,12 +177,12 @@ function corpInit(){
   $('pageCorp').innerHTML=CORP_HTML;
   const on=(id,fn)=>$(id).addEventListener('click',fn);
   on('cMeet',()=>{state.syn+=meetGain();sfx.meeting();const L=['Meeting ohne Ergebnis.','Man müsste mal darüber reden.','Das nehmen wir mit in den Folgetermin.','Alle sind sich einig, dass man sich einig ist.','Es gab Kaffee.'];if(Math.random()<0.15)toast('🗓️ '+L[Math.floor(Math.random()*L.length)]+' Synergien +'+fmtN(meetGain()),2500);render();save()});
-  on('cSell',()=>{const n=Math.floor(state.syn);if(n<1){sfx.error();toast('Keine Synergien zum Verwerten.');return}state.syn-=n;state.coins+=n*pSyn();sfx.stamp();toast(fmtN(n)+' Synergien verwertet: +'+fmtN(n*pSyn())+' Münzen');render();save()});
+  on('cSell',()=>{const n=Math.floor(state.syn);if(n<1){sfx.error();toast('Keine Synergien zum Verwerten.');return}state.syn-=n;state.coins+=n*pSyn();sfx.stamp();toast(fmtN(n)+' Synergien verwertet: +'+fmtN(n*pSyn())+' Taler');render();save()});
   const cool=(id,ms)=>{$(id).disabled=true;setTimeout(()=>{$(id).disabled=false},ms)};
   on('cSlide',()=>{if(cgate('cSlide'))return;const [s,f]=SLIDE[state.slideEdu];if(state.syn<s){sfx.error();toast('Zu wenig Synergien: '+s+' nötig.');return}state.syn-=s;state.folien+=f;sfx.knit();cool('cSlide',1000);render();save()});
-  on('cSellSlide',()=>{if(cgate('cSellSlide'))return;const n=Math.floor(state.folien);if(n<1){sfx.error();toast('Keine Folien zum Verwerten.');return}state.folien-=n;state.coins+=n*pFolie();sfx.stamp();toast(fmtN(n)+' Folien verwertet: +'+fmtN(n*pFolie())+' Münzen');cool('cSellSlide',1000);render();save()});
+  on('cSellSlide',()=>{if(cgate('cSellSlide'))return;const n=Math.floor(state.folien);if(n<1){sfx.error();toast('Keine Folien zum Verwerten.');return}state.folien-=n;state.coins+=n*pFolie();sfx.stamp();toast(fmtN(n)+' Folien verwertet: +'+fmtN(n*pFolie())+' Taler');cool('cSellSlide',1000);render();save()});
   on('cStrat',()=>{if(cgate('cStrat'))return;const [fo,st]=STRAT[state.stratEdu];if(state.folien<fo){sfx.error();toast('Zu wenig Folien: '+fo+' nötig.');return}state.folien-=fo;state.strat+=st;sfx.whirr();cool('cStrat',1000);render();save()});
-  on('cSellStrat',()=>{if(cgate('cSellStrat'))return;const n=Math.floor(state.strat);if(n<1){sfx.error();toast('Keine Strategien zum Verwerten.');return}state.strat-=n;state.coins+=n*pStrat();sfx.stamp();toast(fmtN(n)+' Strategien verwertet: +'+fmtN(n*pStrat())+' Münzen');cool('cSellStrat',1000);render();save()});
+  on('cSellStrat',()=>{if(cgate('cSellStrat'))return;const n=Math.floor(state.strat);if(n<1){sfx.error();toast('Keine Strategien zum Verwerten.');return}state.strat-=n;state.coins+=n*pStrat();sfx.stamp();toast(fmtN(n)+' Strategien verwertet: +'+fmtN(n*pStrat())+' Taler');cool('cSellStrat',1000);render();save()});
   on('tabCorp',()=>setWorld('corp'));
 }
 
@@ -196,7 +196,7 @@ function renderCorp(){
   $('ctitle').textContent='DEIN KONZERN · '+CORP_TITLES[Math.min(10,Math.floor((corpLevel()-1)/4))].toUpperCase();
   $('clevel').textContent='LEVEL '+corpLevel();$('cday').textContent='TAG '+state.day;
   $('cSyn').textContent=fmtN(state.syn);
-  $('cSynInfo').textContent=state.interns>0&&state.autoIntern?'+'+fmtN(Math.floor(state.interns*attEff())*meetGain())+' Synergien/Takt':'1 Synergie = '+fmtN(pSyn())+' Münzen';
+  $('cSynInfo').textContent=state.interns>0&&state.autoIntern?'+'+fmtN(Math.floor(state.interns*attEff())*meetGain())+' Synergien/Takt':'1 Synergie = '+fmtN(pSyn())+' Taler';
   for(const [card,n,a,k] of [['cDF','cDFn','cDFinfo','deptF'],['cDFi','cDFin','cDFiinfo','deptFi'],['cDB','cDBn','cDBinfo','deptB']]){$(card).style.display=state[k]>0?'':'none';$(n).textContent=state[k];$(a).textContent='kauft '+state[k]+' Upgrade'+(state[k]>1?'s':'')+'/Takt'}
   {let n=2;for(const id in CLOCKS){const hide=CLOCKS[id]();$(id).style.display=hide?'none':'';if(!hide)n++}$('cactions').dataset.n=n}
   if(!cgate('cSlide'))$('cSlideInfo').textContent=SLIDE[state.slideEdu][0]+' → '+SLIDE[state.slideEdu][1];

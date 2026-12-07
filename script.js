@@ -27,9 +27,9 @@ clampState();
 const upgrades=[
 {id:'axe',name:'Axt-Upgrade',names:['Stein','Kupfer','Bronze','Eisen','Stahl','Hartstahl','Edelstahl','Silber','Gold','Platin','Titan','Mithril','Obsidian','Diamant','Rubin','Saphir','Smaragd','Meteorit','Adamant','Sternenstahl','Dunkelmaterie','Neutronium','Unobtainium','Antimaterie','Regenbogen','Einhorn','Quanten','Singularitäts','Multiversum','Gott'].map(m=>m+'-Axt'),desc:'+2 Holz pro Baum',base:25,scale:1.55,max:30,icon:'🪓',res:'wood',count:()=>state.axe},
 {id:'storage',name:'Größeres Lager',desc:'+100 Lagerkapazität, später ×1,6 (Holz)',base:45,scale:1.55,max:30,icon:'📦',res:'wood',count:()=>state.storage},
-{id:'mills',name:'Holzhandel',desc:()=>'Verkauft automatisch '+millRate()+' Holz pro Takt für je '+String(millPrice()).replace('.',',')+' Münzen',base:150,scale:1.55,max:30,icon:'🪵',res:'wood',count:()=>state.mills},
-{id:'workers',name:'Weitere Holzfällerin',desc:'Fällt automatisch Bäume (Lohn in Münzen)',base:30,scale:1.5,max:30,icon:'🧔',res:'coins',count:()=>state.workers-1},
-{id:'foresters',name:'Försterin einstellen',desc:'Pflanzt automatisch Bäume (Setzling 2 Münzen + Lohn), +10 Waldfläche',base:50,scale:1.5,max:30,icon:'🌱',res:'coins',count:()=>state.foresters},
+{id:'mills',name:'Holzhandel',desc:()=>'Verkauft automatisch '+millRate()+' Holz pro Takt für je '+String(millPrice()).replace('.',',')+' Taler',base:150,scale:1.55,max:30,icon:'🪵',res:'wood',count:()=>state.mills},
+{id:'workers',name:'Weitere Holzfällerin',desc:'Fällt automatisch Bäume (Lohn in Taler)',base:30,scale:1.5,max:30,icon:'🧔',res:'coins',count:()=>state.workers-1},
+{id:'foresters',name:'Försterin einstellen',desc:'Pflanzt automatisch Bäume (Setzling 2 Taler + Lohn), +10 Waldfläche',base:50,scale:1.5,max:30,icon:'🌱',res:'coins',count:()=>state.foresters},
 {id:'land',name:'Land kaufen',desc:'Neue Parzelle: +10 Waldfläche',base:80,scale:1.55,max:30,icon:'🏞️',res:'coins',count:()=>state.land,minLevel:2},
 {id:'carpentry',name:'Sägewerk',desc:'Sägt automatisch aus 10 Holz 2 Bretter pro Takt',base:250,scale:1.7,max:20,icon:'🏭',res:'coins',count:()=>state.carpentry,minLevel:4},
 {id:'planter',name:'Pflanzmaschine',icon:'🚜',msg:'Pflanzmaschine läuft! Jeder Klick auf „Pflanzen“ sät jetzt mehr Setzlinge.',count:()=>state.planter,tiers:[
@@ -69,8 +69,8 @@ const upgrades=[
   {lvl:20,c:24000,p:1040,desc:'Sägewerke verkaufen 16 Holz pro Takt'},
   {lvl:24,c:100000,p:4160,desc:'Sägewerke verkaufen 32 Holz pro Takt'}]},
 {id:'saw',name:'Großkundenvertrag',icon:'📜',count:()=>state.saw,tiers:[
-  {lvl:14,c:3000,p:130,desc:'Sägewerke zahlen 2,0 Münzen pro Holz'},
-  {lvl:22,c:20000,p:975,desc:'Sägewerke zahlen 2,5 Münzen pro Holz'}]},
+  {lvl:14,c:3000,p:130,desc:'Sägewerke zahlen 2,0 Taler pro Holz'},
+  {lvl:22,c:20000,p:975,desc:'Sägewerke zahlen 2,5 Taler pro Holz'}]},
 {id:'trader',name:'Händlerruf',icon:'📣',count:()=>state.trader,req:()=>state.stall>0,tiers:[
   {lvl:14,c:3000,p:195,desc:'Verkauf pro Klick: 60 Holz · 30 Bretter · 15 Möbel'},
   {lvl:20,c:12000,p:780,desc:'Verkauf pro Klick: 200 Holz · 100 Bretter · 50 Möbel'},
@@ -358,7 +358,7 @@ function renderTeaser(w){
   T.fill.style.width=next===Infinity?'100%':Math.min(100,Math.round(epOf(w)/((next-1)*EP_LEVEL)*100))+'%';
 }
 const upRoot=w=>$(w==='field'?'fupgrades':w==='bees'?'bupgrades':w==='corp'?'cupgrades':'upgrades');
-const UNITS={nectar:['💧','Nektar'],honey:['🍯','Honig'],jars:['🫙','Gläser'],wood:['🪵','Holz'],coins:['🪙','Münzen'],planks:['🪚','Bretter'],furn:['🪑','Möbel'],wool:['🧶','Wolle'],yarn:['🪢','Garn']};
+const UNITS={nectar:['💧','Nektar'],honey:['🍯','Honig'],jars:['🫙','Gläser'],wood:['🪵','Holz'],coins:['🪙','Taler'],planks:['🪚','Bretter'],furn:['🪑','Möbel'],wool:['🧶','Wolle'],yarn:['🪢','Garn']};
 const upgradeEls=new Map();
 // Upgrades are grouped by topic (headings appear once a group has something visible); finished ones say what is actually done
 const UGROUPS={
@@ -377,7 +377,7 @@ const setTb=()=>document.documentElement.style.setProperty('--tb',$('topbar').of
 function renderProgress(){let got=0,all=0;for(const u of upgrades){const t=u.tiers?u.tiers.length:(u.max||10);all+=t;got+=Math.min(t,u.count()||0)}const p=all?got/all*100:0;$('ovFill').style.width=p+'%';$('ovPct').textContent=(p<10?p.toFixed(1).replace('.',','):Math.floor(p))+' %'}
 // Main building: redrawn only when the stage changes
 function setHouse(){const st=houseStage(level()),c=$('cabin');if(c.dataset.st!==String(st)){c.dataset.st=st;c.innerHTML=houseSvg(st);c.title=HOUSE_NAMES[st]}}
-function render(){setTb();renderProgress();$('wood').textContent=fmtN(state.wood);{const cp=capacity(),pc=Math.min(100,state.wood/cp*100);setCap('cap',state.wood,cp)}$('trees').textContent=fmtN(state.trees);$('saplings').textContent=fmtN(state.saplings);$('saplingsBox').hidden=!(state.saplings>0||state.planted>0);$('coins').textContent=fmtN(state.coins);$('workerCount').textContent=state.workers-1;$('foresterCount').textContent=state.foresters;$('millCount').textContent=state.mills;$('capacity').textContent=fmtN(capacity());$('chopGain').textContent=chopGain();$('day').textContent='TAG '+state.day;$('level').textContent='LEVEL '+level();$('mute').textContent=state.muted?'🔇 Ton aus':'🔊 Ton an';$('planks').textContent=fmtN(state.planks);$('planksBox').hidden=!(state.carpentry>0||state.planks>0);$('furn').textContent=fmtN(state.furn);$('furnBox').hidden=!(state.furn>0||state.carpenters>0||state.moebel>0);renderFences();renderBadges();renderCrew();setHouse();$('sellWoodInfo').textContent=SELL_WOOD[state.trader]+' à '+pWood.toFixed(1).replace('.',',')+adTag('forest','wood');$('sellWood').title='Holz verkaufen (Taste D): '+SELL_WOOD[state.trader]+' Holz à '+pWood.toFixed(1).replace('.',',')+' Münzen';renderRates();renderToggles();renderLocks();renderUpgrades();renderField();renderBees();renderCorp();renderXp();setCap('tree',state.trees+state.saplings,maxTrees());sfx.amb()}
+function render(){setTb();renderProgress();$('wood').textContent=fmtN(state.wood);{const cp=capacity(),pc=Math.min(100,state.wood/cp*100);setCap('cap',state.wood,cp)}$('trees').textContent=fmtN(state.trees);$('saplings').textContent=fmtN(state.saplings);$('saplingsBox').hidden=!(state.saplings>0||state.planted>0);$('coins').textContent=fmtN(state.coins);$('workerCount').textContent=state.workers-1;$('foresterCount').textContent=state.foresters;$('millCount').textContent=state.mills;$('capacity').textContent=fmtN(capacity());$('chopGain').textContent=chopGain();$('day').textContent='TAG '+state.day;$('level').textContent='LEVEL '+level();$('mute').textContent=state.muted?'🔇 Ton aus':'🔊 Ton an';$('planks').textContent=fmtN(state.planks);$('planksBox').hidden=!(state.carpentry>0||state.planks>0);$('furn').textContent=fmtN(state.furn);$('furnBox').hidden=!(state.furn>0||state.carpenters>0||state.moebel>0);renderFences();renderBadges();renderCrew();setHouse();$('sellWoodInfo').textContent=SELL_WOOD[state.trader]+' à '+pWood.toFixed(1).replace('.',',')+adTag('forest','wood');$('sellWood').title='Holz verkaufen (Taste D): '+SELL_WOOD[state.trader]+' Holz à '+pWood.toFixed(1).replace('.',',')+' Taler';renderRates();renderToggles();renderLocks();renderUpgrades();renderField();renderBees();renderCorp();renderXp();renderBrand();setCap('tree',state.trees+state.saplings,maxTrees());sfx.amb()}
 // Crew cards appear only once the thing exists, so the bar grows with the game
 const showCard=(id,on)=>{const c=$(id).parentElement;c.style.display=on?'':'none'};
 function renderRates(){
@@ -386,7 +386,7 @@ function renderRates(){
   const m=robotMult()*attEff();const g=chopGain();
   $('rateWood').textContent=state.autoChop?'+'+(Math.floor((state.workers-1)*m)*g)+' Holz/Takt':'Automatik aus';
   $('rateSeed').textContent=state.autoPlant?'+'+Math.floor(state.foresters*m)+' Setzlinge/Takt':'Automatik aus';
-  $('rateCoin').textContent=state.autoWood?'+'+(Math.floor(state.mills*adAuto('forest','wood')*m)*millRate()*millPrice()).toLocaleString('de-DE',{maximumFractionDigits:1})+' Münzen/Takt':'Automatik aus';
+  $('rateCoin').textContent=state.autoWood?'+'+(Math.floor(state.mills*adAuto('forest','wood')*m)*millRate()*millPrice()).toLocaleString('de-DE',{maximumFractionDigits:1})+' Taler/Takt':'Automatik aus';
   $('rateCap').textContent=Math.floor(state.wood/capacity()*100)+' % voll';
   const d1=n=>n<1e4?n.toLocaleString('de-DE',{maximumFractionDigits:1}):fmtN(n);
   $('wageNow').textContent=(lastNet>=0?'+':'−')+d1(Math.abs(lastNet))+'/Takt';$('wageNow').classList.toggle('pos',lastNet>0);$('wageNow').classList.toggle('neg',lastNet<0);
@@ -403,7 +403,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
 function renderToggles(){chkSync(TOGGLES,TMAP);allAutoSync()}
 function chop(){if(state.trees<1){sfx.error();toast(state.saplings?'Die Setzlinge wachsen noch… 🌱':'Pflanze zuerst einen Baum! 🌱');return}if(state.wood>=capacity()){sfx.error();toast('Lager voll! Baue es aus oder verkaufe Holz.');return}fellTree();sfx.chop(1);$('worker').classList.add('chopping');setTimeout(()=>$('worker').classList.remove('chopping'),350);renderForest();render();save()}
 function buy(u,quiet){if(!canBuy(u))return;const nm=nameOf(u);const L=()=>lvl(u);const lv=L();const pr=prices(u);for(const r of Object.keys(pr))state[r]-=pr[r];if(u.delay)state[u.id+'End']=Date.now()+u.delay;else state[u.id]++;if(u.onBuy)u.onBuy();clampState();if(!quiet)sfx.buy();if(!quiet&&L()>lv){setTimeout(sfx.levelUp,350);const nu=upgrades.find(x=>(x.world||'forest')===(u.world||'forest')&&!isMaxed(x)&&visible(x)&&levelOf(x)===L());if(nu)setTimeout(()=>toast(nu.unlock||'Neu freigeschaltet: '+nameOf(nu)+'!',3000),900)}if(u.id==='stall')refreshPrices();if(u.id==='fmarket')fieldRefreshPrices();if(['bmarket','bsort','blabel','luxus'].includes(u.id))beesRefreshPrices();if(u.id==='woodseal')refreshPrices();if((u.id==='tischler'&&state.tischler===1)||(u.id==='moebel'&&state.moebel===1))setTimeout(()=>$(u.id==='tischler'?'cut':'craft').scrollIntoView({behavior:'smooth',block:'center'}),400);if(!quiet)toast(u.msg||nm+' gekauft!',u.msg?4000:undefined);renderForest();render();save()}
-$('plant').addEventListener('click',()=>{const n=PLANT_N[state.planter];let k=0;quiet=true;while(k<n&&state.coins>=SEED_PRICE&&addTree(k>0)){state.coins-=SEED_PRICE;k++}quiet=false;if(k>0){renderForest();sfx.plant();render();save();toast((k>1?k+' Setzlinge gekauft und gepflanzt':'Setzling gekauft und gepflanzt – er braucht etwas Zeit')+' (−'+k*SEED_PRICE+' Münzen) 🌱')}else{sfx.error();if(state.coins<SEED_PRICE)toast('Zu wenig Münzen: ein Setzling kostet '+SEED_PRICE+' Münzen. Verkaufe erst etwas Holz.')}});
+$('plant').addEventListener('click',()=>{const n=PLANT_N[state.planter];let k=0;quiet=true;while(k<n&&state.coins>=SEED_PRICE&&addTree(k>0)){state.coins-=SEED_PRICE;k++}quiet=false;if(k>0){renderForest();sfx.plant();render();save();toast((k>1?k+' Setzlinge gekauft und gepflanzt':'Setzling gekauft und gepflanzt – er braucht etwas Zeit')+' (−'+k*SEED_PRICE+' Taler) 🌱')}else{sfx.error();if(state.coins<SEED_PRICE)toast('Zu wenig Taler: ein Setzling kostet '+SEED_PRICE+' Taler. Verkaufe erst etwas Holz.')}});
 $('chop').addEventListener('click',chop);
 let resetArmed=false,resetTimer;
 const disarmReset=()=>{resetArmed=false;clearTimeout(resetTimer);$('reset').textContent='Spiel zurücksetzen'};
@@ -418,7 +418,7 @@ const LOCK={sellWood:()=>!(state.wood>0||state.coins>0||state.mills>0||state.wor
 const gate=id=>LOCK[id]();
 const wasLocked={};
 function renderLocks(){
-  $('plantInfo').textContent=(PLANT_N[state.planter]>1?PLANT_N[state.planter]+' Stück · ':'')+PLANT_N[state.planter]*SEED_PRICE+' Münzen';
+  $('plantInfo').textContent=(PLANT_N[state.planter]>1?PLANT_N[state.planter]+' Stück · ':'')+PLANT_N[state.planter]*SEED_PRICE+' Taler';
   let n=2;
   let opened=false;
   for(const id in LOCK){const hide=LOCK[id]();if(!hide&&wasLocked[id])opened=true;wasLocked[id]=hide;$(id).style.display=hide?'none':'';if(!hide)n++}
@@ -427,16 +427,16 @@ function renderLocks(){
   const set=(id,text,tip)=>{$(id+'Info').textContent=text;$(id).title=tip};
   const pl=pPlank.toFixed(1).replace('.',',');
   if(!LOCK.cut())set('cut',CUT[state.tischler][0]+' → '+CUT[state.tischler][1],'Brett sägen (Taste F): '+CUT[state.tischler][0]+' Holz → '+CUT[state.tischler][1]+' Bretter');
-  if(!LOCK.sell())set('sell',SELL_PLANKS[state.trader]+' à '+pl+adTag('forest','planks'),'Bretter verkaufen (Taste G): '+SELL_PLANKS[state.trader]+' Bretter à '+pl+' Münzen');
+  if(!LOCK.sell())set('sell',SELL_PLANKS[state.trader]+' à '+pl+adTag('forest','planks'),'Bretter verkaufen (Taste G): '+SELL_PLANKS[state.trader]+' Bretter à '+pl+' Taler');
   if(!LOCK.craft())set('craft',CRAFT[state.moebel][0]+' → '+CRAFT[state.moebel][1],'Möbel bauen (Taste H): '+CRAFT[state.moebel][0]+' Bretter → '+CRAFT[state.moebel][1]+' Möbel');
-  if(!LOCK.sellFurn())set('sellFurn',SELL_FURN[state.trader]+' à '+pFurn.toFixed(0)+adTag('forest','furn'),'Möbel verkaufen (Taste J): '+SELL_FURN[state.trader]+' Möbel à '+pFurn.toFixed(0)+' Münzen');
+  if(!LOCK.sellFurn())set('sellFurn',SELL_FURN[state.trader]+' à '+pFurn.toFixed(0)+adTag('forest','furn'),'Möbel verkaufen (Taste J): '+SELL_FURN[state.trader]+' Möbel à '+pFurn.toFixed(0)+' Taler');
 }
 let pWood=1,pPlank=4,pFurn=24,sellLocked=false,woodLocked=false,furnLocked=false,craftLocked=false;
 const SEAL_MULT=[1,1.15,1.4,1.8,2.4];
 function refreshPrices(){const sm=SEAL_MULT[Math.min(state.woodseal,4)];pWood=(state.stall?1.2+Math.random():1)*sm;pPlank=(state.stall?4.5+Math.random()*3:4)*sm;pFurn=(state.stall?30+Math.random()*12:24)*sm}
 refreshPrices();
-$('sell').addEventListener('click',()=>{if(gate('sell')||sellLocked)return;const n=Math.min(Math.floor(state.planks),SELL_PLANKS[state.trader]);if(n<1){sfx.error();toast('Keine Bretter zum Verkaufen.');return}state.planks-=n;state.coins+=n*pPlank;sfx.sellPlanks();toast(n+' Bretter verkauft: +'+Math.floor(n*pPlank)+' Münzen');sellLocked=true;$('sell').classList.add('cooling');setTimeout(()=>{sellLocked=false;$('sell').classList.remove('cooling')},2000/adSales('forest','planks'));render();save()});
-$('sellWood').addEventListener('click',()=>{if(gate('sellWood')||woodLocked)return;const n=Math.min(Math.floor(state.wood),SELL_WOOD[state.trader]);if(n<1){sfx.error();toast('Kein Holz zum Verkaufen.');return}state.wood-=n;state.coins+=n*pWood;sfx.sellWood();toast(n+' Holz verkauft: +'+Math.floor(n*pWood)+' Münzen');woodLocked=true;$('sellWood').classList.add('cooling');setTimeout(()=>{woodLocked=false;$('sellWood').classList.remove('cooling')},2000/adSales('forest','wood'));render();save()});
+$('sell').addEventListener('click',()=>{if(gate('sell')||sellLocked)return;const n=Math.min(Math.floor(state.planks),SELL_PLANKS[state.trader]);if(n<1){sfx.error();toast('Keine Bretter zum Verkaufen.');return}state.planks-=n;state.coins+=n*pPlank;sfx.sellPlanks();toast(n+' Bretter verkauft: +'+Math.floor(n*pPlank)+' Taler');sellLocked=true;$('sell').classList.add('cooling');setTimeout(()=>{sellLocked=false;$('sell').classList.remove('cooling')},2000/adSales('forest','planks'));render();save()});
+$('sellWood').addEventListener('click',()=>{if(gate('sellWood')||woodLocked)return;const n=Math.min(Math.floor(state.wood),SELL_WOOD[state.trader]);if(n<1){sfx.error();toast('Kein Holz zum Verkaufen.');return}state.wood-=n;state.coins+=n*pWood;sfx.sellWood();toast(n+' Holz verkauft: +'+Math.floor(n*pWood)+' Taler');woodLocked=true;$('sellWood').classList.add('cooling');setTimeout(()=>{woodLocked=false;$('sellWood').classList.remove('cooling')},2000/adSales('forest','wood'));render();save()});
 document.addEventListener('click',e=>{const c=e.target.closest&&e.target.closest('.chk');if(!c)return;e.stopPropagation();e.preventDefault();const k=c.dataset.k||c.id;state[k]=state[k]?0:1;sfx.uiClick();render();save()},true);
 $('ambVol').addEventListener('input',e=>{state.ambVol=Math.min(1,Math.max(0,e.target.value/100));sfx.amb(true);save()});
 $('autoMusic').addEventListener('click',()=>{state.music=state.music?0:1;sfx.uiClick();render();save()});
@@ -446,7 +446,7 @@ const CUT=[[5,1],[10,2],[40,8],[200,40]];
 let cutLocked=false;
 $('cut').addEventListener('click',()=>{if(gate('cut')||cutLocked)return;const [w,p]=CUT[state.tischler];if(state.wood<w){sfx.error();toast('Zu wenig Holz: '+w+' nötig.');return}state.wood-=w;state.planks+=p;sfx.saw();cutLocked=true;$('cut').classList.add('cooling');setTimeout(()=>{cutLocked=false;$('cut').classList.remove('cooling')},1000);render();save()});
 $('craft').addEventListener('click',()=>{if(gate('craft')||craftLocked)return;const [pl,fu]=CRAFT[state.moebel];if(state.planks<pl){sfx.error();toast('Zu wenig Bretter: '+pl+' nötig.');return}state.planks-=pl;state.furn+=fu;sfx.hammer();craftLocked=true;$('craft').classList.add('cooling');setTimeout(()=>{craftLocked=false;$('craft').classList.remove('cooling')},1000);render();save()});
-$('sellFurn').addEventListener('click',()=>{if(gate('sellFurn')||furnLocked)return;const n=Math.min(Math.floor(state.furn),SELL_FURN[state.trader]);if(n<1){sfx.error();toast('Keine Möbel zum Verkaufen.');return}state.furn-=n;state.coins+=n*pFurn;sfx.sellFurn();toast(n+' Möbel verkauft: +'+Math.floor(n*pFurn)+' Münzen');furnLocked=true;$('sellFurn').classList.add('cooling');setTimeout(()=>{furnLocked=false;$('sellFurn').classList.remove('cooling')},2000/adSales('forest','furn'));render();save()});
+$('sellFurn').addEventListener('click',()=>{if(gate('sellFurn')||furnLocked)return;const n=Math.min(Math.floor(state.furn),SELL_FURN[state.trader]);if(n<1){sfx.error();toast('Keine Möbel zum Verkaufen.');return}state.furn-=n;state.coins+=n*pFurn;sfx.sellFurn();toast(n+' Möbel verkauft: +'+Math.floor(n*pFurn)+' Taler');furnLocked=true;$('sellFurn').classList.add('cooling');setTimeout(()=>{furnLocked=false;$('sellFurn').classList.remove('cooling')},2000/adSales('forest','furn'));render();save()});
 // Keyboard: the home row A S D F G H J K runs through the actions in button order; action keys repeat while held (every 150 ms; locked or cooling-down buttons are skipped).
 // The frame needs one click before it receives keys; each press is applied immediately.
 const KEYMAP={a:'plant',s:'chop',d:'sellWood',f:'cut',g:'sell',h:'craft',j:'sellFurn',k:'panic',1:'autoWood',2:'autoPlanks',3:'autoFurn',4:'autoCraft',5:'autoMusic'};
@@ -464,8 +464,10 @@ const DEV={god:()=>{
   state.studiumEnd=0;state.studium=1;state.apidEnd=0;state.apid=1;state.corp=1;state.cheat=Math.max(state.cheat,300);
   state.coins=Math.max(state.coins,1e9);state.planks=Math.max(state.planks,1e5);state.furn=Math.max(state.furn,1e4);state.wool=Math.max(state.wool,1e4);state.yarn=Math.max(state.yarn,1e4);state.sweater=Math.max(state.sweater,1e3);
   state.syn=Math.max(state.syn,1e6);state.folien=Math.max(state.folien,1e5);state.strat=Math.max(state.strat,1e4);state.nectar=Math.max(state.nectar,1e4);state.honey=Math.max(state.honey,1e5);state.jars=Math.max(state.jars,1e4);state.flowers=flowerCap();state.hives=hiveCap();state.wood=capacity();state.grass=grassCap();state.sheep=sheepCap();state.saplings=0;state.trees=maxTrees();
-  clampState();renderForest();toast('👑 Kapitalismus gewonnen. Alles gekauft, nichts mehr zu tun.',4000)},coins:()=>{state.coins+=10000},wood:()=>{state.wood=Math.min(capacity(),state.wood+1000)},planks:()=>{state.planks+=1000},furn:()=>{state.furn+=1000},lvl:()=>{state.cheat+=9},away:s=>{lastInput=Date.now();offline(+s);renderForest()},idle:s=>{lastInput-=s*1000},robotsOn:()=>{state.robots=Math.max(1,state.robots);state.cheat=Math.max(state.cheat,87);state.coins+=600000},studiumNow:()=>{state.robots=Math.max(1,state.robots);state.studiumEnd=0;state.studium=1;if(!state.sheep){state.sheep=3;state.grass=60}},studiumSkip:()=>{if(state.studiumEnd)state.studiumEnd=Date.now()-1},fieldFull:()=>{state.studium=1;if(!state.sheep){state.sheep=3;state.grass=60}state.shepherds=Math.max(state.shepherds,6);state.sowers=Math.max(state.sowers,3);state.halls=Math.max(state.halls,5);state.pasture=Math.max(state.pasture,4);state.spinneries=Math.max(state.spinneries,3);state.knitters=Math.max(state.knitters,2);state.fdealers=Math.max(state.fdealers,3);state.sheep=Math.min(sheepCap(),Math.max(state.sheep,60));state.grass=grassCap()},sheep10:()=>{state.sheep=Math.min(sheepCap(),state.sheep+10)},fgoods:()=>{state.wool+=500;state.yarn+=500;state.sweater+=50},fev:k=>{const e=FEVENTS.find(x=>x.key===k);if(e&&e.ok())fieldFire(e);else toast('Nichts zu verlieren.')},snd:n=>{if(sfx[n])sfx[n](1)},band:()=>{state.workers=Math.max(state.workers,12);state.foresters=Math.max(state.foresters,9);state.mills=Math.max(state.mills,9);state.carpentry=Math.max(state.carpentry,5);state.carpenters=Math.max(state.carpenters,3);state.dealers=Math.max(state.dealers,4);state.furnShop=Math.max(state.furnShop,2);state.robots=Math.max(state.robots,2)},ev:k=>{const e=EVENTS.find(x=>x.key===k);if(e&&e.ok())fireEvent(e);else toast('Nichts zu verlieren (zu wenig Bäume, Holz oder Münzen).')},riot:()=>robotAlert(),bandOff:()=>{state.workers=1;state.foresters=0;state.mills=0;state.carpentry=0;state.carpenters=0;state.dealers=0;state.furnShop=0;state.robots=0}};
+  clampState();renderForest();toast('👑 Kapitalismus gewonnen. Alles gekauft, nichts mehr zu tun.',4000)},coins:()=>{state.coins+=10000},wood:()=>{state.wood=Math.min(capacity(),state.wood+1000)},planks:()=>{state.planks+=1000},furn:()=>{state.furn+=1000},lvl:()=>{state.cheat+=9},away:s=>{lastInput=Date.now();offline(+s);renderForest()},idle:s=>{lastInput-=s*1000},robotsOn:()=>{state.robots=Math.max(1,state.robots);state.cheat=Math.max(state.cheat,87);state.coins+=600000},studiumNow:()=>{state.robots=Math.max(1,state.robots);state.studiumEnd=0;state.studium=1;if(!state.sheep){state.sheep=3;state.grass=60}},studiumSkip:()=>{if(state.studiumEnd)state.studiumEnd=Date.now()-1},fieldFull:()=>{state.studium=1;if(!state.sheep){state.sheep=3;state.grass=60}state.shepherds=Math.max(state.shepherds,6);state.sowers=Math.max(state.sowers,3);state.halls=Math.max(state.halls,5);state.pasture=Math.max(state.pasture,4);state.spinneries=Math.max(state.spinneries,3);state.knitters=Math.max(state.knitters,2);state.fdealers=Math.max(state.fdealers,3);state.sheep=Math.min(sheepCap(),Math.max(state.sheep,60));state.grass=grassCap()},sheep10:()=>{state.sheep=Math.min(sheepCap(),state.sheep+10)},fgoods:()=>{state.wool+=500;state.yarn+=500;state.sweater+=50},fev:k=>{const e=FEVENTS.find(x=>x.key===k);if(e&&e.ok())fieldFire(e);else toast('Nichts zu verlieren.')},snd:n=>{if(sfx[n])sfx[n](1)},band:()=>{state.workers=Math.max(state.workers,12);state.foresters=Math.max(state.foresters,9);state.mills=Math.max(state.mills,9);state.carpentry=Math.max(state.carpentry,5);state.carpenters=Math.max(state.carpenters,3);state.dealers=Math.max(state.dealers,4);state.furnShop=Math.max(state.furnShop,2);state.robots=Math.max(state.robots,2)},ev:k=>{const e=EVENTS.find(x=>x.key===k);if(e&&e.ok())fireEvent(e);else toast('Nichts zu verlieren (zu wenig Bäume, Holz oder Taler).')},riot:()=>robotAlert(),bandOff:()=>{state.workers=1;state.foresters=0;state.mills=0;state.carpentry=0;state.carpenters=0;state.dealers=0;state.furnShop=0;state.robots=0}};
 $('dev').addEventListener('click',e=>{const f=DEV[e.target.dataset.d];if(f){f(e.target.dataset.v);render();save()}});
+// Subtitle grows with the worlds: Timber → TimberWool → TWB → Corporate Tycoon
+function renderBrand(){const t=state.corp?'Corporate Tycoon':state.apid?'TWB Tycoon':state.studium?'TimberWool Tycoon':'Timber Tycoon';$('brandSub').textContent=t.toUpperCase();document.title='Woodie Ellen — '+t}
 // Title bar: level of the active world, progress bar and what is missing; action buttons show their EP
 function renderXp(){
   const w=world,ep=epOf(w),L=levelW(w),into=ep-(L-1)*EP_LEVEL,need=EP_LEVEL-into,left=clickLeft(w);
@@ -499,7 +501,7 @@ const EVENTS=[
   {key:'windbreak',ok:()=>state.trees>=1,hit:p=>{const n=Math.max(1,Math.floor(state.trees*0.15*p));state.trees-=n;return '⛈ Sturm! '+n+' Bäume umgeknickt.'}},
   {key:'watchtower',ok:()=>state.wood>=10,hit:p=>{const n=Math.max(1,Math.floor(state.wood*0.2*p));state.wood-=n;return '🔥 Feuer im Holzlager! '+n+' Holz verbrannt.'}},
   {key:'cats',ok:()=>state.wood>=10,hit:p=>{const n=Math.max(1,Math.floor(state.wood*0.15*p));state.wood-=n;return '🐛 Ungeziefer! '+n+' Holz zerfressen.'}},
-  {key:'fence',ok:()=>state.coins>=10,hit:p=>{const n=Math.max(1,Math.floor(state.coins*0.1*p));state.coins-=n;return '🥷 Diebe! '+n+' Münzen gestohlen.'}}
+  {key:'fence',ok:()=>state.coins>=10,hit:p=>{const n=Math.max(1,Math.floor(state.coins*0.1*p));state.coins-=n;return '🥷 Diebe! '+n+' Taler gestohlen.'}}
 ];
 function fireEvent(e){
   const shielded=state[e.key]>0;
@@ -585,7 +587,7 @@ function offline(away){
   const gain=Math.floor(state.coins-before.coins);
   const lines=st.lines;
   const span=away>=3600?(away/3600).toFixed(1).replace('.',',')+' Std':Math.round(away/60)+' Min';
-  toast((away>=28800?'Urlaubsende! ':'')+lines[Math.floor(Math.random()*lines.length)]+' ('+span+' weg): nur '+Math.round(eff*100)+' % Leistung, +'+fmtN(gain)+' Münzen',6000);
+  toast((away>=28800?'Urlaubsende! ':'')+lines[Math.floor(Math.random()*lines.length)]+' ('+span+' weg): nur '+Math.round(eff*100)+' % Leistung, +'+fmtN(gain)+' Taler',6000);
   for(const el of [$('worker'),$('crew')]){el.classList.add('sleepy');setTimeout(()=>el.classList.remove('sleepy'),6000)}
 }
 fieldInit();beesInit();corpInit();
