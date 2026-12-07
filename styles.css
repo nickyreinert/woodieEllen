@@ -94,3 +94,5 @@
 .cap i{position:relative}
 .cap.fx-limit i{animation:capFlash .6s ease-out}
 .cap.fx-limit i::after{content:"✦";position:absolute;right:-7px;top:50%;margin-top:-8px;font-size:13px;line-height:16px;color:#f2c94c;text-shadow:0 0 4px #fff3b0,1px 1px 0 #8a6d1f;animation:capStar .6s ease-out forwards;pointer-events:none}
+/* Cards never bought yet carry a small NEU sticker */
+.upgrade.isnew::after{content:"✦ NEU";position:absolute;top:-7px;right:8px;font-size:8px;font-weight:bold;letter-spacing:1px;color:#3a2415;background:#f2c94c;border:2px solid #8a6d1f;padding:1px 5px;box-shadow:2px 2px 0 rgba(0,0,0,.2);pointer-events:none}
