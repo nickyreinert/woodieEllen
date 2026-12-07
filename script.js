@@ -163,7 +163,7 @@ const sfx=(()=>{
     if(gesture)ready();
     if(!ctx||ctx.state!=='running')return;
     if(!ab){ab=ctx.createGain();ab.connect(master)}
-    ab.gain.setTargetAtTime(state.ambVol,ctx.currentTime,0.1);
+    ab.gain.setTargetAtTime(state.ambVol*8,ctx.currentTime,0.1);
     const want=(state.muted||document.hidden||state.ambVol<=0)?null:'amb_'+world;
     if(want===aName)return;
     const t=ctx.currentTime;
@@ -552,19 +552,37 @@ const ATT=[
   {at:0,eff:[1,1],ev:1,name:'Voll dabei',lines:['Kurze Pause']},
   {at:120,eff:[0.6,0.8],ev:1,name:'Kaffeepause',lines:['Kaffeepause','Mittagsschlaf']},
   {at:600,eff:[0.4,0.6],ev:2,name:'Mittagsschlaf',lines:['Woodie Ellen hat gepennt','Chef hat nicht hingeschaut','Alle haben Unsinn gemacht']},
-  {at:1800,eff:[0.2,0.4],ev:3,name:'Urlaub',lines:['Betriebsausflug','Alle im Urlaub','Woodie Ellen liegt am See']}
+  {at:1800,eff:[0.2,0.4],ev:3,name:'Urlaub',lines:['Betriebsausflug','Alle im Urlaub','Woodie Ellen liegt am See']},
+  {at:3600,eff:[0.1,0.2],ev:4,name:'Schlendrian',lines:['Keiner weiß, wer heute Chef ist','Nur die Kaffeemaschine hat gearbeitet']},
+  {at:28800,eff:[0.03,0.08],ev:6,name:'Chef verschollen',lines:['Gerücht: Der Chef ist ausgewandert','Die Belegschaft hat Karten gespielt']},
+  {at:86400,eff:[0,0.02],ev:8,name:'Betrieb verwaist',lines:['Das Tor stand offen','Die Belegschaft hat sich neue Jobs gesucht']}
 ];
-const ATT_TIP='Ohne Tasten oder Klicks wird die Belegschaft nachlässig:\n• ab 2 Min „Kaffeepause“: Betrieb nur zu etwa 70 %\n• ab 10 Min „Mittagsschlaf“: etwa 50 % und Ereignisse doppelt so häufig\n• ab 30 Min „Urlaub“: etwa 30 % und Ereignisse dreimal so häufig\nJede Taste und jeder Klick setzt den Timer zurück.';
+// Long absence costs: every full day without input 20 % of the staff quits (EP already earned stay), and thieves help themselves.
+const QUIT=[['forest','workers','Holzfällerinnen',1],['forest','foresters','Försterinnen',0],['field','shepherds','Schäferinnen',0],['field','sowers','Säerinnen',0],['bees','gardeners','Gärtnerinnen',0],['bees','beekeepers','Imkerinnen',0],['bees','fillers','Abfüllerinnen',0],['corp','interns','Praktikantinnen',0]];
+function staffQuits(days){
+  if(days<1)return '';
+  const frac=1-Math.pow(0.8,days),out=[];
+  for(const [w,k,name,keep] of QUIT){const hired=(state[k]||0)-keep,n=Math.round(hired*frac);if(n<1)continue;state[k]-=n;state[XPW[w][0]]+=n*EP_BUY;out.push(n+' '+name)}
+  return out.length?' 🚪 Gekündigt: '+out.join(', ')+'.':'';
+}
+// Thieves after an absence: 5 % from 1 h, 15 % from 8 h, 25 % from a day plus 5 % per extra day (max 50 %); the Zaun stops 70 %
+function absenceTheft(sec){
+  if(sec<3600||state.coins<10)return '';
+  const days=Math.floor(sec/86400),share=Math.min(0.5,sec>=86400?0.25+0.05*(days-1):sec>=28800?0.15:0.05)*(state.fence?0.3:1),n=Math.floor(state.coins*share);
+  if(n<1)return '';state.coins-=n;return ' 🥷 Diebe: −'+fmtN(n)+' Taler'+(state.fence?' (Zaun hat geholfen)':'')+'.';
+}
+const ATT_TIP='Ohne Tasten oder Klicks wird die Belegschaft nachlässig:\n• ab 2 Min „Kaffeepause“: Betrieb nur zu etwa 70 %\n• ab 10 Min „Mittagsschlaf“: etwa 50 % und Ereignisse doppelt so häufig\n• ab 30 Min „Urlaub“: etwa 30 % und Ereignisse dreimal so häufig\n• ab 1 Std „Schlendrian“: etwa 15 %, Ereignisse viermal so häufig\n• ab 8 Std „Chef verschollen“: etwa 5 %, Diebe bedienen sich\n• ab 24 Std „Betrieb verwaist“: fast nichts läuft, jeden Tag kündigen 20 % der Leute\nJede Taste und jeder Klick setzt den Timer zurück.';
 const attStage=sec=>{let s=0;for(let i=0;i<ATT.length;i++)if(sec>=ATT[i].at)s=i;return s};
-let lastInput=Date.now(),lastStage=0;
+let lastInput=Date.now(),lastStage=0,quitDays=0;
 const idleSec=()=>(Date.now()-lastInput)/1000;
 const attEff=()=>{const a=ATT[attStage(idleSec())];return (a.eff[0]+a.eff[1])/2};
-const wake=()=>{const was=attStage(idleSec());lastInput=Date.now();lastStage=0;if(was>=1)toast('Zurück am Schreibtisch – alle arbeiten wieder voll.',3000)};
+const wake=()=>{const was=attStage(idleSec());lastInput=Date.now();lastStage=0;quitDays=0;if(was>=1)toast('Zurück am Schreibtisch – alle arbeiten wieder voll.',3000)};
 for(const ev of ['pointerdown','keydown','touchstart'])document.addEventListener(ev,wake,true);
 function renderAttention(){
   const sec=idleSec(),st=attStage(sec),a=ATT[st],nxt=ATT[st+1],eff=Math.round(attEff()*100);
-  const mmss=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
-  const icons=['⏱','☕','😴','🏖️'];
+  const mmss=s=>(s>=3600?Math.floor(s/3600)+':':'')+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(Math.floor(s%60)).padStart(2,'0');
+  const icons=['⏱','☕','😴','🏖️','🃏','🕵️','🏚️'];
+  const days=Math.floor(sec/86400);if(days>quitDays){const msg=staffQuits(days-quitDays);quitDays=days;if(msg){toast(msg.trim(),8000);render();save()}}
   $('attnText').textContent=nxt?icons[st]+' '+(st?a.name+' ('+eff+' %) – ':'Aufmerksamkeit – ')+nxt.name+' in '+mmss(nxt.at-sec):icons[st]+' '+a.name+' ('+eff+' %) – Taste drücken!';
   $('attnBar').style.width=nxt?Math.min(100,(sec-a.at)/(nxt.at-a.at)*100)+'%':'100%';
   const box=$('attn');box.className='attn s'+st;box.title=ATT_TIP;
@@ -585,10 +603,11 @@ function offline(away){
   if(state.evNext)state.evNext=Math.max(state.evNext,Date.now()+120000);
   if(state.rbNext)state.rbNext=Math.max(state.rbNext,Date.now()+120000);
   save();
+  const extra=staffQuits(Math.floor(away/86400))+absenceTheft(away);
   const gain=Math.floor(state.coins-before.coins);
   const lines=st.lines;
-  const span=away>=3600?(away/3600).toFixed(1).replace('.',',')+' Std':Math.round(away/60)+' Min';
-  toast((away>=28800?'Urlaubsende! ':'')+lines[Math.floor(Math.random()*lines.length)]+' ('+span+' weg): nur '+Math.round(eff*100)+' % Leistung, +'+fmtN(gain)+' Taler',6000);
+  const span=away>=172800?Math.floor(away/86400)+' Tage':away>=3600?(away/3600).toFixed(1).replace('.',',')+' Std':Math.round(away/60)+' Min';
+  toast((away>=28800?'Urlaubsende! ':'')+lines[Math.floor(Math.random()*lines.length)]+' ('+span+' weg): nur '+Math.round(eff*100)+' % Leistung, '+(gain>=0?'+':'−')+fmtN(Math.abs(gain))+' Taler.'+extra,extra?10000:6000);
   for(const el of [$('worker'),$('crew')]){el.classList.add('sleepy');setTimeout(()=>el.classList.remove('sleepy'),6000)}
 }
 fieldInit();beesInit();corpInit();
