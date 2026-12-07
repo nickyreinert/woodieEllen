@@ -485,8 +485,9 @@ const PAGEW={pageForest:'forest',pageField:'field',pageBees:'bees',pageCorp:'cor
 let epSig=null;
 const stateSig=()=>Object.values(state).join(',');
 const actBtn=e=>{const b=e.target.closest&&e.target.closest('.actions button');return b&&!e.target.closest('.chk')&&b.id!=='panic'?b:null};
-document.addEventListener('click',e=>{epSig=actBtn(e)?stateSig():null},true);
-window.addEventListener('click',e=>{if(epSig===null)return;const b=actBtn(e),s=epSig;epSig=null;if(!b||stateSig()===s)return;const pg=b.closest('.page');addClickEp(PAGEW[pg&&pg.id]||'forest')});
+let epCool=false;
+document.addEventListener('click',e=>{const b=actBtn(e);epSig=b?stateSig():null;epCool=!!(b&&b.classList.contains('cooling'))},true);
+window.addEventListener('click',e=>{if(epSig===null)return;const b=actBtn(e),s=epSig;epSig=null;if(!b)return;const ok=stateSig()!==s;if(!epCool)btnFx(b,ok);if(!ok)return;const pg=b.closest('.page');addClickEp(PAGEW[pg&&pg.id]||'forest')});
 function addClickEp(w){
   const k=XPW[w][0],L=levelW(w);
   if(state[k+'L']!==L){state[k+'L']=L;state[k+'N']=0}
