@@ -34,11 +34,12 @@ const CHAINS = {
       }
       const n = TICKS - Math.ceil(TICKS / 3);
       for (const [w, c] of Object.entries(CHAINS)) {
-        const need2 = state[c.b2] * PROC[c.k2].batch; // stage-2 demand per tick without multipliers
-        const cap1 = state[c.b1] * procOut(c.k1);    // stage-1 output per tick without multipliers
+        const fm = factoryMult(w);
+        const need2 = state[c.b2] * fm * PROC[c.k2].batch; // stage-2 demand per tick (factory included, robots not)
+        const cap1 = state[c.b1] * fm * procOut(c.k1);    // stage-1 output per tick (factory included, robots not)
         out[w] = { b1: state[c.b1], b2: state[c.b2], cap1: +cap1.toFixed(1), need2, rawIn: +((inc[c.raw] || 0) / n).toFixed(1),
           midMade: +((inc[c.mid] || 0) / n).toFixed(1), finMade: +((inc[c.fin] || 0) / n).toFixed(1),
-          stage2Util: +(((inc[c.fin] || 0) / n) / (state[c.b2] * procOut(c.k2))).toFixed(2), midLeft: Math.floor(state[c.mid]) };
+          stage2Util: +(((inc[c.fin] || 0) / n) / (state[c.b2] * fm * procOut(c.k2))).toFixed(2), midLeft: Math.floor(state[c.mid]) };
       }
       return out;
     }, { CHAINS, e1, robots, TICKS });

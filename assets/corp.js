@@ -1,6 +1,6 @@
 // Corporation layer (Konzernzentrale), see docs/design-konzern.md. Loaded before script.js; relies on script.js globals at call time.
 // Synergies come from meetings and are "verwertet" into coins; department heads automatically buy upgrades of one world.
-const CORP_INITIAL={corp:0,syn:0,interns:0,secretary:0,deptF:0,deptFi:0,deptB:0,meetRoom:0,consult:0,taxadv:0,comms:0,regions:0,supply:0,moon:0,folien:0,strat:0,slideEdu:0,stratEdu:0,slideStaff:0,stratStaff:0,controller:0,brM:0,brF:0,brC:0,brandM:0,brandF:0,brandC:0,autoSlide:1,autoStrat:1,autoCtrl:1,autoBrM:1,autoBrF:1,autoBrC:1,cEvNext:0,autoIntern:1,autoSec:1,autoDeptF:1,autoDeptFi:1,autoDeptB:1};
+const CORP_INITIAL={cFactory:0,corp:0,syn:0,interns:0,secretary:0,deptF:0,deptFi:0,deptB:0,meetRoom:0,consult:0,taxadv:0,comms:0,regions:0,supply:0,moon:0,folien:0,strat:0,slideEdu:0,stratEdu:0,slideStaff:0,stratStaff:0,controller:0,brM:0,brF:0,brC:0,brandM:0,brandF:0,brandC:0,autoSlide:1,autoStrat:1,autoCtrl:1,autoBrM:1,autoBrF:1,autoBrC:1,cEvNext:0,autoIntern:1,autoSec:1,autoDeptF:1,autoDeptFi:1,autoDeptB:1};
 const corpPurchases=()=>state.interns+state.secretary+state.deptF+state.deptFi+state.deptB+state.regions+state.slideStaff+state.stratStaff+state.controller+state.brM+state.brF+state.brC;
 const corpLevel=()=>levelW('corp');
 const MEET_MULT=[1,1.5,2.2,3.2,4.5,6.5,9,13],CONS_MULT=[1,1.25,1.6,2.1,2.8,3.8];
@@ -48,6 +48,11 @@ const CORP_UPGRADES=[
   {lvl:5,c:4e7,desc:'„Strategie entwickeln“ (auch ohne Beraterin), weniger Verschnitt: 4 Folien → 1,5 Strategien'},
   {lvl:11,c:2e8,desc:'Weniger Verschnitt: 4 Folien → 2 Strategien'},
   {lvl:18,c:1e9,desc:'Weniger Verschnitt: 4 Folien → 2,5 Strategien'}]},
+{world:'corp',id:'cFactory',name:'Folienfabrik',names:['PowerPoint-Lizenz','Vorlagen-Bibliothek','KI-Folienassistent','Folienfabrik'],icon:'🏗️',count:()=>state.cFactory,req:()=>state.stratStaff>0,tiers:[
+  {lvl:8,c:6e8,desc:'PowerPoint-Lizenz: Folien-Praktikantinnen, Strategieberaterinnen und Controllerin schaffen ×2 pro Takt'},
+  {lvl:16,c:3.6e9,desc:'Vorlagen-Bibliothek: Folien-Praktikantinnen, Strategieberaterinnen und Controllerin schaffen ×4 pro Takt'},
+  {lvl:24,c:1.8e10,desc:'KI-Folienassistent: Folien-Praktikantinnen, Strategieberaterinnen und Controllerin schaffen ×8 pro Takt („Die KI macht Folien über KI“)'},
+  {lvl:32,c:9e10,desc:'Folienfabrik: Folien-Praktikantinnen, Strategieberaterinnen und Controllerin schaffen ×16 pro Takt'}]},
 {world:'corp',id:'slideStaff',name:'Folien-Praktikantin',desc:'Macht automatisch aus 15 Synergien 3 Folien pro Takt und Stufe („Layout ist alles“)',base:3e7,scale:1.6,max:20,icon:'📑',res:'coins',count:()=>state.slideStaff},
 {world:'corp',id:'stratStaff',name:'Strategieberaterin',desc:'Macht automatisch aus 4 Folien 1 Strategie pro Takt und Stufe („Die Strategie ist die Folie“)',base:8e7,scale:1.7,max:20,icon:'📈',res:'coins',count:()=>state.stratStaff},
 {world:'corp',id:'controller',name:'Controllerin',desc:'Verwertet automatisch Folien und Strategien (bis 10 bzw. 5 pro Takt und Stufe)',base:6e7,scale:1.7,max:20,icon:'🧮',res:'coins',count:()=>state.controller},
@@ -122,10 +127,10 @@ function corpStep(){
   const am=attEff(),cnt=n=>Math.floor(n*am+Math.random());
   let meet=0,sold=0,bought=0;
   if(state.autoIntern&&state.interns>0){const n=cnt(state.interns);state.syn+=n*meetGain();meet=n}
-  if(state.autoSlide&&state.slideStaff>0){for(let i=0,n=cnt(state.slideStaff);i<n;i++){if(state.syn>=PROC.cSlide.batch){state.syn-=PROC.cSlide.batch;state.folien+=procOut('cSlide')}}}
-  if(state.autoStrat&&state.stratStaff>0){for(let i=0,n=cnt(state.stratStaff);i<n;i++){if(state.folien>=4){state.folien-=4;state.strat+=procOut('cStrat')}}}
+  if(state.autoSlide&&state.slideStaff>0){for(let i=0,n=cnt(state.slideStaff*factoryMult('corp'));i<n;i++){if(state.syn>=PROC.cSlide.batch){state.syn-=PROC.cSlide.batch;state.folien+=procOut('cSlide')}}}
+  if(state.autoStrat&&state.stratStaff>0){for(let i=0,n=cnt(state.stratStaff*factoryMult('corp'));i<n;i++){if(state.folien>=4){state.folien-=4;state.strat+=procOut('cStrat')}}}
   if(state.autoSec&&state.secretary>0){const n=Math.min(Math.floor(state.syn),secCap());if(n>0){state.syn-=n;state.coins+=n*pSyn();sold=n}}
-  if(state.autoCtrl&&state.controller>0){const f=Math.min(Math.floor(state.folien),10*state.controller),t=Math.min(Math.floor(state.strat),5*state.controller);if(f>0){state.folien-=f;state.coins+=f*pFolie();sold+=f}if(t>0){state.strat-=t;state.coins+=t*pStrat();sold+=t}}
+  if(state.autoCtrl&&state.controller>0){const f=Math.min(Math.floor(state.folien),10*state.controller*factoryMult('corp')),t=Math.min(Math.floor(state.strat),5*state.controller*factoryMult('corp'));if(f>0){state.folien-=f;state.coins+=f*pFolie();sold+=f}if(t>0){state.strat-=t;state.coins+=t*pStrat();sold+=t}}
   for(const [k,a,stock,bk,per,price] of BRANCHES){if(!state[a]||!state[k])continue;const n=Math.min(Math.floor(state[stock]),per*state[k]);if(n>0){state[stock]-=n;state.coins+=n*price*BR_MULT[Math.min(state[bk],6)];sold++}}
   for(const [k,w,a] of [['deptF','forest','autoDeptF'],['deptFi','field','autoDeptFi'],['deptB','bees','autoDeptB']]){
     if(!state[a]||!state[k])continue;

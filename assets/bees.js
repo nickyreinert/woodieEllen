@@ -1,6 +1,6 @@
 // Bee world (honey imperium): third playthrough of the same idea, see docs/design-bienen.md. Loaded before script.js; it relies on script.js globals at call time.
 // Mapping to the field: flowers = grass, colonies (hives) = sheep, store = fleece, nectar = wool, honey = yarn, jars = sweaters.
-const BEES_INITIAL={apid:0,apidEnd:0,hives:0,flowers:0,store:0,nectar:0,honey:0,jars:0,hbreed:0,bHunger:0,gardeners:0,beekeepers:0,nhalls:0,meadow:0,centrifuges:0,fillers:0,hiveBought:0,bsower:0,bgather:0,brace:0,bmix:0,bsort:0,bmarket:0,bpress:0,btrader:0,bdealers:0,schlEdu:0,fillEdu:0,centTool:0,bear:0,smoker:0,wasp:0,prdept:0,bEvNext:0,blabel:0,luxus:0,drones:0,swarm:0,union:0,bStrikeEnd:0,qNext:0,autoBSow:1,autoBGather:1,autoNectar:1,autoBSpin:1,autoBFill:1,autoBDeal:1};
+const BEES_INITIAL={bFactory:0,apid:0,apidEnd:0,hives:0,flowers:0,store:0,nectar:0,honey:0,jars:0,hbreed:0,bHunger:0,gardeners:0,beekeepers:0,nhalls:0,meadow:0,centrifuges:0,fillers:0,hiveBought:0,bsower:0,bgather:0,brace:0,bmix:0,bsort:0,bmarket:0,bpress:0,btrader:0,bdealers:0,schlEdu:0,fillEdu:0,centTool:0,bear:0,smoker:0,wasp:0,prdept:0,bEvNext:0,blabel:0,luxus:0,drones:0,swarm:0,union:0,bStrikeEnd:0,qNext:0,autoBSow:1,autoBGather:1,autoNectar:1,autoBSpin:1,autoBFill:1,autoBDeal:1};
 const flowerCap=()=>100+100*state.meadow;
 const hiveCap=()=>20+15*state.meadow;
 const beePurchases=()=>state.gardeners+state.beekeepers+state.nhalls+state.meadow+state.centrifuges+state.fillers;
@@ -62,6 +62,11 @@ const BEES_UPGRADES=[
 {world:'bees',id:'centTool',name:'Schleuder',names:centNames,desc:'Jede Schleuder-Stufe: +4 % Honig pro Schleudern',base:400000,scale:1.35,max:30,icon:'🥄',res:'coins',count:()=>state.centTool,minLevel:6},
 // Abfüllerei
 {world:'bees',id:'fillers',name:'Abfüllerin einstellen',desc:'Füllt automatisch 4 Honig in 1 Glas pro Takt, abschaltbar',base:9000000,scale:1.7,max:20,icon:'🫙',res:'coins',count:()=>state.fillers,minLevel:10},
+{world:'bees',id:'bFactory',name:'Honigfabrik',names:['Elektro-Schleuder','Abfüllstraße','Etikettierroboter','Honigfabrik'],icon:'🏗️',pres:'honey',count:()=>state.bFactory,req:()=>state.fillers>0,tiers:[
+  {lvl:14,c:3e7,desc:'Elektro-Schleuder: Schleuderei, Abfüllerinnen und Honig-Händlerinnen schaffen ×2 pro Takt'},
+  {lvl:20,c:1.2e8,p:2400,desc:'Abfüllstraße: Schleuderei, Abfüllerinnen und Honig-Händlerinnen schaffen ×4 pro Takt'},
+  {lvl:26,c:4.8e8,p:7200,desc:'Etikettierroboter: Schleuderei, Abfüllerinnen und Honig-Händlerinnen schaffen ×8 pro Takt'},
+  {lvl:32,c:1.8e9,p:24000,desc:'Honigfabrik: Schleuderei, Abfüllerinnen und Honig-Händlerinnen schaffen ×16 pro Takt'}]},
 {world:'bees',id:'fillEdu',name:'Abfüll-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Gläser abfüllen“ (Taste H) ist jetzt freigeschaltet.',count:()=>state.fillEdu,tiers:[
   {lvl:8,c:800000,desc:'„Gläser abfüllen“ (auch ohne Abfüllerin), weniger Verschnitt: 4 Honig → 1,5 Gläser'},
   {lvl:14,c:8000000,desc:'Weniger Verschnitt: 4 Honig → 2 Gläser'},
@@ -137,10 +142,10 @@ function beesStep(){
   if(bFed>0.9&&state.hives<hcap){state.hbreed+=state.hives*0.03;while(state.hbreed>=1&&state.hives<hcap){state.hives++;state.hbreed--}}
   if(bFed<0.3){state.bHunger++;if(state.bHunger>=5){state.hives=Math.max(2,state.hives-1);state.bHunger=0}}else state.bHunger=0;
   for(let i=0;i<(state.autoBGather?cnt(state.beekeepers):0);i++){const w=bWage();if(state.coins<w||state.store<=0)continue;const take=Math.min(state.store,bGatherAmt());state.store-=take;state.nectar+=take;state.coins-=w;paid+=w;gathered++}
-  for(let i=0;i<(state.autoBSpin?cnt(state.centrifuges):0);i++){const w=procWage('bSpin',bWage());if(state.nectar>=PROC.bSpin.batch&&state.coins>=w){state.nectar-=PROC.bSpin.batch;state.honey+=procOut('bSpin');state.coins-=w;paid+=w;spun++}}
-  for(let i=0;i<(state.autoBFill?cnt(state.fillers):0);i++){const w=bWage();if(state.honey>=4&&state.coins>=w){state.honey-=4;state.jars+=procOut('bFill');state.coins-=w;paid+=w;filled++}}
+  for(let i=0;i<(state.autoBSpin?cnt(state.centrifuges*factoryMult('bees')):0);i++){const w=procWage('bSpin',bWage());if(state.nectar>=PROC.bSpin.batch&&state.coins>=w){state.nectar-=PROC.bSpin.batch;state.honey+=procOut('bSpin');state.coins-=w;paid+=w;spun++}}
+  for(let i=0;i<(state.autoBFill?cnt(state.fillers*factoryMult('bees')):0);i++){const w=bWage();if(state.honey>=4&&state.coins>=w){state.honey-=4;state.jars+=procOut('bFill');state.coins-=w;paid+=w;filled++}}
   for(let i=0;i<(state.autoNectar?cnt(state.nhalls*adAuto('bees')):0);i++){const n=Math.min(state.nectar,nhRate());if(n>0){state.nectar-=n;state.coins+=n*3.9;sold++}}
-  if(state.autoBDeal){const dn=Math.floor(state.bdealers*adAuto('bees')*am+Math.random());for(let i=0;i<dn;i++){const n=Math.min(Math.max(0,Math.floor(state.honey)-honeyNeed()),8);if(n>0){state.honey-=n;state.coins+=n*pHoney;sold++}const k=Math.min(Math.floor(state.jars),2);if(k>=1){state.jars-=k;state.coins+=k*pJar;sold++}}}
+  if(state.autoBDeal){const dn=Math.floor(state.bdealers*factoryMult('bees')*adAuto('bees')*am+Math.random());for(let i=0;i<dn;i++){const n=Math.min(Math.max(0,Math.floor(state.honey)-honeyNeed()),8);if(n>0){state.honey-=n;state.coins+=n*pHoney;sold++}const k=Math.min(Math.floor(state.jars),2);if(k>=1){state.jars-=k;state.coins+=k*pJar;sold++}}}
   bLastWage=paid;bLastNet=state.coins-c0;
   return{ok:true,gathered,spun,filled,sold,fed:bFed,hives:state.hives};
 }

@@ -77,7 +77,7 @@ const worldOf = id => Object.keys(ACTIONS).find(w => ACTIONS[w].includes(id));
     const actions = {};
     // An action only counts as available when it would actually do something (a human sees the toast otherwise).
     const useful = {
-      plant: state.trees + state.saplings < maxTrees() && state.coins >= SEED_PRICE, chop: state.trees >= 1 && state.wood < capacity(),
+      plant: state.trees + state.saplings < maxTrees() && (state.coins >= SEED_PRICE || state.trees + state.saplings < 1), chop: state.trees >= 1 && state.wood < capacity(),
       sellWood: state.wood >= 1, cut: state.wood >= 1, sell: state.planks >= 1, craft: state.planks >= 1, sellFurn: state.furn >= 1,
       fSow: state.grass < grassCap(), fShear: state.fleece >= 1, fSellWool: state.wool >= 1, fSpin: state.wool >= 1,
       fSellYarn: state.yarn >= 1, fKnit: state.yarn >= 1, fSellSwe: state.sweater >= 1,

@@ -1,5 +1,5 @@
 // Field world (sheep): a second playthrough of the same idea. Loaded before script.js; it relies on script.js globals at call time.
-const FIELD_INITIAL={restaurant:0,vegan:0,studium:0,studiumEnd:0,sheep:0,grass:0,fleece:0,wool:0,yarn:0,sweater:0,breed:0,hunger:0,shepherds:0,sowers:0,halls:0,pasture:0,spinneries:0,knitters:0,sheepBought:0,shearer:0,seeder:0,merino:0,fmarket:0,press:0,spinEdu:0,knitEdu:0,fdealers:0,ftrader:0,dog:0,ffence:0,vet:0,well:0,fEvNext:0,autoSow:1,autoShear:1,autoWool:1,autoSpin:1,autoKnit:1,autoDeal:1};
+const FIELD_INITIAL={fFactory:0,restaurant:0,vegan:0,studium:0,studiumEnd:0,sheep:0,grass:0,fleece:0,wool:0,yarn:0,sweater:0,breed:0,hunger:0,shepherds:0,sowers:0,halls:0,pasture:0,spinneries:0,knitters:0,sheepBought:0,shearer:0,seeder:0,merino:0,fmarket:0,press:0,spinEdu:0,knitEdu:0,fdealers:0,ftrader:0,dog:0,ffence:0,vet:0,well:0,fEvNext:0,autoSow:1,autoShear:1,autoWool:1,autoSpin:1,autoKnit:1,autoDeal:1};
 const grassCap=()=>100+100*state.pasture;
 const sheepCap=()=>20+15*state.pasture;
 const fieldPurchases=()=>state.shepherds+state.sowers+state.halls+state.pasture+state.spinneries+state.knitters;
@@ -13,13 +13,15 @@ const fWage=()=>0.08*hallRate()*hallPrice();
 // Restaurant: serves lamb dishes (sheep above a quarter of the pasture capacity); the vegan substitute replaces part of them, costs more and kills nothing
 const REST_RATE=[0,1,2,4,8,16,32,64],VEGAN_SHARE=[0,0.2,0.4,0.55,0.7,0.85,1],pDish=()=>800;
 const BREED_MULT=[1,1.25,1.5,1.9,2.5,3.3,4.3,6];
+// Finer wool also makes yarn and sweaters dearer (the wool halls pay the same for every fleece)
+const WOOL_QUAL=[1,1.1,1.25,1.45,1.75,2.15,2.65,3.5];
 const shearAmt=()=>[10,30,100,300][state.shearer];
 const sowN=()=>[1,3,10,30][state.seeder];
 // Grass seed is bought while sowing: one portion (5 grass) costs GRASS_PRICE coins, Säerinnen pay it too
 const GRASS_PRICE=5;
 const WOOL_N=[20,60,200,600],YARN_N=[10,30,100,300],SWE_N=[5,15,50,150];
 let pWool=3,pYarn=18,pSweater=100,fLastWage=0,fLastNet=0,fFed=1,world='forest',bornNow=false;
-function fieldRefreshPrices(){pWool=state.fmarket?3.8+Math.random()*1.4:3;pYarn=state.fmarket?24+Math.random()*6:18;pSweater=state.fmarket?130+Math.random()*40:100}
+function fieldRefreshPrices(){pWool=state.fmarket?3.8+Math.random()*1.4:3;pYarn=(state.fmarket?24+Math.random()*6:18)*WOOL_QUAL[Math.min(state.merino,7)];pSweater=(state.fmarket?130+Math.random()*40:100)*WOOL_QUAL[Math.min(state.merino,7)]}
 const fmmss=s=>String(Math.max(0,Math.floor(s/60))).padStart(2,'0')+':'+String(Math.max(0,Math.floor(s%60))).padStart(2,'0');
 
 const FIELD_UPGRADES=[
@@ -72,18 +74,23 @@ const FIELD_UPGRADES=[
   {lvl:20,c:12000,p:400,desc:'Verkauf pro Klick: 200 Wolle · 100 Garn · 50 Pullover'},
   {lvl:26,c:48000,p:1600,desc:'Verkauf pro Klick: 600 Wolle · 300 Garn · 150 Pullover'}]},
 {world:'field',id:'knitters',name:'Strickerei einstellen',desc:'Strickt automatisch aus 4 Garn 1 Pullover pro Takt, abschaltbar',base:90000,scale:1.7,max:20,icon:'🧶',res:'coins',count:()=>state.knitters,minLevel:16},
+{world:'field',id:'fFactory',name:'Textilfabrik',names:['Motor-Spinnrad','Webstuhl','Strickmaschine','Textilfabrik'],icon:'🏗️',pres:'yarn',count:()=>state.fFactory,req:()=>state.knitters>0,tiers:[
+  {lvl:20,c:900000,p:2400,desc:'Motor-Spinnrad: Spinnerei, Strickerei und Wollhändlerinnen schaffen ×2 pro Takt'},
+  {lvl:26,c:3e6,p:9000,desc:'Webstuhl: Spinnerei, Strickerei und Wollhändlerinnen schaffen ×4 pro Takt'},
+  {lvl:32,c:1.08e7,p:30000,desc:'Strickmaschine: Spinnerei, Strickerei und Wollhändlerinnen schaffen ×8 pro Takt'},
+  {lvl:38,c:3.9e7,p:96000,desc:'Textilfabrik: Spinnerei, Strickerei und Wollhändlerinnen schaffen ×16 pro Takt'}]},
 {world:'field',id:'knitEdu',name:'Strick-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Pullover stricken“ (Taste H) ist jetzt freigeschaltet.',count:()=>state.knitEdu,tiers:[
   {lvl:18,c:7500,desc:'„Pullover stricken“ (auch ohne Strickerei), weniger Verschnitt: 4 Garn → 1,5 Pullover'},
   {lvl:26,c:75000,desc:'Weniger Verschnitt: 4 Garn → 2 Pullover'},
   {lvl:34,c:750000,desc:'Weniger Verschnitt: 4 Garn → 2,5 Pullover'}]},
 {world:'field',id:'merino',name:'Zucht',names:['Heidschnucken','Merino','Rambouillet','Angora','Kaschmir','Alpaka','Vikunja'].map(n=>n+'-Zucht'),icon:'🐏',pres:'yarn',count:()=>state.merino,tiers:[
-  {lvl:8,c:9000,desc:'Heidschnucken: ×1,25 Wolle pro Schaf'},
-  {lvl:15,c:60000,p:200,desc:'Merino: ×1,5 Wolle pro Schaf'},
-  {lvl:21,c:200000,p:600,desc:'Rambouillet: ×1,9 Wolle pro Schaf'},
-  {lvl:27,c:700000,p:2000,desc:'Angora: ×2,5 Wolle pro Schaf, weiche Wolle'},
-  {lvl:33,c:2500000,p:6000,desc:'Kaschmir: ×3,3 Wolle pro Schaf, edle Wolle'},
-  {lvl:39,c:9000000,p:20000,desc:'Alpaka: ×4,3 Wolle pro Schaf, Luxuswolle'},
-  {lvl:44,c:30000000,p:70000,desc:'Vikunja: ×6 Wolle pro Schaf, feinste Luxuswolle'}]},
+  {lvl:8,c:9000,desc:'Heidschnucken: ×1,25 Wolle pro Schaf, Garn und Pullover ×1,1 im Preis'},
+  {lvl:15,c:60000,p:200,desc:'Merino: ×1,5 Wolle pro Schaf, Garn und Pullover ×1,25 im Preis'},
+  {lvl:21,c:200000,p:600,desc:'Rambouillet: ×1,9 Wolle pro Schaf, Garn und Pullover ×1,45 im Preis'},
+  {lvl:27,c:700000,p:2000,desc:'Angora: ×2,5 Wolle pro Schaf, weiche Wolle: Garn und Pullover ×1,75 im Preis'},
+  {lvl:33,c:2500000,p:6000,desc:'Kaschmir: ×3,3 Wolle pro Schaf, edle Wolle: Garn und Pullover ×2,15 im Preis'},
+  {lvl:39,c:9000000,p:20000,desc:'Alpaka: ×4,3 Wolle pro Schaf, Luxuswolle: Garn und Pullover ×2,65 im Preis'},
+  {lvl:44,c:30000000,p:70000,desc:'Vikunja: ×6 Wolle pro Schaf, feinste Luxuswolle: Garn und Pullover ×3,5 im Preis'}]},
 {world:'field',id:'dog',name:'Hütehund',desc:'Schützt vor Wölfen (−70 % Schaden)',base:8,scale:1,icon:'🐕',res:'yarn',count:()=>state.dog,minLevel:6,max:1,unlock:'Gefahr auf dem Feld! Schutz ist verfügbar.'},
 {world:'field',id:'well',name:'Brunnen',desc:'Schützt vor Dürre (−70 % Schaden)',base:10,scale:1,icon:'⛲',res:'yarn',count:()=>state.well,minLevel:6,max:1},
 {world:'field',id:'vet',name:'Tierarzt',desc:'Schützt vor Seuchen (−70 % Schaden)',base:12,scale:1,icon:'🩺',res:'yarn',count:()=>state.vet,minLevel:6,max:1},
@@ -103,10 +110,10 @@ function fieldStep(){
   if(fFed>0.9&&state.sheep<scap){const s0=state.sheep;state.breed+=state.sheep*0.03;while(state.breed>=1&&state.sheep<scap){state.sheep++;state.breed--}if(state.sheep>s0)bornNow=true}
   if(fFed<0.3){state.hunger++;if(state.hunger>=5){state.sheep=Math.max(2,state.sheep-1);state.hunger=0}}else state.hunger=0;
   for(let i=0;i<(state.autoShear?cnt(state.shepherds):0);i++){const w=fWage();if(state.coins<w||state.fleece<=0)continue;const take=Math.min(state.fleece,shearAmt());state.fleece-=take;state.wool+=take;state.coins-=w;paid+=w;sheared++}
-  for(let i=0;i<(state.autoSpin?cnt(state.spinneries):0);i++){const w=procWage('fSpin',fWage());if(state.wool>=PROC.fSpin.batch&&state.coins>=w){state.wool-=PROC.fSpin.batch;state.yarn+=procOut('fSpin');state.coins-=w;paid+=w;spun++}}
-  for(let i=0;i<(state.autoKnit?cnt(state.knitters):0);i++){const w=fWage();if(state.yarn>=4&&state.coins>=w){state.yarn-=4;state.sweater+=procOut('fKnit');state.coins-=w;paid+=w;knit++}}
+  for(let i=0;i<(state.autoSpin?cnt(state.spinneries*factoryMult('field')):0);i++){const w=procWage('fSpin',fWage());if(state.wool>=PROC.fSpin.batch&&state.coins>=w){state.wool-=PROC.fSpin.batch;state.yarn+=procOut('fSpin');state.coins-=w;paid+=w;spun++}}
+  for(let i=0;i<(state.autoKnit?cnt(state.knitters*factoryMult('field')):0);i++){const w=fWage();if(state.yarn>=4&&state.coins>=w){state.yarn-=4;state.sweater+=procOut('fKnit');state.coins-=w;paid+=w;knit++}}
   for(let i=0;i<(state.autoWool?cnt(state.halls*adAuto('field')):0);i++){const n=Math.min(state.wool,hallRate());if(n>0){state.wool-=n;state.coins+=n*hallPrice();sold++}}
-  if(state.autoDeal){const dn=Math.floor(state.fdealers*adAuto('field')*am+Math.random());for(let i=0;i<dn;i++){const n=Math.min(Math.max(0,Math.floor(state.yarn)-yarnNeed()),8);if(n>0){state.yarn-=n;state.coins+=n*pYarn;sold++}const k=Math.min(Math.floor(state.sweater),2);if(k>=1){state.sweater-=k;state.coins+=k*pSweater;sold++}}}
+  if(state.autoDeal){const dn=Math.floor(state.fdealers*factoryMult('field')*adAuto('field')*am+Math.random());for(let i=0;i<dn;i++){const n=Math.min(Math.max(0,Math.floor(state.yarn)-yarnNeed()),8);if(n>0){state.yarn-=n;state.coins+=n*pYarn;sold++}const k=Math.min(Math.floor(state.sweater),2);if(k>=1){state.sweater-=k;state.coins+=k*pSweater;sold++}}}
   if(state.restaurant>0){const rate=REST_RATE[Math.min(state.restaurant,7)],sh=VEGAN_SHARE[Math.min(state.vegan,6)];const avail=Math.max(0,state.sheep-Math.ceil(sheepCap()*0.25));const real=Math.min(Math.round(rate*(1-sh)),avail);const dishes=real+rate*sh;if(dishes>0){state.sheep-=real;state.coins+=dishes*pDish()*(1+0.5*sh);sold++}}
   fLastWage=paid;fLastNet=state.coins-c0;
   return{ok:true,sheared,spun,knit,sold,fed:fFed,sheep:state.sheep};

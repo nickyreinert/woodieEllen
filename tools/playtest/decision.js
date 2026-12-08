@@ -10,7 +10,7 @@ const T = when.startsWith('first:') ? report.purchases.find(p => p.id === when.s
 const counts = {};
 for (const p of report.purchases) if (p.t <= T) counts[p.id] = (counts[p.id] || 0) + 1;
 const snap = [...report.snapshots].reverse().find(s => s.t <= T);
-const CAND = ['carpentry', 'carpenters', 'dealers', 'furnShop', 'mills', 'tischler', 'moebel', 'workers', 'foresters', 'land', 'axe', 'storage', 'oak'];
+const CAND = ['carpentry', 'carpenters', 'dealers', 'furnShop', 'mills', 'tischler', 'moebel', 'factory', 'workers', 'foresters', 'land', 'axe', 'storage', 'oak'];
 (async () => {
   const browser = await chromium.launch();
   const page = await browser.newPage();
@@ -39,10 +39,10 @@ const CAND = ['carpentry', 'carpenters', 'dealers', 'furnShop', 'mills', 'tischl
       const u = upgrades.find(x => x.id === id); if (!u || u.world) continue;
       state = { ...base };
       if (isMaxed(u) || !visible(u)) continue;
-      const pr = prices(u), m = /state\.(\w+)/.exec(u.count.toString())[1];
+      const pr = prices(u), nm = nameOf(u), m = /state\.(\w+)/.exec(u.count.toString())[1];
       const r = avg(m);
       const cost = (pr.coins || 0) + (pr.planks || 0) * pPlank + (pr.wood || 0) * 2;
-      out.push({ id, name: nameOf(u), lvlNow: base[m], cost: Math.round(cost), dIncome: +(r.perTick - b.perTick).toFixed(1), paybackMin: r.perTick > b.perTick ? +(cost / (r.perTick - b.perTick) * 2 / 60).toFixed(1) : null, planksGrow: +r.planksGrow.toFixed(1), furnGrow: +r.furnGrow.toFixed(1) });
+      out.push({ id, name: nm, lvlNow: base[m], cost: Math.round(cost), dIncome: +(r.perTick - b.perTick).toFixed(1), paybackMin: r.perTick > b.perTick ? +(cost / (r.perTick - b.perTick) * 2 / 60).toFixed(1) : null, planksGrow: +r.planksGrow.toFixed(1), furnGrow: +r.furnGrow.toFixed(1) });
     }
     return { level: level(), baseIncome: +b.perTick.toFixed(1), basePlanksGrow: +b.planksGrow.toFixed(1), baseFurnGrow: +b.furnGrow.toFixed(1), baseWoodGrow: +b.woodGrow.toFixed(1), prices: { pPlank: +pPlank.toFixed(1), pFurn: +pFurn.toFixed(1) },
       counts: Object.fromEntries(['workers', 'foresters', 'mills', 'carpentry', 'carpenters', 'dealers', 'furnShop', 'tischler', 'moebel', 'belt', 'saw', 'stall', 'ads', 'adPlanks', 'adFurn'].map(k => [k, base[k]])), out };
