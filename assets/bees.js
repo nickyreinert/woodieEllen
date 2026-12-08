@@ -58,7 +58,7 @@ const BEES_UPGRADES=[
   {lvl:5,c:500000,desc:'„Honig schleudern“ (auch ohne Schleuderei): 10 Nektar → 2 Honig pro Klick'},
   {lvl:12,c:5000000,desc:'Honig schleudern: 40 Nektar → 8 Honig pro Klick'},
   {lvl:20,c:50000000,desc:'Honig schleudern: 200 Nektar → 40 Honig pro Klick'}]},
-{world:'bees',id:'centrifuges',name:'Schleuderei',desc:'Macht aus 5 Nektar 1 Honig pro Takt, abschaltbar',base:1200000,scale:1.8,max:18,icon:'🌀',res:'coins',count:()=>state.centrifuges,minLevel:4},
+{world:'bees',id:'centrifuges',name:'Schleuderei',desc:'Macht aus 15 Nektar 3 Honig pro Takt, abschaltbar',base:1200000,scale:1.8,max:18,icon:'🌀',res:'coins',count:()=>state.centrifuges,minLevel:4},
 {world:'bees',id:'centTool',name:'Schleuder',names:centNames,desc:'Jede Schleuder-Stufe: +4 % Honig pro Schleudern',base:400000,scale:1.35,max:30,icon:'🥄',res:'coins',count:()=>state.centTool,minLevel:6},
 // Abfüllerei
 {world:'bees',id:'fillers',name:'Abfüllerin einstellen',desc:'Füllt automatisch 4 Honig in 1 Glas pro Takt, abschaltbar',base:9000000,scale:1.7,max:20,icon:'🫙',res:'coins',count:()=>state.fillers,minLevel:10},
@@ -137,7 +137,7 @@ function beesStep(){
   if(bFed>0.9&&state.hives<hcap){state.hbreed+=state.hives*0.03;while(state.hbreed>=1&&state.hives<hcap){state.hives++;state.hbreed--}}
   if(bFed<0.3){state.bHunger++;if(state.bHunger>=5){state.hives=Math.max(2,state.hives-1);state.bHunger=0}}else state.bHunger=0;
   for(let i=0;i<(state.autoBGather?cnt(state.beekeepers):0);i++){const w=bWage();if(state.coins<w||state.store<=0)continue;const take=Math.min(state.store,bGatherAmt());state.store-=take;state.nectar+=take;state.coins-=w;paid+=w;gathered++}
-  for(let i=0;i<(state.autoBSpin?cnt(state.centrifuges):0);i++){const w=bWage();if(state.nectar>=5&&state.coins>=w){state.nectar-=5;state.honey+=procOut('bSpin');state.coins-=w;paid+=w;spun++}}
+  for(let i=0;i<(state.autoBSpin?cnt(state.centrifuges):0);i++){const w=bWage();if(state.nectar>=PROC.bSpin.batch&&state.coins>=w){state.nectar-=PROC.bSpin.batch;state.honey+=procOut('bSpin');state.coins-=w;paid+=w;spun++}}
   for(let i=0;i<(state.autoBFill?cnt(state.fillers):0);i++){const w=bWage();if(state.honey>=4&&state.coins>=w){state.honey-=4;state.jars+=procOut('bFill');state.coins-=w;paid+=w;filled++}}
   for(let i=0;i<(state.autoNectar?cnt(state.nhalls*adAuto('bees')):0);i++){const n=Math.min(state.nectar,nhRate());if(n>0){state.nectar-=n;state.coins+=n*3.9;sold++}}
   if(state.autoBDeal){const dn=Math.floor(state.bdealers*adAuto('bees')*am+Math.random());for(let i=0;i<dn;i++){const n=Math.min(Math.max(0,Math.floor(state.honey)-honeyNeed()),8);if(n>0){state.honey-=n;state.coins+=n*pHoney;sold++}const k=Math.min(Math.floor(state.jars),2);if(k>=1){state.jars-=k;state.coins+=k*pJar;sold++}}}

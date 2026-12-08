@@ -10,6 +10,15 @@ Human model: alternates active and away phases; while active clicks at 3 to 5 cl
 
 Report fields: `pageErrors`, `totals`, `firstPurchaseOfEach`, `longestGapsBetweenPurchases`, `humanStalls` (20 s or longer with nothing to do), `snapshots` (every 30 s), `purchases`.
 
+Production chains (`flow.js`): every upgrade at maximum, stage-1 training 0 to 3, with and without robots. Prints per world and tick how much the first stage makes and how busy the second stage is (stage2-util 1 = fully supplied).
+
+    node tools/playtest/flow.js [ticks]
+
+Purchase decisions (`decision.js`): rebuilds the forest at a moment of a sim report, adds each candidate upgrade alone and prints extra coins per tick and payback time. Several candidates with similar payback mean a real choice; +0 means the upgrade does nothing at that point. Unsold stock counts as no income.
+
+    node tools/playtest/decision.js report.json first:furnShop
+    node tools/playtest/decision.js report.json 8990
+
 The sub agent that interprets the reports is defined in `.claude/agents/game-balance-tester.md`.
 
 

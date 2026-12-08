@@ -48,7 +48,7 @@ const CORP_UPGRADES=[
   {lvl:5,c:4e7,desc:'„Strategie entwickeln“ (auch ohne Beraterin): 8 Folien → 2 Strategien pro Klick'},
   {lvl:11,c:2e8,desc:'Strategie entwickeln: 40 Folien → 10 Strategien pro Klick'},
   {lvl:18,c:1e9,desc:'Strategie entwickeln: 200 Folien → 50 Strategien pro Klick'}]},
-{world:'corp',id:'slideStaff',name:'Folien-Praktikantin',desc:'Macht automatisch aus 5 Synergien 1 Folie pro Takt und Stufe („Layout ist alles“)',base:3e7,scale:1.6,max:20,icon:'📑',res:'coins',count:()=>state.slideStaff},
+{world:'corp',id:'slideStaff',name:'Folien-Praktikantin',desc:'Macht automatisch aus 15 Synergien 3 Folien pro Takt und Stufe („Layout ist alles“)',base:3e7,scale:1.6,max:20,icon:'📑',res:'coins',count:()=>state.slideStaff},
 {world:'corp',id:'stratStaff',name:'Strategieberaterin',desc:'Macht automatisch aus 4 Folien 1 Strategie pro Takt und Stufe („Die Strategie ist die Folie“)',base:8e7,scale:1.7,max:20,icon:'📈',res:'coins',count:()=>state.stratStaff},
 {world:'corp',id:'controller',name:'Controllerin',desc:'Verwertet automatisch Folien und Strategien (bis 10 bzw. 5 pro Takt und Stufe)',base:6e7,scale:1.7,max:20,icon:'🧮',res:'coins',count:()=>state.controller},
 {world:'corp',id:'brM',name:'Möbelhaus eröffnen',desc:'Verkauft pro Takt und Filiale 20 Möbel aus dem Wald zum Markenpreis. Selbstbau, Anleitung ohne Worte.',base:3e7,scale:1.5,max:25,icon:'🏬',res:'coins',count:()=>state.brM,minLevel:6},
@@ -122,9 +122,9 @@ function corpStep(){
   const am=attEff(),cnt=n=>Math.floor(n*am+Math.random());
   let meet=0,sold=0,bought=0;
   if(state.autoIntern&&state.interns>0){const n=cnt(state.interns);state.syn+=n*meetGain();meet=n}
-  if(state.autoSec&&state.secretary>0){const n=Math.min(Math.floor(state.syn),secCap());if(n>0){state.syn-=n;state.coins+=n*pSyn();sold=n}}
-  if(state.autoSlide&&state.slideStaff>0){for(let i=0,n=cnt(state.slideStaff);i<n;i++){if(state.syn>=5){state.syn-=5;state.folien+=procOut('cSlide')}}}
+  if(state.autoSlide&&state.slideStaff>0){for(let i=0,n=cnt(state.slideStaff);i<n;i++){if(state.syn>=PROC.cSlide.batch){state.syn-=PROC.cSlide.batch;state.folien+=procOut('cSlide')}}}
   if(state.autoStrat&&state.stratStaff>0){for(let i=0,n=cnt(state.stratStaff);i<n;i++){if(state.folien>=4){state.folien-=4;state.strat+=procOut('cStrat')}}}
+  if(state.autoSec&&state.secretary>0){const n=Math.min(Math.floor(state.syn),secCap());if(n>0){state.syn-=n;state.coins+=n*pSyn();sold=n}}
   if(state.autoCtrl&&state.controller>0){const f=Math.min(Math.floor(state.folien),10*state.controller),t=Math.min(Math.floor(state.strat),5*state.controller);if(f>0){state.folien-=f;state.coins+=f*pFolie();sold+=f}if(t>0){state.strat-=t;state.coins+=t*pStrat();sold+=t}}
   for(const [k,a,stock,bk,per,price] of BRANCHES){if(!state[a]||!state[k])continue;const n=Math.min(Math.floor(state[stock]),per*state[k]);if(n>0){state[stock]-=n;state.coins+=n*price*BR_MULT[Math.min(state[bk],6)];sold++}}
   for(const [k,w,a] of [['deptF','forest','autoDeptF'],['deptFi','field','autoDeptFi'],['deptB','bees','autoDeptB']]){

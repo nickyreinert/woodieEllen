@@ -51,7 +51,7 @@ const FIELD_UPGRADES=[
   {lvl:3,c:5000,desc:'Scheren: bis zu 30 Wolle pro Klick und pro Schäferin'},
   {lvl:10,c:50000,desc:'Scheren: bis zu 100 Wolle pro Klick und pro Schäferin'},
   {lvl:18,c:500000,desc:'Scheren: bis zu 300 Wolle pro Klick und pro Schäferin'}]},
-{world:'field',id:'spinneries',name:'Spinnerei',desc:'Macht aus 5 Wolle 1 Garn pro Takt, abschaltbar',base:12000,scale:1.8,max:18,icon:'🧵',res:'coins',count:()=>state.spinneries,minLevel:4},
+{world:'field',id:'spinneries',name:'Spinnerei',desc:'Macht aus 15 Wolle 3 Garn pro Takt, abschaltbar',base:12000,scale:1.8,max:18,icon:'🧵',res:'coins',count:()=>state.spinneries,minLevel:4},
 {world:'field',id:'spinEdu',name:'Spinn-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Garn spinnen“ (Taste F) ist jetzt freigeschaltet.',count:()=>state.spinEdu,tiers:[
   {lvl:5,c:5000,desc:'„Garn spinnen“ (auch ohne Spinnerei): 10 Wolle → 2 Garn pro Klick'},
   {lvl:12,c:50000,desc:'Garn spinnen: 40 Wolle → 8 Garn pro Klick'},
@@ -103,7 +103,7 @@ function fieldStep(){
   if(fFed>0.9&&state.sheep<scap){const s0=state.sheep;state.breed+=state.sheep*0.03;while(state.breed>=1&&state.sheep<scap){state.sheep++;state.breed--}if(state.sheep>s0)bornNow=true}
   if(fFed<0.3){state.hunger++;if(state.hunger>=5){state.sheep=Math.max(2,state.sheep-1);state.hunger=0}}else state.hunger=0;
   for(let i=0;i<(state.autoShear?cnt(state.shepherds):0);i++){const w=fWage();if(state.coins<w||state.fleece<=0)continue;const take=Math.min(state.fleece,shearAmt());state.fleece-=take;state.wool+=take;state.coins-=w;paid+=w;sheared++}
-  for(let i=0;i<(state.autoSpin?cnt(state.spinneries):0);i++){const w=fWage();if(state.wool>=5&&state.coins>=w){state.wool-=5;state.yarn+=procOut('fSpin');state.coins-=w;paid+=w;spun++}}
+  for(let i=0;i<(state.autoSpin?cnt(state.spinneries):0);i++){const w=fWage();if(state.wool>=PROC.fSpin.batch&&state.coins>=w){state.wool-=PROC.fSpin.batch;state.yarn+=procOut('fSpin');state.coins-=w;paid+=w;spun++}}
   for(let i=0;i<(state.autoKnit?cnt(state.knitters):0);i++){const w=fWage();if(state.yarn>=4&&state.coins>=w){state.yarn-=4;state.sweater+=procOut('fKnit');state.coins-=w;paid+=w;knit++}}
   for(let i=0;i<(state.autoWool?cnt(state.halls*adAuto('field')):0);i++){const n=Math.min(state.wool,hallRate());if(n>0){state.wool-=n;state.coins+=n*hallPrice();sold++}}
   if(state.autoDeal){const dn=Math.floor(state.fdealers*adAuto('field')*am+Math.random());for(let i=0;i<dn;i++){const n=Math.min(Math.max(0,Math.floor(state.yarn)-yarnNeed()),8);if(n>0){state.yarn-=n;state.coins+=n*pYarn;sold++}const k=Math.min(Math.floor(state.sweater),2);if(k>=1){state.sweater-=k;state.coins+=k*pSweater;sold++}}}

@@ -36,7 +36,7 @@ const PRODUCE = {
   syn: ['cMeet'], folien: ['cSlide'], strat: ['cStrat'],
 };
 // What a producer consumes: a human who needs yarn also shears and spins when the wool is missing
-const NEEDS = { planks: ['wood'], furn: ['planks'], wool: ['fleece'], yarn: ['wool'], sweater: ['yarn'], honey: ['nectar'], jars: ['honey'], nectar: ['store'], folien: ['syn'], strat: ['folien'] };
+const NEEDS = { wood: ['coins'], planks: ['wood'], furn: ['planks'], wool: ['fleece'], yarn: ['wool'], sweater: ['yarn'], honey: ['nectar'], jars: ['honey'], nectar: ['store'], folien: ['syn'], strat: ['folien'] };
 const chain = (r, seen = new Set()) => { if (seen.has(r)) return []; seen.add(r); return [...(PRODUCE[r] || []), ...(NEEDS[r] || []).flatMap(n => chain(n, seen))]; };
 // Buttons per world; a world is open once its tab is visible
 const ACTIONS = {
@@ -77,7 +77,7 @@ const worldOf = id => Object.keys(ACTIONS).find(w => ACTIONS[w].includes(id));
     const actions = {};
     // An action only counts as available when it would actually do something (a human sees the toast otherwise).
     const useful = {
-      plant: state.trees + state.saplings < maxTrees(), chop: state.trees >= 1 && state.wood < capacity(),
+      plant: state.trees + state.saplings < maxTrees() && state.coins >= SEED_PRICE, chop: state.trees >= 1 && state.wood < capacity(),
       sellWood: state.wood >= 1, cut: state.wood >= 1, sell: state.planks >= 1, craft: state.planks >= 1, sellFurn: state.furn >= 1,
       fSow: state.grass < grassCap(), fShear: state.fleece >= 1, fSellWool: state.wool >= 1, fSpin: state.wool >= 1,
       fSellYarn: state.yarn >= 1, fKnit: state.yarn >= 1, fSellSwe: state.sweater >= 1,
