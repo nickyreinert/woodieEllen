@@ -41,13 +41,13 @@ const CORP_UPGRADES=[
 ,
 // Office chain and branches
 {world:'corp',id:'slideEdu',name:'Präsentations-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Folien erstellen“ (Taste D) ist jetzt freigeschaltet.',count:()=>state.slideEdu,tiers:[
-  {lvl:3,c:2e7,desc:'„Folien erstellen“ (auch ohne Praktikantin): 10 Synergien → 2 Folien pro Klick'},
-  {lvl:8,c:1e8,desc:'Folien erstellen: 40 Synergien → 8 Folien pro Klick'},
-  {lvl:14,c:5e8,desc:'Folien erstellen: 200 Synergien → 40 Folien pro Klick'}]},
+  {lvl:3,c:2e7,desc:'„Folien erstellen“ (auch ohne Praktikantin), weniger Verschnitt: 15 Synergien → 4,5 Folien'},
+  {lvl:8,c:1e8,desc:'Weniger Verschnitt: 15 Synergien → 6 Folien'},
+  {lvl:14,c:5e8,desc:'Weniger Verschnitt: 15 Synergien → 7,5 Folien'}]},
 {world:'corp',id:'stratEdu',name:'Strategie-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Strategie entwickeln“ (Taste G) ist jetzt freigeschaltet.',count:()=>state.stratEdu,tiers:[
-  {lvl:5,c:4e7,desc:'„Strategie entwickeln“ (auch ohne Beraterin): 8 Folien → 2 Strategien pro Klick'},
-  {lvl:11,c:2e8,desc:'Strategie entwickeln: 40 Folien → 10 Strategien pro Klick'},
-  {lvl:18,c:1e9,desc:'Strategie entwickeln: 200 Folien → 50 Strategien pro Klick'}]},
+  {lvl:5,c:4e7,desc:'„Strategie entwickeln“ (auch ohne Beraterin), weniger Verschnitt: 4 Folien → 1,5 Strategien'},
+  {lvl:11,c:2e8,desc:'Weniger Verschnitt: 4 Folien → 2 Strategien'},
+  {lvl:18,c:1e9,desc:'Weniger Verschnitt: 4 Folien → 2,5 Strategien'}]},
 {world:'corp',id:'slideStaff',name:'Folien-Praktikantin',desc:'Macht automatisch aus 15 Synergien 3 Folien pro Takt und Stufe („Layout ist alles“)',base:3e7,scale:1.6,max:20,icon:'📑',res:'coins',count:()=>state.slideStaff},
 {world:'corp',id:'stratStaff',name:'Strategieberaterin',desc:'Macht automatisch aus 4 Folien 1 Strategie pro Takt und Stufe („Die Strategie ist die Folie“)',base:8e7,scale:1.7,max:20,icon:'📈',res:'coins',count:()=>state.stratStaff},
 {world:'corp',id:'controller',name:'Controllerin',desc:'Verwertet automatisch Folien und Strategien (bis 10 bzw. 5 pro Takt und Stufe)',base:6e7,scale:1.7,max:20,icon:'🧮',res:'coins',count:()=>state.controller},
