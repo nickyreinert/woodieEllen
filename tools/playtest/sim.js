@@ -76,15 +76,22 @@ const worldOf = id => Object.keys(ACTIONS).find(w => ACTIONS[w].includes(id));
     const btn = id => { const e = document.getElementById(id); return !!e && !e.hidden && e.style.display !== 'none' && !e.disabled; };
     const actions = {};
     // An action only counts as available when it would actually do something (a human sees the toast otherwise).
+    // Processing needs a full batch (PROC), planting and sowing buy their seed: without the coins the click does nothing.
+    const batch = k => state[PROC[k].in] >= PROC[k].batch;
+    const room = { plant: state.trees + state.saplings < maxTrees(), fSow: state.grass < grassCap(), bSow: state.flowers < flowerCap() };
+    const seed = { plant: SEED_PRICE, fSow: GRASS_PRICE, bSow: FLOWER_PRICE };
     const useful = {
-      plant: state.trees + state.saplings < maxTrees(), chop: state.trees >= 1 && state.wood < capacity(),
-      sellWood: state.wood >= 1, cut: state.wood >= 1, sell: state.planks >= 1, craft: state.planks >= 1, sellFurn: state.furn >= 1,
-      fSow: state.grass < grassCap(), fShear: state.fleece >= 1, fSellWool: state.wool >= 1, fSpin: state.wool >= 1,
-      fSellYarn: state.yarn >= 1, fKnit: state.yarn >= 1, fSellSwe: state.sweater >= 1,
-      bSow: state.flowers < flowerCap(), bGather: state.store >= 1, bSellNectar: state.nectar >= 1, bSpin: state.nectar >= 1,
-      bSellHoney: state.honey >= 1, bFill: state.honey >= 1, bSellJars: state.jars >= 1,
-      cMeet: true, cSell: state.syn >= 1, cSlide: state.syn >= 1, cSellSlide: state.folien >= 1, cStrat: state.folien >= 1, cSellStrat: state.strat >= 1,
+      plant: room.plant && state.coins >= seed.plant, chop: state.trees >= 1 && state.wood < capacity(),
+      sellWood: state.wood >= 1, cut: batch('cut'), sell: state.planks >= 1, craft: batch('craft'), sellFurn: state.furn >= 1,
+      fSow: room.fSow && state.coins >= seed.fSow, fShear: state.fleece >= 1, fSellWool: state.wool >= 1, fSpin: batch('fSpin'),
+      fSellYarn: state.yarn >= 1, fKnit: batch('fKnit'), fSellSwe: state.sweater >= 1,
+      bSow: room.bSow && state.coins >= seed.bSow, bGather: state.store >= 1, bSellNectar: state.nectar >= 1, bSpin: batch('bSpin'),
+      bSellHoney: state.honey >= 1, bFill: batch('bFill'), bSellJars: state.jars >= 1,
+      cMeet: true, cSell: state.syn >= 1, cSlide: batch('cSlide'), cSellSlide: state.folien >= 1, cStrat: batch('cStrat'), cSellStrat: state.strat >= 1,
     };
+    // Actions blocked only by missing coins for the seed: the human earns coins first
+    const broke = {};
+    for (const id of Object.keys(seed)) broke[id] = room[id] && state.coins < seed[id];
     const idWorld = id => ['forest', 'field', 'bees', 'corp'].find(w => ({ forest: 'plant chop sellWood cut sell craft sellFurn', field: 'fSow fShear fSellWool fSpin fSellYarn fKnit fSellSwe', bees: 'bSow bGather bSellNectar bSpin bSellHoney bFill bSellJars', corp: 'cMeet cSell cSlide cSellSlide cStrat cSellStrat' }[w]).split(' ').includes(id));
     for (const id of Object.keys(useful)) actions[id] = btn(id) && useful[id] && tabOpen[idWorld(id)];
     // Producer buttons that exist on screen at all (even if idle right now): a human only works toward goals they can see a way to reach.
@@ -92,7 +99,7 @@ const worldOf = id => Object.keys(ACTIONS).find(w => ACTIONS[w].includes(id));
     for (const id of Object.keys(useful)) { const e = document.getElementById(id); shown[id] = !!e && !e.hidden && e.style.display !== 'none' && tabOpen[idWorld(id)]; }
     const res = {};
     for (const k of ['wood', 'trees', 'coins', 'planks', 'furn', 'grass', 'fleece', 'wool', 'yarn', 'sweater', 'sheep', 'hives', 'flowers', 'store', 'nectar', 'honey', 'jars', 'syn', 'folien', 'strat', 'day']) res[k] = state[k];
-    return { world, tabOpen, ups, actions, shown, res, level: lvl && typeof lvl === 'function' ? undefined : undefined, cap: capacity() };
+    return { world, tabOpen, ups, actions, shown, broke, res, level: lvl && typeof lvl === 'function' ? undefined : undefined, cap: capacity() };
   });
   const click = id => page.evaluate(i => document.getElementById(i).click(), id);
   const buy = id => page.evaluate(i => { const u = upgrades.find(x => x.id === i); if (!canBuy(u)) return false; buy(u); return true; }, id);
@@ -115,7 +122,8 @@ const worldOf = id => Object.keys(ACTIONS).find(w => ACTIONS[w].includes(id));
     const total = u => Object.values(u.price).reduce((a, b) => a + b, 0);
     // Cheapest goal the human can see a way to progress. Goals needing a resource with no visible producer yet
     // (e.g. planks before the carpentry is bought) are skipped.
-    const reachable = u => Object.keys(u.price).every(r => v.res[r] >= u.price[r] || chain(r).some(id => v.shown[id]));
+    // A resource counts as reachable once a button that makes it directly is on screen (wood before the sawmill does not make planks).
+    const reachable = u => Object.keys(u.price).every(r => v.res[r] >= u.price[r] || (PRODUCE[r] || []).some(id => v.shown[id]));
     // The human works on one open world at a time (rotating every 90 s), so every world gets played
     const openWorlds = Object.keys(v.tabOpen).filter(w => v.tabOpen[w]);
     const focus = openWorlds[Math.floor(t / 90000) % openWorlds.length];
@@ -149,7 +157,7 @@ const worldOf = id => Object.keys(ACTIONS).find(w => ACTIONS[w].includes(id));
     if (t < nextClick) continue;
     nextClick = t + (1000 / P.cps) * (0.6 + rng() * 0.8);
     const short = target ? Object.keys(target.price).filter(r => v.res[r] < target.price[r]) : ['coins'];
-    const wanted = (short.length ? short : ['coins']).flatMap(r => chain(r));
+    const wanted = (short.length ? short : ['coins']).flatMap(r => chain(r)).flatMap(id => (v.broke[id] ? [id, ...chain('coins')] : [id]));
     const pick = wanted.find(id => v.actions[id] && worldOf(id) === v.world);
     if (pick) { await click(pick); stallStart = null; continue; }
     const other = wanted.find(id => v.actions[id]);
