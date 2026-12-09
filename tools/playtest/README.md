@@ -8,7 +8,7 @@ Options: `--minutes`, `--profile focused|casual|idle|strategic`, `--seed`, `--ou
 
 Human model: alternates active and away phases; while active clicks at 3 to 5 clicks/s with jitter, reacts to affordable upgrades after a delay, works toward the cheapest goal it can see a way to reach, and only clicks actions that would do something. It reads game state through the game's own globals (`state`, `upgrades`, `canBuy`, ...), so these names must stay.
 
-Profile `strategic`: clicks like `focused`, but every 10 s it runs the game on a copy of the state for 40 ticks with and without each visible upgrade (same random numbers for both) and works toward the one with the lowest time to afford + payback. Upgrades without measurable income (protection, new worlds, studies) are bought on the side once they cost at most a quarter of the coins. About 8 times slower than `focused`.
+Profile `strategic`: clicks like `focused`, but every 10 s it runs the game on a copy of the state for 40 ticks with and without each visible upgrade (same random numbers for both) and works toward the one with the lowest time to afford + payback. Upgrades without measurable income (protection, new worlds, studies) are bought on the side once they cost at most a quarter of the coins. When an upgrade paid in wood, planks, yarn or honey never becomes affordable because automation uses those up, it presses the card's 🐷 Sparen (and releases it when the plan changes); the income held back while saving is not counted. About 8 times slower than `focused`.
 
 Report fields: `pageErrors`, `totals`, `firstPurchaseOfEach`, `longestGapsBetweenPurchases`, `humanStalls` (20 s or longer with nothing to do), `snapshots` (every 30 s), `purchases`.
 

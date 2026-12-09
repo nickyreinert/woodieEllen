@@ -38,7 +38,7 @@ const PRODUCE = {
   syn: ['cMeet'], folien: ['cSlide'], strat: ['cStrat'],
 };
 // What a producer consumes: a human who needs yarn also shears and spins when the wool is missing
-const NEEDS = { wood: ['coins'], planks: ['wood'], furn: ['planks'], wool: ['fleece'], yarn: ['wool'], sweater: ['yarn'], honey: ['nectar'], jars: ['honey'], nectar: ['store'], folien: ['syn'], strat: ['folien'] };
+const NEEDS = { coins: ['wood'], wood: ['coins'], planks: ['wood'], furn: ['planks'], wool: ['fleece'], yarn: ['wool'], sweater: ['yarn'], honey: ['nectar'], jars: ['honey'], nectar: ['store'], folien: ['syn'], strat: ['folien'] };
 const chain = (r, seen = new Set()) => { if (seen.has(r)) return []; seen.add(r); return [...(PRODUCE[r] || []), ...(NEEDS[r] || []).flatMap(n => chain(n, seen))]; };
 // Buttons per world; a world is open once its tab is visible
 const ACTIONS = {
@@ -108,19 +108,25 @@ const worldOf = id => Object.keys(ACTIONS).find(w => ACTIONS[w].includes(id));
     const restore = () => { ({ pWood, pPlank, pFurn, pWool, pYarn, pSweater, pNectar, pHoney, pJar } = P0); };
     const value = { coins: 1, wood: pWood, planks: pPlank, furn: pFurn, wool: pWool, yarn: pYarn, sweater: pSweater, nectar: pNectar, honey: pHoney, jars: pJar, syn: pSyn(), folien: pFolie(), strat: pStrat() };
     const worth = pr => Object.entries(pr).reduce((a, [r, v]) => a + v * (value[r] || 0), 0);
-    const run = id => {
+    const run = (id, saveId) => {
       state = JSON.parse(saved); state.autoDeptF = state.autoDeptFi = state.autoDeptB = 0; restore();
+      state.saveFor = saveId ? upgrades.findIndex(x => x.id === saveId) + 1 : 0;
       let r = 12345; Math.random = () => { r = (r * 1103515245 + 12345) % 2147483648; return r / 2147483648; };
       if (id) { const u = upgrades.find(x => x.id === id), pr = prices(u); for (const k in pr) state[k] += pr[k]; buy(u, true); }
       const s0 = { ...state }; for (let i = 0; i < T; i++) { step(); fieldStep(); beesStep(); corpStep(); }
-      if (!id) for (const k in value) growth[k] = (state[k] - s0[k]) / T;
+      if (!id) { growth = {}; for (const k in value) growth[k] = (state[k] - s0[k]) / T; }
       return (state.coins - s0.coins) / T;
     };
-    const growth = {}, base = run(null), have = JSON.parse(saved);
+    let growth = {};
+    const have = JSON.parse(saved);
     // Ticks until affordable: each missing resource at its own net growth (wood the sawmill eats right away never piles up)
     const wait = pr => Math.max(0, ...Object.entries(pr).map(([k, v]) => { const m = v - (have[k] || 0); return m <= 0 ? 0 : growth[k] > 0 ? m / growth[k] : Infinity; }));
+    const base = run(null), g0 = growth;
     const out = ids.map(id => { const u = upgrades.find(x => x.id === id), pr = prices(u);
-      return { id, cost: worth(pr), wait: wait(pr), gain: run(id) - base }; });
+      growth = g0; let w = wait(pr), save = false;
+      // Not affordable this way: try the game's 🐷 Sparen for it (automation leaves its wood, planks, yarn or honey in stock)
+      if (!isFinite(w) && Object.keys(pr).some(k => k !== 'coins')) { run(null, id); w = wait(pr); save = isFinite(w); } // income held back while saving is not counted
+      return { id, cost: worth(pr), wait: w, save, gain: run(id) - base }; });
     state = JSON.parse(saved); Math.random = mr; restore(); bornNow = false;
     return { base, coins: state.coins, out };
   }, { ids, T: 40 });
@@ -156,6 +162,9 @@ const worldOf = id => Object.keys(ACTIONS).find(w => ACTIONS[w].includes(id));
         const scored = r.out.filter(o => o.gain > 0 && isFinite(o.wait)).map(o => ({ ...o, score: o.wait + o.cost / o.gain }));
         scored.sort((a, b) => a.score - b.score);
         // Upgrades without measurable income (protection, new worlds, studies) are bought on the side once they cost at most a quarter of the coins
+        const want = scored[0] && scored[0].save ? scored[0].id : null;
+        // press 🐷 Sparen on the card the plan needs it for, release it otherwise (as a player would)
+        await page.evaluate(id => { const cur = saveTarget(); if ((cur && cur.id) === id) return; if (cur) upgradeEls.get(cur.id).save.click(); if (id) upgradeEls.get(id).save.click(); }, want);
         plan = { best: scored[0] && scored[0].id, side: r.out.filter(o => o.gain <= 0 && o.cost <= 0.25 * r.coins).map(o => o.id) };
       }
       const best = plan && v.ups.find(u => u.id === plan.best);

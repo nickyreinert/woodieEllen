@@ -143,9 +143,9 @@ function beesStep(){
   if(bFed<0.3){state.bHunger++;if(state.bHunger>=5){state.hives=Math.max(2,state.hives-1);state.bHunger=0}}else state.bHunger=0;
   for(let i=0;i<(state.autoBGather?cnt(state.beekeepers):0);i++){const w=bWage();if(state.coins<w||state.store<=0)continue;const take=Math.min(state.store,bGatherAmt());state.store-=take;state.nectar+=take;state.coins-=w;paid+=w;gathered++}
   for(let i=0;i<(state.autoBSpin?cnt(state.centrifuges*factoryMult('bees')):0);i++){const w=procWage('bSpin',bWage());if(state.nectar>=PROC.bSpin.batch&&state.coins>=w){state.nectar-=PROC.bSpin.batch;state.honey+=procOut('bSpin');state.coins-=w;paid+=w;spun++}}
-  for(let i=0;i<(state.autoBFill?cnt(state.fillers*factoryMult('bees')):0);i++){const w=bWage();if(state.honey>=4&&state.coins>=w){state.honey-=4;state.jars+=procOut('bFill');state.coins-=w;paid+=w;filled++}}
+  for(let i=0;i<(state.autoBFill?cnt(state.fillers*factoryMult('bees')):0);i++){const w=bWage();if(spare('honey')>=4&&state.coins>=w){state.honey-=4;state.jars+=procOut('bFill');state.coins-=w;paid+=w;filled++}}
   for(let i=0;i<(state.autoNectar?cnt(state.nhalls*adAuto('bees')):0);i++){const n=Math.min(state.nectar,nhRate());if(n>0){state.nectar-=n;state.coins+=n*3.9;sold++}}
-  if(state.autoBDeal){const dn=Math.floor(state.bdealers*factoryMult('bees')*adAuto('bees')*am+Math.random());for(let i=0;i<dn;i++){const n=Math.min(Math.max(0,Math.floor(state.honey)-honeyNeed()),8);if(n>0){state.honey-=n;state.coins+=n*pHoney;sold++}const k=Math.min(Math.floor(state.jars),2);if(k>=1){state.jars-=k;state.coins+=k*pJar;sold++}}}
+  if(state.autoBDeal){const dn=Math.floor(state.bdealers*factoryMult('bees')*adAuto('bees')*am+Math.random());for(let i=0;i<dn;i++){const n=Math.min(Math.max(0,Math.floor(state.honey)-Math.max(honeyNeed(),reserve('honey'))),8);if(n>0){state.honey-=n;state.coins+=n*pHoney;sold++}const k=Math.min(Math.floor(state.jars),2);if(k>=1){state.jars-=k;state.coins+=k*pJar;sold++}}}
   bLastWage=paid;bLastNet=state.coins-c0;
   return{ok:true,gathered,spun,filled,sold,fed:bFed,hives:state.hives};
 }
