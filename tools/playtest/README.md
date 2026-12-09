@@ -4,9 +4,11 @@ Plays all four worlds (forest, field, bees, corp) in headless Chromium with a hu
 
     node tools/playtest/sim.js --minutes 60 --profile focused --seed 1 --out report.json
 
-Options: `--minutes`, `--profile focused|casual|idle`, `--seed`, `--out`, `--cheat "coins:5000,wood:500"`.
+Options: `--minutes`, `--profile focused|casual|idle|strategic`, `--seed`, `--out`, `--cheat "coins:5000,wood:500"`.
 
 Human model: alternates active and away phases; while active clicks at 3 to 5 clicks/s with jitter, reacts to affordable upgrades after a delay, works toward the cheapest goal it can see a way to reach, and only clicks actions that would do something. It reads game state through the game's own globals (`state`, `upgrades`, `canBuy`, ...), so these names must stay.
+
+Profile `strategic`: clicks like `focused`, but every 10 s it runs the game on a copy of the state for 40 ticks with and without each visible upgrade (same random numbers for both) and works toward the one with the lowest time to afford + payback. Upgrades without measurable income (protection, new worlds, studies) are bought on the side once they cost at most a quarter of the coins. About 8 times slower than `focused`.
 
 Report fields: `pageErrors`, `totals`, `firstPurchaseOfEach`, `longestGapsBetweenPurchases`, `humanStalls` (20 s or longer with nothing to do), `snapshots` (every 30 s), `purchases`.
 

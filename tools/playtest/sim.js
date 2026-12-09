@@ -19,6 +19,8 @@ const PROFILES = {
   focused: { cps: 5, reactMs: 700, activeS: [120, 300], awayS: [5, 30] },
   casual: { cps: 3, reactMs: 1500, activeS: [40, 120], awayS: [60, 300] },
   idle: { cps: 0, reactMs: 0, activeS: [0, 0], awayS: [1e9, 1e9] },
+  // Like focused, but chooses by payback instead of price (see planPayback)
+  strategic: { cps: 5, reactMs: 700, activeS: [120, 300], awayS: [5, 30], payback: true },
 };
 const P = PROFILES[args.profile ?? 'focused'];
 if (!P) throw new Error('unknown profile');
@@ -97,6 +99,32 @@ const worldOf = id => Object.keys(ACTIONS).find(w => ACTIONS[w].includes(id));
   const click = id => page.evaluate(i => document.getElementById(i).click(), id);
   const buy = id => page.evaluate(i => { const u = upgrades.find(x => x.id === i); if (!canBuy(u)) return false; buy(u); return true; }, id);
   const setWorld = w => page.click(TAB[w]);
+  // Strategic profile: for every visible upgrade, run the game on a copy of the state for T ticks with and without it
+  // (same random numbers for both, so the difference is the upgrade's effect) and rank by time to afford (each resource at its own net growth) + payback time.
+  // Corp departments are off in the copy (their purchases would distort the coin balance). Unsold stock counts as nothing.
+  const planPayback = ids => page.evaluate(({ ids, T }) => {
+    const saved = JSON.stringify(state), mr = Math.random;
+    const P0 = { pWood, pPlank, pFurn, pWool, pYarn, pSweater, pNectar, pHoney, pJar };
+    const restore = () => { ({ pWood, pPlank, pFurn, pWool, pYarn, pSweater, pNectar, pHoney, pJar } = P0); };
+    const value = { coins: 1, wood: pWood, planks: pPlank, furn: pFurn, wool: pWool, yarn: pYarn, sweater: pSweater, nectar: pNectar, honey: pHoney, jars: pJar, syn: pSyn(), folien: pFolie(), strat: pStrat() };
+    const worth = pr => Object.entries(pr).reduce((a, [r, v]) => a + v * (value[r] || 0), 0);
+    const run = id => {
+      state = JSON.parse(saved); state.autoDeptF = state.autoDeptFi = state.autoDeptB = 0; restore();
+      let r = 12345; Math.random = () => { r = (r * 1103515245 + 12345) % 2147483648; return r / 2147483648; };
+      if (id) { const u = upgrades.find(x => x.id === id), pr = prices(u); for (const k in pr) state[k] += pr[k]; buy(u, true); }
+      const s0 = { ...state }; for (let i = 0; i < T; i++) { step(); fieldStep(); beesStep(); corpStep(); }
+      if (!id) for (const k in value) growth[k] = (state[k] - s0[k]) / T;
+      return (state.coins - s0.coins) / T;
+    };
+    const growth = {}, base = run(null), have = JSON.parse(saved);
+    // Ticks until affordable: each missing resource at its own net growth (wood the sawmill eats right away never piles up)
+    const wait = pr => Math.max(0, ...Object.entries(pr).map(([k, v]) => { const m = v - (have[k] || 0); return m <= 0 ? 0 : growth[k] > 0 ? m / growth[k] : Infinity; }));
+    const out = ids.map(id => { const u = upgrades.find(x => x.id === id), pr = prices(u);
+      return { id, cost: worth(pr), wait: wait(pr), gain: run(id) - base }; });
+    state = JSON.parse(saved); Math.random = mr; restore(); bornNow = false;
+    return { base, coins: state.coins, out };
+  }, { ids, T: 40 });
+  let plan = null, nextPlan = 0;
 
   const snapshots = [], purchases = [], stalls = [];
   let t = 0, nextClick = 0, nextReact = 0, nextSnap = 0;
@@ -120,7 +148,19 @@ const worldOf = id => Object.keys(ACTIONS).find(w => ACTIONS[w].includes(id));
     const openWorlds = Object.keys(v.tabOpen).filter(w => v.tabOpen[w]);
     const focus = openWorlds[Math.floor(t / 90000) % openWorlds.length];
     const cheapest = list => list.filter(reachable).sort((a, b) => total(a) - total(b))[0];
-    const target = cheapest(v.ups.filter(u => u.world === focus)) || cheapest(v.ups);
+    let target = cheapest(v.ups.filter(u => u.world === focus)) || cheapest(v.ups);
+    if (P.payback && active) {
+      if (t >= nextPlan) {
+        nextPlan = t + 10000;
+        const r = await planPayback(v.ups.map(u => u.id));
+        const scored = r.out.filter(o => o.gain > 0 && isFinite(o.wait)).map(o => ({ ...o, score: o.wait + o.cost / o.gain }));
+        scored.sort((a, b) => a.score - b.score);
+        // Upgrades without measurable income (protection, new worlds, studies) are bought on the side once they cost at most a quarter of the coins
+        plan = { best: scored[0] && scored[0].id, side: r.out.filter(o => o.gain <= 0 && o.cost <= 0.25 * r.coins).map(o => o.id) };
+      }
+      const best = plan && v.ups.find(u => u.id === plan.best);
+      if (best) target = best;
+    }
 
     if (t >= nextSnap) {
       nextSnap += 30000;
@@ -130,7 +170,13 @@ const worldOf = id => Object.keys(ACTIONS).find(w => ACTIONS[w].includes(id));
 
     // react: buy the cheapest affordable upgrade (switch tab first if it lives in the other world)
     if (t >= nextReact) {
-      const aff = v.ups.filter(u => u.can).sort((a, b) => total(a) - total(b))[0];
+      let aff = v.ups.filter(u => u.can).sort((a, b) => total(a) - total(b))[0];
+      if (P.payback && plan) {
+        const best = v.ups.find(u => u.id === plan.best);
+        // buy the plan when affordable; otherwise only side purchases; with no plan at all fall back to the cheapest
+        aff = best ? (best.can ? best : v.ups.find(u => u.can && plan.side.includes(u.id))) : aff;
+        if (aff && aff.id === plan.best) nextPlan = 0; // re-plan right after buying
+      }
       if (aff) {
         if (aff.world !== v.world) { await setWorld(aff.world); await page.clock.runFor(800); t += 800; }
         if (await buy(aff.id)) {
