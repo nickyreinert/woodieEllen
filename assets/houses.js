@@ -32,6 +32,7 @@ const roof=(cx,top,eave,hw,c1,c2,edge,rows)=>{rows=rows||7;let r='';for(let i=0;
   return r+poly(cx+','+top+' '+(cx+hw)+','+eave+' '+cx+','+eave,'#000','none',0).replace('fill="#000"','fill="#000" opacity=".16"')+poly((cx-hw)+','+eave+' '+cx+','+top+' '+(cx+hw)+','+eave,'none',edge,3)};
 const win=(x,y,w,h,o)=>{o=o||{};let s='';if(o.shut)s+=rect(x-5,y,4.5,h,o.shut,'#3a2415',1)+rect(x+w+.5,y,4.5,h,o.shut,'#3a2415',1);
   return s+rect(x-1.5,y-1.5,w+3,h+3,'#f3ecd4','#5a3a24',1.5)+rect(x,y,w,h,o.lit?'url(#glow)':'url(#glass)')+'<path d="M'+(x+w/2)+','+y+'v'+h+'M'+x+','+(y+h/2)+'h'+w+'" stroke="#5a3a24" stroke-width="1.2"/>'+rect(x-3,y+h+1.5,w+6,2.5,'#cbbf9d','#8d8468',1)};
+const arch=(x,y,w,h,f)=>'<path d="M'+x+','+(y+h)+'V'+(y+w/2)+'a'+(w/2)+','+(w/2)+' 0 0 1 '+w+',0V'+(y+h)+'z" fill="'+f+'" stroke="#8a6d1f" stroke-width="1.6"/>';
 const door=(x,y,w,h,c)=>'<path d="M'+x+','+(y+h)+'V'+(y+w/2)+'a'+(w/2)+','+(w/2)+' 0 0 1 '+w+',0V'+(y+h)+'z" fill="'+c+'" stroke="#2c1a0e" stroke-width="2"/><path d="M'+(x+w/2)+','+(y+3)+'V'+(y+h)+'" stroke="#2c1a0e" stroke-width="1" opacity=".6"/><circle cx="'+(x+w-4)+'" cy="'+(y+h*0.6)+'" r="1.4" fill="#f2c94c"/>';
 const chimney=(x,y,h,pat)=>rect(x,y,10,h,pat||'#8d949a','#4d575f',1.5)+rect(x-2,y-3,14,4,'#6b747b','#4d575f',1.2)+'<rect x="'+x+'" y="'+y+'" width="10" height="'+h+'" fill="url(#gw)"/>';
 const logs=(x,y)=>'<circle cx="'+x+'" cy="'+y+'" r="4" fill="#c4915a" stroke="#6b4423" stroke-width="1.4"/><circle cx="'+x+'" cy="'+y+'" r="1.5" fill="#8d5a2c"/><circle cx="'+(x+8)+'" cy="'+y+'" r="4" fill="#c4915a" stroke="#6b4423" stroke-width="1.4"/><circle cx="'+(x+8)+'" cy="'+y+'" r="1.5" fill="#8d5a2c"/><circle cx="'+(x+4)+'" cy="'+(y-6)+'" r="4" fill="#d0a06a" stroke="#6b4423" stroke-width="1.4"/><circle cx="'+(x+4)+'" cy="'+(y-6)+'" r="1.5" fill="#8d5a2c"/>';
@@ -58,8 +59,8 @@ const HOUSES=[
     rect(8,60,22,52,'url(#pstone)','#8d8468',2.5)+'<rect x="8" y="60" width="22" height="52" fill="url(#gw)"/>'+poly('4,62 19,30 34,62','#4a6fa5','#2f4a73',2.5)+poly('19,30 34,62 19,62','#000','none',0).replace('fill="#000"','fill="#000" opacity=".18"')+flag(19,30,'#c0392b')+rect(130,60,22,52,'url(#pstone)','#8d8468',2.5)+'<rect x="130" y="60" width="22" height="52" fill="url(#gw)"/>'+poly('126,62 141,30 156,62','#4a6fa5','#2f4a73',2.5)+poly('141,30 156,62 141,62','#000','none',0).replace('fill="#000"','fill="#000" opacity=".18"')+flag(141,30,'#c0392b')+
     // wings + main
     wall(28,76,28,36,'url(#pstone)','#8d8468',2.5)+wall(104,76,28,36,'url(#pstone)','#8d8468',2.5)+wall(50,50,60,62,'url(#pstone)','#8d8468',3)+poly('44,52 80,38 116,52','#e8c76a','#8a6d1f',2.5)+'<circle cx="80" cy="46" r="4" fill="url(#glow)" stroke="#8a6d1f" stroke-width="1.2"/>'+col+
-    rect(12,72,14,16,'url(#glow)','#8a6d1f',1.8)+rect(12,94,14,12,'url(#glass)','#8a6d1f',1.8)+rect(134,72,14,16,'url(#glow)','#8a6d1f',1.8)+rect(134,94,14,12,'url(#glass)','#8a6d1f',1.8)+rect(32,86,8,14,'url(#glow)','#8a6d1f',1.5)+rect(46,86,8,14,'url(#glow)','#8a6d1f',1.5)+rect(106,86,8,14,'url(#glow)','#8a6d1f',1.5)+rect(120,86,8,14,'url(#glow)','#8a6d1f',1.5)+
-    '<path d="M71,112V98a9,9 0 0 1 18,0V112z" fill="#6b3f1e" stroke="#2c1a0e" stroke-width="2"/><path d="M80,90V112" stroke="#2c1a0e" stroke-width="1"/>'+rect(64,112,32,4,'#e8dcb4','#8d8468',1)+rect(60,116,40,4,'#d8cba0','#8d8468',1)+'<path d="M74,116h12l2,4H72z" fill="#b03030"/>'+bush(22,116,6)+bush(138,116,6)}
+    arch(13,72,12,18,'url(#glow)')+arch(13,96,12,12,'url(#glass)')+arch(135,72,12,18,'url(#glow)')+arch(135,96,12,12,'url(#glass)')+rect(32,86,8,14,'url(#glow)','#8a6d1f',1.5)+rect(46,86,8,14,'url(#glow)','#8a6d1f',1.5)+rect(106,86,8,14,'url(#glow)','#8a6d1f',1.5)+rect(120,86,8,14,'url(#glow)','#8a6d1f',1.5)+
+    '<path d="M71,112V98a9,9 0 0 1 18,0V112z" fill="#6b3f1e" stroke="#2c1a0e" stroke-width="2"/><path d="M80,90V112" stroke="#2c1a0e" stroke-width="1"/>'+rect(4,110,152,5,'#d8cba0','#8d8468',1.5)+rect(64,113,32,3,'#e8dcb4','#8d8468',1)+rect(58,116,44,4,'#d8cba0','#8d8468',1)+'<path d="M74,116h12l2,4H72z" fill="#b03030"/>'+bush(22,116,6)+bush(138,116,6)}
 ];
 
 const FARMS=[
@@ -90,7 +91,7 @@ const skep=(x,y,c)=>'<path d="M'+x+','+y+'a12,10 0 0 1 24,0v0z" fill="'+c+'"/>'+
 const hiveBox=(x,c)=>rect(x-2,108,30,4,'#6b4423','#3a2415',1)+rect(x,92,26,16,c,'#5a4a2a',1.8)+rect(x,78,26,14,c,'#5a4a2a',1.8)+rect(x-2,72,30,6,'#8d949a','#4d575f',1.5)+rect(x+9,100,8,5,'#2c1a0e')+'<rect x="'+x+'" y="78" width="26" height="30" fill="url(#gw)"/>';
 const HIVES=[
   // 0 Wildbienen-Kiste
-  ()=>shadow(80,46)+rect(60,108,5,12,'#75462f')+rect(95,108,5,12,'#75462f')+wall(52,82,56,26,'url(#pplank)','#6b4423',2.5)+rect(48,76,64,8,'#8b5a3c','#4b2f1c',2)+'<circle cx="80" cy="96" r="4.5" fill="#1a1006"/>'+flower(30,106,'#e55')+flower(126,108,'#f2c94c')+flower(138,104,'#9b6bd6')+flower(40,110,'#fff')+bee(70,70)+bee(98,66)+bee(86,78),
+  ()=>shadow(80,46)+rect(60,108,5,12,'#75462f')+rect(95,108,5,12,'#75462f')+wall(52,82,56,26,'url(#pplank)','#6b4423',2.5)+rect(48,76,64,8,'#8b5a3c','#4b2f1c',2)+'<circle cx="80" cy="96" r="4.5" fill="#1a1006"/>'+flower(30,106,'#e55')+flower(126,108,'#f2c94c')+flower(138,104,'#9b6bd6')+flower(40,110,'#fff')+bush(20,115,6)+bee(70,70)+bee(98,66)+bee(86,78),
   // 1 Bienenstock-Reihe
   ()=>shadow(80,70)+hiveBox(22,'#fffaf0')+hiveBox(62,'#f2c94c')+hiveBox(102,'#6fa8dc')+flower(14,112,'#e55')+flower(138,110,'#f2c94c')+bee(48,64)+bee(94,60)+bee(132,70),
   // 2 Imkerei: Fachwerkhäuschen mit Waben-Schild
@@ -113,7 +114,7 @@ const corpStage=lvl=>{let s=0;CORP_LEVELS.forEach((l,i)=>{if(lvl>=l)s=i});return
 const glassRows=(x,y,cols,rows,w,h,gx,gy)=>{let s='';for(let r=0;r<rows;r++)for(let c=0;c<cols;c++)s+=rect(x+c*gx,y+r*gy,w,h,(r*3+c*5)%7===0?'url(#glow)':'url(#glass)','#3f4a53',1);return s};
 const CORPS=[
   // 0 Büro-Container
-  ()=>shadow(80,48)+wall(40,78,80,40,'#6f8fa8','#3f5568',3)+'<path d="M48,78v40M60,78v40M72,78v40M84,78v40M96,78v40M108,78v40" stroke="#5a7a92" stroke-width="1.5"/>'+rect(52,88,18,14,'url(#glass)','#3f5568',2)+rect(92,92,12,26,'#8d949a','#4d575f',2)+rect(44,70,72,8,'#8d949a','#4d575f',2)+'<path d="M112,70l12,-16" stroke="#8d949a" stroke-width="2"/><path d="M118,54a8,8 0 0 1 8,8" stroke="#8d949a" stroke-width="2" fill="none"/>'+flower(24,110,'#f2c94c'),
+  ()=>shadow(80,48)+wall(40,78,80,40,'#6f8fa8','#3f5568',3)+'<path d="M48,78v40M60,78v40M72,78v40M84,78v40M96,78v40M108,78v40" stroke="#5a7a92" stroke-width="1.5"/>'+rect(52,88,18,14,'url(#glass)','#3f5568',2)+rect(92,92,12,26,'#8d949a','#4d575f',2)+rect(44,70,72,8,'#8d949a','#4d575f',2)+'<path d="M112,70l12,-16" stroke="#8d949a" stroke-width="2"/><path d="M118,54a8,8 0 0 1 8,8" stroke="#8d949a" stroke-width="2" fill="none"/>'+flower(24,110,'#f2c94c')+bush(138,114,6)+rect(128,112,10,6,'#8d5a2c','#5a3a1c',1),
   // 1 Büro (zwei Etagen)
   ()=>shadow(80,66)+wall(24,54,112,66,'#dcd6c4','#6b6a5a',3)+rect(24,52,112,6,'#8d8468','#6b6a5a',2)+glassRows(32,64,5,2,16,12,20,22)+rect(68,96,24,24,'#5a6a78','#2c343b',2.5)+'<path d="M80,96v24" stroke="#2c343b" stroke-width="2"/>'+rect(52,46,56,8,'#355d3c','#1f3a24',1.5)+'<text x="80" y="53" font-size="6" text-anchor="middle" fill="#fff" font-family="monospace" font-weight="bold">BÜRO GMBH</text>'+bush(14,114,7)+bush(148,114,7),
   // 2 Bürogebäude

@@ -24,7 +24,7 @@
 
 .cabin{width:clamp(90px,17vw,150px);height:auto;aspect-ratio:160/120}.cabin .house{display:block;width:100%;height:100%;overflow:visible}.puff{fill:#fff;opacity:0;animation:puff 3s infinite}@keyframes puff{0%{opacity:.75;transform:translateY(0)}100%{opacity:0;transform:translateY(-22px)}}
 .page>.production{display:flex;flex-wrap:wrap}.page>.production>div{flex:1 1 120px;min-width:0}.page>.production>.attn{flex:1 1 100%}
-.world-caption{display:flex;gap:14px}
+.world-caption{display:flex;gap:14px}.world-caption #level{display:none}
 
 .forest{display:block;left:34%;right:3%;height:90px;bottom:23%}
 .forest .tree{position:absolute;transform-origin:50% 100%;animation:none;line-height:1;filter:drop-shadow(2px 3px 0 #315c37)}
@@ -81,7 +81,7 @@
 .skyline{position:absolute;left:36%;right:22%;bottom:29%;z-index:1;display:flex;gap:6px;align-items:flex-end;justify-content:flex-end;line-height:1}
 .skyline span{filter:saturate(.75) drop-shadow(1px 1px 0 rgba(38,55,43,.35));cursor:help}
 /* Scene labels only as tooltips (Woodie Ellen keeps his name tag) */
-.world .plabel{display:none!important}
+.world .plabel{display:none!important}.world .fences .plabel{display:inline-block!important;font-size:9px;margin-right:6px}
 .fences{pointer-events:auto}
 /* Background animations */
 .ambfx{position:absolute;left:0;top:0;pointer-events:none;line-height:1;white-space:nowrap;will-change:transform}

@@ -19,7 +19,7 @@
     </header>
     <div class="page" id="pageForest">
       <div class="production"><div><span>🌲 Försterinnen</span><strong id="foresterCount">0</strong><small id="rateSeed"></small></div><div><span>🪓 Holzfällerinnen</span><strong id="workerCount">1</strong><small id="rateWood"></small></div><div><span>🪵 Holzhandel</span><strong id="millCount">0</strong><small id="rateCoin"></small></div><div><span>📦 Lager</span><strong id="capacity">100</strong><small id="rateCap"></small></div><div><span>💰 Bilanz</span><strong id="wageNow">0</strong><small id="wageDetail">Einnahmen − Löhne</small></div><div class="attn" id="attn"><span id="attnText"></span><i id="attnBar"></i></div></div>
-    <section class="world" aria-label="Dein Wald">
+    <section class="world" aria-label="Wald">
       <div class="sky"><span class="sun">☀</span><span class="cloud cloud1">☁</span><span class="cloud cloud2">☁</span></div>
       <div class="mountains"></div>
       <div class="skyline" id="skyline"></div>
@@ -31,10 +31,10 @@
       <div class="crew" id="crew"></div>
       <div class="fences" id="fences"></div>
       <div class="badges" id="badges"></div>
-      <div class="world-caption"><span>DEIN WALD</span><span><b id="level">LEVEL 1</b> · <span id="day">TAG 1</span></span></div>
+      <div class="world-caption"><span><span id="level" hidden>LEVEL 1</span><span id="day">TAG 1</span></span></div>
     </section>
     <section class="controls">
-      <div class="section-heading"><div><h2>Dein Forstbetrieb</h2><p>Ein Baum nach dem anderen.</p></div><div class="caps"><div class="cap" title="Waldkapazität: Bäume und Setzlinge im Wald"><span>Wald</span><i><b id="treeFill"></b></i><em id="treeTxt"></em></div><div class="cap" title="Lagerkapazität: so viel Holz passt ins Lager"><span>Lager</span><i><b id="capFill"></b></i><em id="capTxt"></em></div><div class="cap tick" title="Takt: Automatik arbeitet, sobald die Leiste leer ist"><span>Takt</span><i><b class="tickFill"></b></i></div></div></div>
+      <div class="section-heading"><div><h2>Dein Forstbetrieb</h2><p>Ein Baum nach dem anderen.</p></div><div class="caps"><div class="cap" title="Baumplätze: so viele Bäume und Setzlinge passen in den Wald. Jedes Land-Stück (Zaun im Bild) gibt +10 Plätze."><span>🌲 Bäume</span><i><b id="treeFill"></b></i><em id="treeTxt"></em></div><div class="cap" title="Lagerplatz: so viel Holz passt ins Lager"><span>🪵 Lager</span><i><b id="capFill"></b></i><em id="capTxt"></em></div><div class="cap tick" title="Takt: Automatik arbeitet, sobald die Leiste leer ist"><span>Takt</span><i><b class="tickFill"></b></i></div></div></div>
       <div class="actions" id="actions">
         <button class="primary" id="plant" title="Baum pflanzen (Taste A)"><span>🌱</span><strong><i class="lbl">Pflanzen </i>(A)</strong><small id="plantInfo">gratis</small></button>
         <button id="chop" title="Baum fällen (Taste S)"><span>🪓</span><strong><i class="lbl">Fällen </i>(S)</strong><small>+<b id="chopGain">5</b> Holz</small></button>

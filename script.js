@@ -110,12 +110,12 @@ function procClick(k){const p=PROC[k],b=Math.min(procBatches(k),Math.floor(state
 // Card texts say what the next purchase changes ("jetzt → danach")
 const U_=id=>upgrades.find(u=>u.id===id);
 for(const k in PROC){const p=PROC[k],E=U_(p.edu);
-  U_(p.build).info=()=>{const n=state[p.build],o=procOut(k);return 'Verarbeitet pro Takt '+p.batch+' '+p.inN+' → '+fmtD(o)+' '+p.outN+' (Lohn, abschaltbar). Jetzt: '+(n?fmtD(n*p.batch)+' → '+fmtD(n*o):'nichts')+' · danach: '+fmtD((n+1)*p.batch)+' → '+fmtD((n+1)*o)+' '+p.outN+' pro Takt. Ein Klick auf „'+p.btn+'“ schafft genauso viel'};
-  E.info=()=>{const e=state[p.edu],now=p.batch+' '+p.inN+' → '+fmtD(procOut(k,e))+' '+p.outN;if(isMaxed(E))return 'Ausbeute: '+now+'. Weniger Verschnitt geht nicht';return 'Weniger Verschnitt. Jetzt '+now+' → danach '+p.batch+' '+p.inN+' → '+fmtD(procOut(k,e+1))+' '+p.outN+'. Gilt für '+p.bN+' und „'+p.btn+'“'+(!e&&!state[p.build]?'. Schaltet „'+p.btn+'“ frei':'')}}
+  U_(p.build).info=()=>{const n=state[p.build],o=procOut(k);return 'Verarbeitet pro Takt '+p.batch+' '+p.inN+' → '+fmtD(o)+' '+p.outN+' (Lohn, abschaltbar). Jetzt: '+(n?fmtD(n*p.batch)+' → '+fmtD(n*o):'nichts')+(isMaxed(U_(p.build))?' · Maximum erreicht': ' · danach: '+fmtD((n+1)*p.batch)+' → '+fmtD((n+1)*o)+' '+p.outN+' pro Takt')+'. Ein Klick auf „'+p.btn+'“ schafft genauso viel'};
+  E.info=()=>{const e=state[p.edu],now=p.batch+' '+p.inN+' → '+fmtD(procOut(k,e));if(isMaxed(E))return 'Ausbeute: '+now+' '+p.outN+'. Maximum erreicht';return 'Weniger Verschnitt. Jetzt '+now+' '+p.outN+' → danach '+p.batch+' '+p.inN+' → '+fmtD(procOut(k,e+1))+' '+p.outN+'. Gilt für '+p.bN+' und „'+p.btn+'“'+(!e&&!state[p.build]?'. Schaltet „'+p.btn+'“ frei':'')}}
 const capAt=s=>Math.max(100+s*100,Math.floor(100*Math.pow(1.6,s)));
-U_('storage').info=()=>'Mehr Platz für Holz. Jetzt '+fmtN(capAt(state.storage))+' → danach '+fmtN(capAt(state.storage+1))+' Holz';
-U_('axe').info=()=>{const g=a=>Math.floor((5+a*2)*SEED_MULT[Math.min(state.oak,8)]);return 'Mehr Holz pro Baum. Jetzt '+g(state.axe)+' → danach '+g(state.axe+1)+' Holz'};
-U_('mills').info=()=>'Verkauft automatisch '+millRate()+' Holz pro Takt für je '+String(millPrice()).replace('.',',')+' Taler. Jetzt '+fmtN(state.mills*millRate()*adAuto('forest','wood'))+' → danach '+fmtN((state.mills+1)*millRate()*adAuto('forest','wood'))+' Holz pro Takt'+(adAuto('forest','wood')>1?' (mit Werbung)':'');
+U_('storage').info=()=> 'Mehr Platz für Holz. Jetzt '+fmtN(capAt(state.storage))+' Holz'+(isMaxed(U_('storage'))?' · Maximum erreicht':' → danach '+fmtN(capAt(state.storage+1))+' Holz');
+U_('axe').info=()=>{const g=a=>Math.floor((5+a*2)*SEED_MULT[Math.min(state.oak,8)]);return 'Holz pro Baum: '+g(state.axe)+(isMaxed(U_('axe'))?' · Maximum erreicht':' → danach '+g(state.axe+1))+' Holz'};
+U_('mills').info=()=> 'Verkauft automatisch '+millRate()+' Holz pro Takt für je '+String(millPrice()).replace('.',',')+' Taler. Jetzt '+fmtN(state.mills*millRate()*adAuto('forest','wood')*robotMult())+' Holz/Takt'+(isMaxed(U_('mills'))?' · Maximum erreicht':' → danach '+fmtN((state.mills+1)*millRate()*adAuto('forest','wood')*robotMult())+' Holz/Takt')+(adAuto('forest','wood')>1?' (mit Werbung)':'');
 
 const cost=u=>Math.floor(u.base*Math.pow(u.scale,u.count()));
 // Tiered upgrades list their tiers (level, coins, planks, text); classic ones use base/scale/res
@@ -131,7 +131,24 @@ const canBuy=u=>!isMaxed(u)&&!busy(u)&&visible(u)&&(!u.can||u.can())&&Object.ent
 // Names: material ladders (axe) show the item itself, tiers get numerals, capped classic upgrades show their level
 const ladderName=(u,n)=>n.toLowerCase().includes(u.name.toLowerCase())?n:u.name+': '+n;
 const nameOf=u=>u.names?ladderName(u,u.names[Math.min(u.count(),u.names.length-1)]):u.tiers&&u.tiers.length>1?u.name+' '+['I','II','III','IV'][Math.min(u.count(),u.tiers.length-1)]:u.max>1?u.name+' ('+u.count()+'/'+u.max+')':u.name;
-const descOf=u=>{if(busy(u))return u.busyText();if(u.info)return u.info();const d=(tierOf(u)&&tierOf(u).desc)||u.desc||'';return typeof d==='function'?d():d};
+const descOf=u=>{if(busy(u))return u.busyText();let d=(tierOf(u)&&tierOf(u).desc)||u.desc||(u.tiers&&u.tiers[u.tiers.length-1]&&u.tiers[u.tiers.length-1].desc)||'';return typeof d==='function'?d():d};
+const metricOf=u=>{
+  if(busy(u))return u.busyText();
+  if(u.info)return u.info();
+  const n=u.count()||0,max=u.tiers?u.tiers.length:u.max;
+  return isMaxed(u)?'Ausbaustand: '+n+(max?' / '+max:'')+' · Maximum erreicht':'Ausbaustand: '+n+(max?' / '+max:'')+' → '+(n+1)+(max?' / '+max:'');
+};
+const WORLD_LABEL={forest:'Wald',field:'Feld',bees:'Imkerei',corp:'Konzern'};
+const REQ_HINTS={adPlanks:'Gründe zuerst eine Werbeagentur (Wald-Upgrades → Werbung).',adFurn:'Gründe zuerst eine Werbeagentur (Wald-Upgrades → Werbung).',adField:'Gründe zuerst eine Werbeagentur im Wald.',adBees:'Gründe zuerst eine Werbeagentur im Wald.',trader:'Baue zuerst einen Marktstand (Wald-Upgrades → Handel).',ftrader:'Baue zuerst einen Wollmarkt (Feld-Upgrades → Handel).',btrader:'Baue zuerst einen Honigmarkt (Imkerei-Upgrades → Handel).',firmware:'Stelle zuerst mindestens einen KI-Roboter ein.',apid:'Schließe zuerst das Studium der Agrarwissenschaft ab.',corp:'Schließe zuerst das Studium der Apidologie ab.',vegan:'Baue zuerst ein Restaurant (Feld-Upgrades → Gastronomie).'};
+const lockReason=u=>{
+  if(isMaxed(u))return '';
+  if(busy(u))return u.busyText();
+  if(u.req&&!u.req())return REQ_HINTS[u.id]||'Voraussetzung fehlt: '+(u.requires||'schalte das erforderliche Upgrade frei')+'.';
+  const L=levelOf(u),worldName=WORLD_LABEL[u.world||'forest'];
+  if(L&&lvl(u)<L)return 'Level '+L+' in der Welt „'+worldName+'“ erforderlich (aktuell '+lvl(u)+'). Sammle dort EP durch Aktionen und Käufe.';
+  const short=Object.entries(prices(u)).filter(([r,n])=>state[r]<n).map(([r,n])=>'noch '+fmtN(n-state[r])+' '+UNITS[r][1]);
+  return short.length?'Fehlen: '+short.join(', ')+'.':'';
+};
 // Dealers keep back the planks the cheapest visible plank upgrade needs, so they never sell what you are saving for
 const plankNeed=()=>{let n=Infinity;for(const u of upgrades){if((u.world&&u.world!=='forest')||isMaxed(u)||!visible(u))continue;const p=prices(u).planks;if(p>0&&p<n)n=p}return isFinite(n)?n:0};
 const purchases=()=>state.workers-1+state.foresters+state.mills+state.axe+state.storage+state.land+state.carpentry+state.cheat;
@@ -279,6 +296,10 @@ const sfx=(()=>{
     meeting:()=>{if(!ready())return;play('meeting',0.8,0.05)},
     stamp:()=>{if(!ready())return;play('stamp',0.8,0.04)},
     corpFound:()=>{if(!ready())return;play('corp_found',0.9,0)},
+    corpSlide:()=>{if(!ready())return;if(play('corp_slide',0.8,0.03))return;api.knit()},
+    corpStrategy:()=>{if(!ready())return;if(play('corp_strategy',0.8,0.03))return;api.whirr()},
+    taxAudit:()=>{if(!ready())return;if(play('tax_audit',0.9,0))return;api.event()},
+    shitstorm:()=>{if(!ready())return;if(play('shitstorm',0.9,0))return;api.event()},
     uiClick:a=>{if(!ready(a))return;play('ui_click',0.5,0.03)},
     unlock:a=>{if(!ready(a))return;play('ui_unlock',0.7,0)},
     treeGrown:a=>{if(!ready(a))return;play('tree_grown',0.35,0.05)},
@@ -317,8 +338,12 @@ const sfx=(()=>{
   for(const k of Object.keys(api)){if(k==='bar'||k==='fbar'||k==='bbar'||k==='cbar'||k==='amb')continue;const f=api[k];api[k]=(...a)=>{const t=performance.now();if(t-(last[k]||-1e9)<(MIN_GAP[k]||300))return;last[k]=t;return f(...a)}}
   return api;
 })();
-let toastTimer;
-function toast(msg,ms){const el=$('toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),ms||1800)}
+let toastTimer,toastStarted=0,toastDuration=0,toastPaused=false;
+const toastEl=$('toast');
+toastEl.style.pointerEvents='auto';
+toastEl.addEventListener('pointerenter',()=>{toastPaused=true;clearTimeout(toastTimer)});
+toastEl.addEventListener('pointerleave',()=>{if(!toastPaused)return;toastPaused=false;const left=Math.max(0,toastDuration-(Date.now()-toastStarted));toastTimer=setTimeout(()=>toastEl.classList.remove('show'),left)});
+function toast(msg,ms){const el=toastEl;el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastDuration=ms||1800;toastStarted=Date.now();if(!toastPaused)toastTimer=setTimeout(()=>el.classList.remove('show'),toastDuration)}
 function save(){try{state.last=Date.now();localStorage.setItem('lumberjack-save-v1',JSON.stringify(state))}catch(e){}}
 let quiet=false,lastWage=0,lastNet=0;
 function addTree(silent){if(state.trees+state.saplings>=maxTrees()){if(!silent)toast('Der Wald ist voll! (max. '+maxTrees()+' Bäume)');return false}state.saplings++;state.planted++;if(!quiet)renderForest();return true}
@@ -368,25 +393,6 @@ const BADGES=[
 ];
 function renderBadges(){const root=$('badges');const key=BADGES.map(b=>b[3]()?1:0).join('');if(root.dataset.k===key)return;root.dataset.k=key;root.replaceChildren();for(const b of BADGES){if(!b[3]())continue;const el=document.createElement('span');el.className='badge';el.dataset.k=b[0];el.textContent=b[1];el.title=b[2];root.appendChild(el)}}
 // Teaser: announces that more is coming without naming it (one per world); hidden once nothing is left to unlock
-const TEASERS={};
-function renderTeaser(w){
-  const mine=upgrades.filter(u=>(u.world||'forest')===w);
-  const L=levelW(w);
-  let next=Infinity,locked=0;
-  for(const u of mine){
-    if(isMaxed(u))continue;
-    const gated=!!(u.req&&!u.req());
-    const lvls=u.tiers?u.tiers.slice(u.count()).map(t=>t.lvl):[levelOf(u)];
-    for(const lv of lvls){if(gated||lv>L)locked++;if(!gated&&lv>L)next=Math.min(next,lv)}
-  }
-  let T=TEASERS[w];
-  if(!T){const el=document.createElement('div');el.className='teaser';const t=document.createElement('strong');t.textContent='❓ ???';const icons=document.createElement('div');const note=document.createElement('span');const bar=document.createElement('div');bar.className='bar';const fill=document.createElement('i');bar.appendChild(fill);el.append(t,icons,note,bar);upRoot(w).appendChild(el);T=TEASERS[w]={el,icons,note,fill}}
-  T.el.style.display=locked?'':'none';
-  if(!locked)return;
-  T.icons.textContent='🔒'.repeat(Math.min(locked,12));
-  T.note.textContent=locked+(locked===1?' weiteres Upgrade':' weitere Upgrades')+' gesperrt'+(next===Infinity?'':' – nächste Überraschung in '+(next-L)+' Level');
-  T.fill.style.width=next===Infinity?'100%':Math.min(100,Math.round(epOf(w)/((next-1)*EP_LEVEL)*100))+'%';
-}
 const upRoot=w=>$(w==='field'?'fupgrades':w==='bees'?'bupgrades':w==='corp'?'cupgrades':'upgrades');
 const UNITS={nectar:['💧','Nektar'],honey:['🍯','Honig'],jars:['🫙','Gläser'],wood:['🪵','Holz'],coins:['🪙','Taler'],planks:['🪚','Bretter'],furn:['🪑','Möbel'],wool:['🧶','Wolle'],yarn:['🪢','Garn']};
 const upgradeEls=new Map();
@@ -399,15 +405,15 @@ const UGROUPS={
 };
 const DONE={slideStaff:'Team komplett',stratStaff:'Team komplett',controller:'Team komplett',slideEdu:'Abgeschlossen',stratEdu:'Abgeschlossen',brM:'Weltweit vertreten',brF:'Weltweit vertreten',brC:'Weltweit vertreten',brandM:'Voll ausgebaut',brandF:'Voll ausgebaut',brandC:'Voll ausgebaut',woodseal:'Zertifiziert*',restaurant:'Fünf Sterne',vegan:'Komplett vegan',luxus:'Ausverkauft',regions:'Weltweit vertreten',supply:'Interplanetar',moon:'Mond erobert',taxadv:'Im Einsatz',comms:'Im Einsatz',union:'Im Einsatz',drones:'Team komplett',swarm:'Voll besetzt',blabel:'Voll ausgebaut',corp:'Gegründet',interns:'Team komplett',secretary:'Team komplett',deptF:'Voll besetzt',deptFi:'Voll besetzt',deptB:'Voll besetzt',meetRoom:'Voll ausgebaut',consult:'Voll ausgebaut',hiveBought:'Alle Völker da',gardeners:'Team komplett',beekeepers:'Team komplett',bdealers:'Team komplett',fillers:'Team komplett',centTool:'Maximal',apid:'Abgeschlossen',schlEdu:'Abgeschlossen',fillEdu:'Abgeschlossen',bsower:'Voll ausgebaut',bgather:'Voll ausgebaut',brace:'Voll ausgebaut',bmix:'Voll ausgebaut',bsort:'Voll ausgebaut',btrader:'Voll ausgebaut',bpress:'Voll ausgebaut',bear:'Im Einsatz',workers:'Team komplett',foresters:'Team komplett',dealers:'Voll ausgebaut',ads:'Alle Kampagnen laufen',adPlanks:'Abgeschlossen',adFurn:'Abgeschlossen',adField:'Alle Kampagnen laufen',adBees:'Alle Kampagnen laufen',carpenters:'Voll ausgebaut',furnShop:'Voll ausgebaut',shepherds:'Team komplett',sowers:'Team komplett',fdealers:'Team komplett',knitters:'Team komplett',land:'Alles erworben',tischler:'Abgeschlossen',moebel:'Abgeschlossen',spinEdu:'Abgeschlossen',knitEdu:'Abgeschlossen',studium:'Abgeschlossen',firmware:'Installiert',planter:'Voll ausgebaut',seeder:'Voll ausgebaut',shearer:'Voll ausgebaut',belt:'Voll ausgebaut',saw:'Voll ausgebaut',trader:'Voll ausgebaut',ftrader:'Voll ausgebaut',press:'Voll ausgebaut',oak:'Angebaut',merino:'Eingeführt',robots:'Voll besetzt',cats:'Im Einsatz',dog:'Im Einsatz'};
 const upgradeGroups=[];
-function mkUpgrade(u,root){const btn=document.createElement('button');btn.className='upgrade';const title=document.createElement('strong');const desc=document.createElement('span');const priceEl=document.createElement('em');const xpEl=document.createElement('small');xpEl.className='xp';btn.append(title,desc,priceEl,xpEl);btn.addEventListener('click',()=>buy(u));root.appendChild(btn);const el={btn,title,desc,priceEl,xpEl};upgradeEls.set(u.id,el);return el}
+function mkUpgrade(u,root){const btn=document.createElement('button');btn.className='upgrade';const title=document.createElement('strong');const desc=document.createElement('span');const metrics=document.createElement('small');metrics.className='metrics';metrics.style.cssText='display:block;color:#355d3c;font-weight:bold';const locked=document.createElement('small');locked.className='locked';locked.style.cssText='display:block;color:#8b352d;font-weight:bold;white-space:normal';const priceEl=document.createElement('em');const xpEl=document.createElement('small');xpEl.className='xp';btn.append(title,desc,metrics,locked,priceEl,xpEl);btn.addEventListener('click',()=>buy(u));root.appendChild(btn);const el={btn,title,desc,metrics,locked,priceEl,xpEl};upgradeEls.set(u.id,el);return el}
 function initUpgrades(){for(const w of ['forest','field','bees','corp']){const root=upRoot(w);for(const [name,ids] of UGROUPS[w]){const head=document.createElement('div');head.className='ugroup';head.textContent=name;root.appendChild(head);const us=ids.map(id=>upgrades.find(u=>u.id===id)).filter(Boolean);for(const u of us)mkUpgrade(u,root);upgradeGroups.push({head,us})}}for(const u of upgrades)if(!upgradeEls.has(u.id))mkUpgrade(u,$(u.world==='field'?'fupgrades':'upgrades'))}
-function renderUpgrades(){if(!upgradeGroups.length)initUpgrades();for(const u of upgrades){const el=upgradeEls.get(u.id);const pr=prices(u);el.title.textContent=u.icon+' '+nameOf(u);el.desc.textContent=descOf(u);el.btn.style.display=visible(u)?'':'none';el.btn.classList.toggle('isnew',!isMaxed(u)&&!busy(u)&&!u.count());el.btn.disabled=!canBuy(u);el.priceEl.textContent=busy(u)?'⏳ läuft …':isMaxed(u)?'✓ '+(DONE[u.id]||(u.max>1?'Voll ausgebaut':'Gebaut')):Object.keys(pr).map(r=>UNITS[r][0]+' '+fmtN(pr[r])+' '+UNITS[r][1]).join(' + ')+(pr.wood>capacity()?' – Lager zu klein':'');const ep=givesEp(u);el.xpEl.textContent=isMaxed(u)?'':ep?'⭐ +10 EP':'keine EP';el.btn.title=isMaxed(u)?'':ep?'Kauf gibt 10 EP = ein Drittel eines Levels (30 EP)':'Dieser Kauf zählt nicht zum Level'}for(const g of upgradeGroups)g.head.style.display=g.us.some(visible)?'':'none';renderTeaser('forest');renderTeaser('field');renderTeaser('bees');renderTeaser('corp')}
+function renderUpgrades(){if(!upgradeGroups.length)initUpgrades();for(const u of upgrades){const el=upgradeEls.get(u.id);const pr=prices(u),done=isMaxed(u),reason=lockReason(u);el.title.textContent=u.icon+' '+nameOf(u);el.desc.textContent=descOf(u);el.metrics.textContent='Kennzahlen: '+metricOf(u);el.locked.textContent=!done&&!canBuy(u)?'🔒 '+reason:'';el.locked.style.display=el.locked.textContent?'':'none';el.btn.style.display='';el.btn.style.opacity=done?'.62':'';el.btn.style.filter=done?'grayscale(1)':'';el.btn.classList.toggle('isnew',!done&&!busy(u)&&!u.count()&&visible(u));el.btn.classList.toggle('bought',done);el.btn.disabled=!canBuy(u);el.priceEl.textContent=busy(u)?'⏳ läuft …':done?'✓ '+(DONE[u.id]||(u.max>1?'Voll ausgebaut':'Gebaut')):Object.keys(pr).map(r=>UNITS[r][0]+' '+fmtN(pr[r])+' '+UNITS[r][1]).join(' + ')+(pr.wood>capacity()?' – Lager zu klein':'');const ep=givesEp(u);el.xpEl.textContent=done?'':ep?'⭐ +10 EP':'keine EP';el.btn.title=done?reason:reason|| (ep?'Kauf gibt 10 EP':'Dieser Kauf zählt nicht zum Level')}for(const g of upgradeGroups)g.head.style.display=g.us.length?'':'none'}
 const setTb=()=>document.documentElement.style.setProperty('--tb',$('topbar').offsetHeight+'px');window.addEventListener('resize',setTb);
 // Overall progress: share of all upgrade tiers/levels bought (endless upgrades count up to 10, like the god cheat), both worlds
 function renderProgress(){let got=0,all=0;for(const u of upgrades){const t=u.tiers?u.tiers.length:(u.max||10);all+=t;got+=Math.min(t,u.count()||0)}const p=all?got/all*100:0;$('ovFill').style.width=p+'%';$('ovPct').textContent=(p<10?p.toFixed(1).replace('.',','):Math.floor(p))+' %'}
 // Main building: redrawn only when the stage changes
 function setHouse(){const st=houseStage(level()),c=$('cabin');if(c.dataset.st!==String(st)){c.dataset.st=st;c.innerHTML=houseSvg(st);c.title=HOUSE_NAMES[st]}}
-function render(){setTb();renderProgress();$('wood').textContent=fmtN(state.wood);{const cp=capacity(),pc=Math.min(100,state.wood/cp*100);setCap('cap',state.wood,cp)}$('trees').textContent=fmtN(state.trees);$('saplings').textContent=fmtN(state.saplings);$('saplingsBox').hidden=!(state.saplings>0||state.planted>0);$('coins').textContent=fmtN(state.coins);$('workerCount').textContent=state.workers-1;$('foresterCount').textContent=state.foresters;$('millCount').textContent=state.mills;$('capacity').textContent=fmtN(capacity());$('chopGain').textContent=chopGain();$('day').textContent='TAG '+state.day;$('level').textContent='LEVEL '+level();$('mute').textContent=state.muted?'🔇 Ton aus':'🔊 Ton an';$('planks').textContent=fmtN(state.planks);$('planksBox').hidden=!(state.carpentry>0||state.planks>0);$('furn').textContent=fmtN(state.furn);$('furnBox').hidden=!(state.furn>0||state.carpenters>0||state.moebel>0);renderFences();renderBadges();renderCrew();setHouse();$('sellWoodInfo').textContent=SELL_WOOD[state.trader]+' à '+pWood.toFixed(1).replace('.',',')+adTag('forest','wood');$('sellWood').title='Holz verkaufen (Taste D): '+SELL_WOOD[state.trader]+' Holz à '+pWood.toFixed(1).replace('.',',')+' Taler';renderRates();renderToggles();renderLocks();renderUpgrades();renderField();renderBees();renderCorp();renderXp();renderBrand();renderScene();setCap('tree',state.trees+state.saplings,maxTrees());sfx.amb()}
+function render(){setTb();renderProgress();$('wood').textContent=fmtN(state.wood);{const cp=capacity(),pc=Math.min(100,state.wood/cp*100);setCap('cap',state.wood,cp)}$('trees').textContent=fmtN(state.trees);$('saplings').textContent=fmtN(state.saplings);$('saplingsBox').hidden=!(state.saplings>0||state.planted>0);$('coins').textContent=fmtN(state.coins);$('workerCount').textContent=state.workers-1;$('foresterCount').textContent=state.foresters;$('millCount').textContent=state.mills;$('capacity').textContent=fmtN(capacity());$('chopGain').textContent=chopGain();$('day').textContent='TAG '+state.day;$('mute').textContent=state.muted?'🔇 Ton aus':'🔊 Ton an';$('planks').textContent=fmtN(state.planks);$('planksBox').hidden=!(state.carpentry>0||state.planks>0);$('furn').textContent=fmtN(state.furn);$('furnBox').hidden=!(state.furn>0||state.carpenters>0||state.moebel>0);renderFences();renderBadges();renderCrew();setHouse();$('sellWoodInfo').textContent=SELL_WOOD[state.trader]+' à '+pWood.toFixed(1).replace('.',',')+' · '+adSales('forest','wood')+'×/Takt';$('sellWood').title='Holz verkaufen (Taste D): bis '+SELL_WOOD[state.trader]+' Holz à '+pWood.toFixed(1).replace('.',',')+' Taler · '+adSales('forest','wood')+' Verkauf/Takt';renderRates();renderToggles();renderLocks();renderUpgrades();renderField();renderBees();renderCorp();renderXp();renderBrand();renderScene();setCap('tree',state.trees+state.saplings,maxTrees());sfx.amb()}
 // Crew cards appear only once the thing exists, so the bar grows with the game
 const showCard=(id,on)=>{const c=$(id).parentElement;c.style.display=on?'':'none'};
 function renderRates(){
@@ -431,9 +437,9 @@ const autoKeys=w=>[...(w==='forest'||w==='all'?TOGGLES:[]),...(w==='field'||w===
 function allAutoSync(){for(const b of document.querySelectorAll('input[data-allauto]')){const keys=autoKeys(b.dataset.allauto);b.hidden=!keys.length;if(!keys.length)continue;const n=keys.filter(k=>state[k]).length;b.checked=n===keys.length;b.indeterminate=n>0&&n<keys.length;b.title='Komplette Automatik dieser Welt an/aus ('+n+' von '+keys.length+' an)'}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-allauto]');if(!b)return;const keys=autoKeys(b.dataset.allauto),on=!keys.every(k=>state[k]);for(const k of keys)state[k]=on?1:0;sfx.uiClick();render();save()});
 function renderToggles(){chkSync(TOGGLES,TMAP);allAutoSync()}
-function chop(){if(state.trees<1){sfx.error();toast(state.saplings?'Die Setzlinge wachsen noch… 🌱':'Pflanze zuerst einen Baum! 🌱');return}if(state.wood>=capacity()){sfx.error();toast('Lager voll! Baue es aus oder verkaufe Holz.');return}fellTree();sfx.chop(1);$('worker').classList.add('chopping');setTimeout(()=>$('worker').classList.remove('chopping'),350);renderForest();render();save()}
+function chop(){if(chopLocked)return;if(state.trees<1){sfx.error();toast(state.saplings?'Die Setzlinge wachsen noch… 🌱':'Pflanze zuerst einen Baum! 🌱');return}if(state.wood>=capacity()){sfx.error();toast('Lager voll! Baue es aus oder verkaufe Holz.');return}fellTree();chopLocked=true;$('chop').classList.add('cooling');setTimeout(()=>{chopLocked=false;$('chop').classList.remove('cooling')},2000);sfx.chop(1);$('worker').classList.add('chopping');setTimeout(()=>$('worker').classList.remove('chopping'),350);renderForest();render();save()}
 function buy(u,quiet){if(!canBuy(u))return;const nm=nameOf(u);const L=()=>lvl(u);const lv=L();const pr=prices(u);for(const r of Object.keys(pr))state[r]-=pr[r];if(u.delay)state[u.id+'End']=Date.now()+u.delay;else state[u.id]++;if(u.onBuy)u.onBuy();clampState();if(!quiet)sfx.buy();if(!quiet&&L()>lv){setTimeout(sfx.levelUp,350);const nu=upgrades.find(x=>(x.world||'forest')===(u.world||'forest')&&!isMaxed(x)&&visible(x)&&levelOf(x)===L());if(nu)setTimeout(()=>toast(nu.unlock||'Neu freigeschaltet: '+nameOf(nu)+'!',3000),900)}if(u.id==='stall')refreshPrices();if(u.id==='fmarket')fieldRefreshPrices();if(['bmarket','bsort','blabel','luxus'].includes(u.id))beesRefreshPrices();if(u.id==='woodseal')refreshPrices();if((u.id==='tischler'&&state.tischler===1)||(u.id==='moebel'&&state.moebel===1))setTimeout(()=>$(u.id==='tischler'?'cut':'craft').scrollIntoView({behavior:'smooth',block:'center'}),400);if(!quiet)toast(u.msg||nm+' gekauft!',u.msg?4000:undefined);renderForest();render();save()}
-$('plant').addEventListener('click',()=>{const n=PLANT_N[state.planter];let k=0;quiet=true;while(k<n&&state.coins>=SEED_PRICE&&addTree(k>0)){state.coins-=SEED_PRICE;k++}quiet=false;if(k>0){renderForest();sfx.plant();render();save();toast((k>1?k+' Setzlinge gekauft und gepflanzt':'Setzling gekauft und gepflanzt – er braucht etwas Zeit')+' (−'+k*SEED_PRICE+' Taler) 🌱')}else{sfx.error();if(state.coins<SEED_PRICE)toast('Zu wenig Taler: ein Setzling kostet '+SEED_PRICE+' Taler. Verkaufe erst etwas Holz.')}});
+$('plant').addEventListener('click',()=>{if(plantLocked)return;const n=PLANT_N[state.planter];let k=0;quiet=true;while(k<n&&state.coins>=SEED_PRICE&&addTree(k>0)){state.coins-=SEED_PRICE;k++}quiet=false;if(k>0){plantLocked=true;$('plant').classList.add('cooling');setTimeout(()=>{plantLocked=false;$('plant').classList.remove('cooling')},2000);renderForest();sfx.plant();render();save();toast((k>1?k+' Setzlinge gekauft und gepflanzt':'Setzling gekauft und gepflanzt – er braucht etwas Zeit')+' (−'+k*SEED_PRICE+' Taler) 🌱')}else{sfx.error();if(state.coins<SEED_PRICE)toast('Zu wenig Taler: ein Setzling kostet '+SEED_PRICE+' Taler. Verkaufe erst etwas Holz.')}});
 $('chop').addEventListener('click',chop);
 let resetArmed=false,resetTimer;
 const disarmReset=()=>{resetArmed=false;clearTimeout(resetTimer);$('reset').textContent='Spiel zurücksetzen'};
@@ -448,7 +454,9 @@ const LOCK={sellWood:()=>!(state.wood>0||state.coins>0||state.mills>0||state.wor
 const gate=id=>LOCK[id]();
 const wasLocked={};
 function renderLocks(){
-  $('plantInfo').textContent=(PLANT_N[state.planter]>1?PLANT_N[state.planter]+' Stück · ':'')+PLANT_N[state.planter]*SEED_PRICE+' Taler';
+  $('plantInfo').textContent=(PLANT_N[state.planter]>1?PLANT_N[state.planter]+' Stück · ':'')+PLANT_N[state.planter]*SEED_PRICE+' Taler · 1×/Takt';
+  $('plant').title='Bäume pflanzen (Taste A): bis '+PLANT_N[state.planter]+' Setzling(e) pro Aktion, höchstens 1 Aktion pro Takt · '+SEED_PRICE+' Taler je Setzling';
+  $('chop').title='Bäume fällen (Taste S): '+chopGain()+' Holz pro Baum, höchstens 1 Aktion pro Takt';
   let n=2;
   let opened=false;
   for(const id in LOCK){const hide=LOCK[id]();if(!hide&&wasLocked[id])opened=true;wasLocked[id]=hide;$(id).style.display=hide?'none':'';if(!hide)n++}
@@ -456,12 +464,12 @@ function renderLocks(){
   $('actions').dataset.n=n;
   const set=(id,text,tip)=>{$(id+'Info').textContent=text;$(id).title=tip};
   const pl=pPlank.toFixed(1).replace('.',',');
-  if(!LOCK.cut())set('cut',procPair('cut')[0]+' → '+procPair('cut')[1],'Brett sägen (Taste F): '+procPair('cut')[0]+' Holz → '+procPair('cut')[1]+' Bretter');
-  if(!LOCK.sell())set('sell',SELL_PLANKS[state.trader]+' à '+pl+adTag('forest','planks'),'Bretter verkaufen (Taste G): '+SELL_PLANKS[state.trader]+' Bretter à '+pl+' Taler');
-  if(!LOCK.craft())set('craft',procPair('craft')[0]+' → '+procPair('craft')[1],'Möbel bauen (Taste H): '+procPair('craft')[0]+' Bretter → '+procPair('craft')[1]+' Möbel');
-  if(!LOCK.sellFurn())set('sellFurn',SELL_FURN[state.trader]+' à '+pFurn.toFixed(0)+adTag('forest','furn'),'Möbel verkaufen (Taste J): '+SELL_FURN[state.trader]+' Möbel à '+pFurn.toFixed(0)+' Taler');
+  if(!LOCK.cut())set('cut',procPair('cut')[0]+' → '+procPair('cut')[1]+' · 1×/Takt','Brett sägen (Taste F): '+procPair('cut')[0]+' Holz → '+procPair('cut')[1]+' Bretter · höchstens 1 Aktion pro Takt');
+  if(!LOCK.sell())set('sell',SELL_PLANKS[state.trader]+' à '+pl+' · '+adSales('forest','planks')+'×/Takt','Bretter verkaufen (Taste G): bis '+SELL_PLANKS[state.trader]+' Bretter à '+pl+' Taler · '+adSales('forest','planks')+' Verkauf/Takt');
+  if(!LOCK.craft())set('craft',procPair('craft')[0]+' → '+procPair('craft')[1]+' · 1×/Takt','Möbel bauen (Taste H): '+procPair('craft')[0]+' Bretter → '+procPair('craft')[1]+' Möbel · höchstens 1 Aktion pro Takt');
+  if(!LOCK.sellFurn())set('sellFurn',SELL_FURN[state.trader]+' à '+pFurn.toFixed(0)+' · '+adSales('forest','furn')+'×/Takt','Möbel verkaufen (Taste J): bis '+SELL_FURN[state.trader]+' Möbel à '+pFurn.toFixed(0)+' Taler · '+adSales('forest','furn')+' Verkauf/Takt');
 }
-let pWood=1,pPlank=4,pFurn=24,sellLocked=false,woodLocked=false,furnLocked=false,craftLocked=false;
+let pWood=1,pPlank=4,pFurn=24,sellLocked=false,woodLocked=false,furnLocked=false,craftLocked=false,plantLocked=false,chopLocked=false;
 const SEAL_MULT=[1,1.15,1.4,1.8,2.4];
 function refreshPrices(){const sm=SEAL_MULT[Math.min(state.woodseal,4)];pWood=(state.stall?1.2+Math.random():1)*sm;pPlank=(state.stall?4.5+Math.random()*3:4)*sm;pFurn=(state.stall?30+Math.random()*12:24)*sm}
 refreshPrices();
@@ -472,8 +480,9 @@ $('ambVol').addEventListener('input',e=>{state.ambVol=Math.min(1,Math.max(0,e.ta
 $('autoMusic').addEventListener('click',()=>{state.music=state.music?0:1;sfx.uiClick();render();save()});
 // Manual sawing (needs Sägewerk-Weiterbildung): wood -> planks per click, 1 s cooldown
 let cutLocked=false;
-$('cut').addEventListener('click',()=>{if(gate('cut')||cutLocked)return;if(!procClick('cut'))return;sfx.saw();cutLocked=true;$('cut').classList.add('cooling');setTimeout(()=>{cutLocked=false;$('cut').classList.remove('cooling')},1000);render();save()});
-$('craft').addEventListener('click',()=>{if(gate('craft')||craftLocked)return;if(!procClick('craft'))return;sfx.hammer();craftLocked=true;$('craft').classList.add('cooling');setTimeout(()=>{craftLocked=false;$('craft').classList.remove('cooling')},1000);render();save()});
+// Manual processing is limited to one action per 2-second production tick.
+$('cut').addEventListener('click',()=>{if(gate('cut')||cutLocked)return;if(!procClick('cut'))return;sfx.saw();cutLocked=true;$('cut').classList.add('cooling');setTimeout(()=>{cutLocked=false;$('cut').classList.remove('cooling')},2000);render();save()});
+$('craft').addEventListener('click',()=>{if(gate('craft')||craftLocked)return;if(!procClick('craft'))return;sfx.hammer();craftLocked=true;$('craft').classList.add('cooling');setTimeout(()=>{craftLocked=false;$('craft').classList.remove('cooling')},2000);render();save()});
 $('sellFurn').addEventListener('click',()=>{if(gate('sellFurn')||furnLocked)return;const n=Math.min(Math.floor(state.furn),SELL_FURN[state.trader]);if(n<1){sfx.error();toast('Keine Möbel zum Verkaufen.');return}state.furn-=n;state.coins+=n*pFurn;sfx.sellFurn();toast(n+' Möbel verkauft: +'+Math.floor(n*pFurn)+' Taler');furnLocked=true;$('sellFurn').classList.add('cooling');setTimeout(()=>{furnLocked=false;$('sellFurn').classList.remove('cooling')},2000/adSales('forest','furn'));render();save()});
 // Keyboard: the home row A S D F G H J K runs through the actions in button order; action keys repeat while held (every 150 ms; locked or cooling-down buttons are skipped).
 // The frame needs one click before it receives keys; each press is applied immediately.
@@ -498,12 +507,12 @@ $('dev').addEventListener('click',e=>{const f=DEV[e.target.dataset.d];if(f){f(e.
 function renderBrand(){const t=state.corp?'Corporate Tycoon':state.apid?'TWB Tycoon':state.studium?'TimberWool Tycoon':'Timber Tycoon';$('brandSub').textContent=t.toUpperCase();document.title='Woodie Ellen — '+t}
 // Title bar: level of the active world, progress bar and what is missing; action buttons show their EP
 function renderXp(){
-  const w=world,ep=epOf(w),L=levelW(w),into=ep-(L-1)*EP_LEVEL,need=EP_LEVEL-into,left=clickLeft(w);
-  $('tLevel').textContent='LEVEL '+L;$('tLvFill').style.width=(into/EP_LEVEL*100)+'%';
-  $('tLvTxt').textContent='noch '+fmtEP(need)+' EP · ≈ '+Math.ceil(need/EP_BUY)+(Math.ceil(need/EP_BUY)===1?' Kauf':' Käufe');
-  $('lvbox').title='Level '+L+': '+fmtEP(into)+' von 30 EP\nEP gibt es für:\n• Käufe mit ⭐: +10 EP\n• Aktionen (Fällen, Pflanzen, Verkaufen …): +0,1 EP, höchstens 10 EP pro Level (in diesem Level noch '+fmtEP(left)+' EP)';
+  const w=world,ep=epOf(w),L=levelW(w),into=Math.max(0,Math.min(EP_LEVEL,ep-(L-1)*EP_LEVEL)),need=EP_LEVEL-into,left=clickLeft(w),worldName=WORLD_LABEL[w]||w;
+  $('tLevel').textContent=worldName.toUpperCase()+' · LEVEL '+L;$('tLvFill').style.width=(into/EP_LEVEL*100)+'%';
+  $('tLvTxt').textContent=fmtEP(into)+' / '+fmtEP(EP_LEVEL)+' EP · noch '+fmtEP(need)+' EP';
+  $('lvbox').title=worldName+' · Level '+L+': '+fmtEP(into)+' von 30 EP\nEP gibt es für:\n• Käufe mit ⭐: +10 EP\n• Aktionen: +0,1 EP, höchstens 10 EP pro Level (in diesem Level noch '+fmtEP(left)+' EP)';
   for(const b of document.querySelectorAll('.actions button')){if(b.id==='panic')continue;const pg=b.closest('.page'),bw=PAGEW[pg&&pg.id]||'forest',l=clickLeft(bw);
-    b.dataset.xp=l>0?'⭐ +0,1 EP':'EP-Limit erreicht';
+    b.dataset.xp=l>0?'+0,1 EP':'EP-Limit erreicht';
     const tip=l>0?'+0,1 EP pro Aktion (in diesem Level noch '+fmtEP(l)+' von 10 EP)':'Aktions-EP für dieses Level erreicht (max. 10 EP), Käufe geben weiter 10 EP';
     const base=(b.title||'').split('\n⭐')[0];b.title=(base?base+'\n':'')+'⭐ '+tip}
 }
@@ -636,7 +645,7 @@ function offline(away){
   const gain=Math.floor(state.coins-before.coins);
   const lines=st.lines;
   const span=away>=172800?Math.floor(away/86400)+' Tage':away>=3600?(away/3600).toFixed(1).replace('.',',')+' Std':Math.round(away/60)+' Min';
-  toast((away>=28800?'Urlaubsende! ':'')+lines[Math.floor(Math.random()*lines.length)]+' ('+span+' weg): nur '+Math.round(eff*100)+' % Leistung, '+(gain>=0?'+':'−')+fmtN(Math.abs(gain))+' Taler.'+extra,extra?10000:6000);
+  toast((away>=28800?'Urlaubsende! ':'')+lines[Math.floor(Math.random()*lines.length)]+' ('+span+' weg): nur '+Math.round(eff*100)+' % Leistung, '+(gain>=0?'+':'−')+fmtN(Math.abs(gain))+' Taler.'+extra,extra?30000:25000);
   for(const el of [$('worker'),$('crew')]){el.classList.add('sleepy');setTimeout(()=>el.classList.remove('sleepy'),6000)}
 }
 fieldInit();beesInit();corpInit();
