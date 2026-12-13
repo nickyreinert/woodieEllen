@@ -177,8 +177,8 @@ const CORP_HTML=`
 function corpInit(){
   $('pageCorp').innerHTML=CORP_HTML;
   const on=(id,fn)=>$(id).addEventListener('click',fn);
-  on('cMeet',()=>{state.syn+=meetGain();sfx.meeting();const L=['Meeting ohne Ergebnis.','Man müsste mal darüber reden.','Das nehmen wir mit in den Folgetermin.','Alle sind sich einig, dass man sich einig ist.','Es gab Kaffee.'];if(Math.random()<0.15)toast('🗓️ '+L[Math.floor(Math.random()*L.length)]+' Synergien +'+fmtN(meetGain()),2500);render();save()});
-  on('cSell',()=>{const n=Math.floor(state.syn);if(n<1){sfx.error();toast('Keine Synergien zum Verwerten.');return}state.syn-=n;state.coins+=n*pSyn();sfx.stamp();toast(fmtN(n)+' Synergien verwertet: +'+fmtN(n*pSyn())+' Taler');render();save()});
+  on('cMeet',()=>{state.syn+=meetGain();sfx.meeting();const L=['Meeting ohne Ergebnis.','Man müsste mal darüber reden.','Das nehmen wir mit in den Folgetermin.','Alle sind sich einig, dass man sich einig ist.','Es gab Kaffee.'];if(Math.random()<0.15)toast('🗓️ '+L[Math.floor(Math.random()*L.length)]+' Synergien +'+fmtN(meetGain()),2500);cool('cMeet',2000);render();save()});
+  on('cSell',()=>{const n=Math.floor(state.syn);if(n<1){sfx.error();toast('Keine Synergien zum Verwerten.');return}state.syn-=n;state.coins+=n*pSyn();sfx.stamp();toast(fmtN(n)+' Synergien verwertet: +'+fmtN(n*pSyn())+' Taler');cool('cSell',2000);render();save()});
   const cool=(id,ms)=>{$(id).disabled=true;setTimeout(()=>{$(id).disabled=false},ms)};
   on('cSlide',()=>{if(cgate('cSlide'))return;if(!procClick('cSlide'))return;sfx.corpSlide();cool('cSlide',1000);render();save()});
   on('cSellSlide',()=>{if(cgate('cSellSlide'))return;const n=Math.floor(state.folien);if(n<1){sfx.error();toast('Keine Folien zum Verwerten.');return}state.folien-=n;state.coins+=n*pFolie();sfx.stamp();toast(fmtN(n)+' Folien verwertet: +'+fmtN(n*pFolie())+' Taler');cool('cSellSlide',1000);render();save()});
