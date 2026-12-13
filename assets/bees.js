@@ -1,6 +1,6 @@
 // Bee world (honey imperium): third playthrough of the same idea, see docs/design-bienen.md. Loaded before script.js; it relies on script.js globals at call time.
 // Mapping to the field: flowers = grass, colonies (hives) = sheep, store = fleece, nectar = wool, honey = yarn, jars = sweaters.
-const BEES_INITIAL={apid:0,apidEnd:0,hives:0,flowers:0,store:0,nectar:0,honey:0,jars:0,hbreed:0,bHunger:0,gardeners:0,beekeepers:0,nhalls:0,meadow:0,centrifuges:0,fillers:0,hiveBought:0,bsower:0,bgather:0,brace:0,bmix:0,bsort:0,bmarket:0,bpress:0,btrader:0,bdealers:0,schlEdu:0,fillEdu:0,centTool:0,bear:0,smoker:0,wasp:0,prdept:0,bEvNext:0,blabel:0,luxus:0,drones:0,swarm:0,union:0,bStrikeEnd:0,qNext:0,autoBSow:1,autoBGather:1,autoNectar:1,autoBSpin:1,autoBFill:1,autoBDeal:1};
+const BEES_INITIAL={apid:0,apidEnd:0,hives:0,flowers:0,store:0,nectar:0,honey:0,jars:0,hbreed:0,bHunger:0,gardeners:0,beekeepers:0,nhalls:0,meadow:0,centrifuges:0,fillers:0,hiveBought:0,bsower:0,bgather:0,brace:0,bmix:0,bsort:0,bmarket:0,bpress:0,btrader:0,bdealers:0,schlEdu:0,fillEdu:0,centTool:0,bear:0,smoker:0,wasp:0,prdept:0,bEvNext:0,blabel:0,luxus:0,drones:0,swarm:0,union:0,bStrikeEnd:0,qNext:0,autoBSow:1,autoBGather:1,autoNectar:1,autoBSpin:1,autoBFill:1,autoBDeal:1,autoBDealJ:1};
 const flowerCap=()=>100+100*state.meadow;
 const hiveCap=()=>20+15*state.meadow;
 const beePurchases=()=>state.gardeners+state.beekeepers+state.nhalls+state.meadow+state.centrifuges+state.fillers;
@@ -58,7 +58,7 @@ const BEES_UPGRADES=[
   {lvl:5,c:500000,desc:'„Honig schleudern“ (auch ohne Schleuderei): 10 Nektar → 2 Honig pro Klick'},
   {lvl:12,c:5000000,desc:'Honig schleudern: 40 Nektar → 8 Honig pro Klick'},
   {lvl:20,c:50000000,desc:'Honig schleudern: 200 Nektar → 40 Honig pro Klick'}]},
-{world:'bees',id:'centrifuges',name:'Schleuderei',desc:'Macht aus 5 Nektar 1 Honig pro Takt, abschaltbar',base:1200000,scale:1.8,max:18,icon:'🌀',res:'coins',count:()=>state.centrifuges,minLevel:4},
+{world:'bees',id:'centrifuges',name:'Schleuderei',desc:'Macht aus 5 Nektar 1 Honig pro Takt, abschaltbar',base:1200000,scale:1.8,max:18,icon:'🌀',res:'coins',x:()=>({planks:20+8*state.centrifuges,wool:100+60*state.centrifuges}),count:()=>state.centrifuges,minLevel:4},
 {world:'bees',id:'centTool',name:'Schleuder',names:centNames,desc:'Jede Schleuder-Stufe: +4 % Honig pro Schleudern',base:400000,scale:1.35,max:30,icon:'🥄',res:'coins',count:()=>state.centTool,minLevel:6},
 // Abfüllerei
 {world:'bees',id:'fillers',name:'Abfüllerin einstellen',desc:'Füllt automatisch 4 Honig in 1 Glas pro Takt, abschaltbar',base:9000000,scale:1.7,max:20,icon:'🫙',res:'coins',count:()=>state.fillers,minLevel:10},
@@ -88,7 +88,7 @@ const BEES_UPGRADES=[
   {lvl:41,c:15000000000,p:40000,desc:'Mondhonig-Elixier (limitiert, 1 Glas): ×16, die Auflage beträgt immer genau 1 Glas, jeden Tag'},
   {lvl:44,c:60000000000,p:100000,desc:'Das Goldene Glas (nur zum Anschauen): ×25, wird nicht verkauft, nur versichert'}]},
 // Handel
-{world:'bees',id:'nhalls',name:'Nektarhalle',desc:()=>'Verkauft '+nhRate()+' Nektar pro Takt für je 3,9 Taler, abschaltbar',base:180000,scale:1.55,max:30,icon:'🏠',res:'coins',count:()=>state.nhalls},
+{world:'bees',id:'nhalls',name:'Nektarhalle',desc:()=>'Verkauft '+nhRate()+' Nektar pro Takt für je 3,9 Taler, abschaltbar',base:180000,scale:1.55,max:30,icon:'🏠',res:'coins',x:()=>({planks:10+5*state.nhalls}),count:()=>state.nhalls},
 {world:'bees',id:'bpress',name:'Nektar-Pumpe',icon:'⚙️',pres:'honey',count:()=>state.bpress,tiers:[
   {lvl:12,c:1500000,p:65,desc:'Nektarhallen verkaufen 8 Nektar pro Takt'},
   {lvl:16,c:6000000,p:260,desc:'Nektarhallen verkaufen 16 Nektar pro Takt'},
@@ -115,7 +115,7 @@ const BEES_UPGRADES=[
 ];
 
 // Study (in the field): opens the bee world; timed like the field study, also runs offline
-const APID_UPGRADE={id:'apid',name:'Studium: Apidologie',icon:'🐝',delay:1200000,req:()=>state.studium>0,busy:()=>state.apidEnd>0,busyText:()=>'🐝 Studium läuft – noch '+fmmss((state.apidEnd-Date.now())/1000),msg:'Studium begonnen! In 20 Minuten summt es in der Imkerei (läuft auch offline).',count:()=>state.apid,tiers:[{lvl:40,c:2500000,desc:'Dauert 20 Minuten, auch offline. Danach öffnet sich die Imkerei (Reiter 🐝).'}]};
+const APID_UPGRADE={id:'apid',name:'Studium: Apidologie',icon:'🐝',delay:1200000,alt:[['field',20]],req:()=>state.studium>0,busy:()=>state.apidEnd>0,busyText:()=>'🐝 Studium läuft – noch '+fmmss((state.apidEnd-Date.now())/1000),msg:'Studium begonnen! In 20 Minuten summt es in der Imkerei (läuft auch offline).',count:()=>state.apid,tiers:[{lvl:40,c:2500000,desc:'Dauert 20 Minuten, auch offline. Danach öffnet sich die Imkerei (Reiter 🐝).'}]};
 function beesStudyTick(){
   if(state.apidEnd>0&&Date.now()>=state.apidEnd){
     state.apidEnd=0;state.apid=1;
@@ -140,7 +140,7 @@ function beesStep(){
   for(let i=0;i<(state.autoBSpin?cnt(state.centrifuges):0);i++){const w=bWage();if(state.nectar>=5&&state.coins>=w){state.nectar-=5;state.honey+=procOut('bSpin');state.coins-=w;paid+=w;spun++}}
   for(let i=0;i<(state.autoBFill?cnt(state.fillers):0);i++){const w=bWage();if(state.honey>=4&&state.coins>=w){state.honey-=4;state.jars+=procOut('bFill');state.coins-=w;paid+=w;filled++}}
   for(let i=0;i<(state.autoNectar?cnt(state.nhalls*adAuto('bees')):0);i++){const n=Math.min(state.nectar,nhRate());if(n>0){state.nectar-=n;state.coins+=n*3.9;sold++}}
-  if(state.autoBDeal){const dn=Math.floor(state.bdealers*adAuto('bees')*am+Math.random());for(let i=0;i<dn;i++){const n=Math.min(Math.max(0,Math.floor(state.honey)-honeyNeed()),8);if(n>0){state.honey-=n;state.coins+=n*pHoney;sold++}const k=Math.min(Math.floor(state.jars),2);if(k>=1){state.jars-=k;state.coins+=k*pJar;sold++}}}
+  if(state.autoBDeal||state.autoBDealJ){const dn=Math.floor(state.bdealers*adAuto('bees')*am+Math.random());for(let i=0;i<dn;i++){if(state.autoBDeal){const n=Math.min(Math.max(0,Math.floor(state.honey)-honeyNeed()),8);if(n>0){state.honey-=n;state.coins+=n*pHoney;sold++}}if(state.autoBDealJ){const k=Math.min(Math.floor(state.jars),2);if(k>=1){state.jars-=k;state.coins+=k*pJar;sold++}}}}
   bLastWage=paid;bLastNet=state.coins-c0;
   return{ok:true,gathered,spun,filled,sold,fed:bFed,hives:state.hives};
 }
@@ -159,7 +159,7 @@ function beesFire(e){
   if(shielded){const bd=document.querySelector('#bbadges [data-k="'+e.key+'"]');if(bd){bd.classList.add('pulse');setTimeout(()=>bd.classList.remove('pulse'),2500)}}
   ({bear:sfx.bearAttack,wasp:sfx.waspTakeover,smoker:sfx.varroa,union:sfx.strikeChant}[e.key]||sfx.event)();if(shielded)setTimeout(sfx.shield,500);
   const w=$('beesWorld');w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),600);
-  if(world!=='bees')$('bdot').hidden=false;
+  flagDot('bees','red','🐝 '+msg);
   toast('🐝 '+msg+(shielded?' Der Schutz hat gewirkt.':''),6000);
   render();
 }
@@ -192,7 +192,7 @@ const BLOCK={bSellNectar:()=>!(state.nectar>0||state.beekeepers>0||state.nhalls>
 const bgate=id=>BLOCK[id]&&BLOCK[id]();
 const BKEYMAP={k:'bPanic',a:'bSow',s:'bGather',d:'bSellNectar',f:'bSpin',g:'bSellHoney',h:'bFill',j:'bSellJars',1:'autoNectar',2:'autoBSpin',3:'autoBFill',4:'autoBDeal'};
 const BHOLDABLE=['bSow','bGather','bSellNectar','bSpin','bSellHoney','bFill','bSellJars'];
-const BTOGGLES=[['autoNectar','🏠','1','Nektar verkaufen',()=>state.nhalls>0],['autoBSpin','🌀','2','Schleuderei arbeitet',()=>state.centrifuges>0],['autoBFill','🫙','3','Abfüllerei arbeitet',()=>state.fillers>0],['autoBDeal','🧑‍💼','4','Händlerinnen verkaufen',()=>state.bdealers>0],['autoBSow','🌼','','Gärtnerinnen säen',()=>state.gardeners>0],['autoBGather','🐝','','Imkerinnen sammeln',()=>state.beekeepers>0]];
+const BTOGGLES=[['autoNectar','🏠','1','Nektar verkaufen',()=>state.nhalls>0],['autoBSpin','🌀','2','Schleuderei arbeitet',()=>state.centrifuges>0],['autoBFill','🫙','3','Abfüllerei arbeitet',()=>state.fillers>0],['autoBDeal','🧑‍💼','4','Händlerinnen verkaufen Honig',()=>state.bdealers>0],['autoBDealJ','🧑‍💼','','Händlerinnen verkaufen Gläser',()=>state.bdealers>0],['autoBSow','🌼','','Gärtnerinnen säen',()=>state.gardeners>0],['autoBGather','🐝','','Imkerinnen sammeln',()=>state.beekeepers>0]];
 const BBADGES=[['bear','🚧','Bärenzaun'],['smoker','💨','Varroa-Schutz'],['wasp','🪤','Wespenfalle'],['prdept','📰','PR-Abteilung'],['nhalls','🏠','Nektarhalle'],['centrifuges','🌀','Schleuderei'],['fillers','🫙','Abfüllerei'],['bmarket','📈','Honigbörse'],['bpress','⚙️','Nektar-Pumpe'],['brace','🐝','Zucht'],['bmix','🌸','Blütenmischung'],['bsort','🍯','Honigsorte'],['luxus','👑','Premiumlinie'],['bsower','🚜','Sämaschine'],['bgather','💨','Rauchpfeife']];
 
 const BEES_HTML=`
@@ -214,7 +214,7 @@ const BEES_HTML=`
   <div class="world-caption"><span>DEINE IMKEREI</span><span><b id="blevel">LEVEL 1</b> · <span id="bday">TAG 1</span></span></div>
 </section>
 <section class="controls">
-  <div class="section-heading"><div><h2>Deine Imkerei</h2><p>Ein Volk nach dem anderen.</p></div></div>
+  <div class="section-heading"><div><h2>Deine Imkerei</h2><p>Ein Volk nach dem anderen.</p></div><div class="caps"><div class="cap" title="Volksplätze: so viele Bienenvölker passen auf die Wiese"><span>Völker</span><i><b id="hiveFill"></b></i><em id="hiveTxt"></em></div><div class="cap" title="Blütenkapazität: so viele Blumen blühen auf der Wiese"><span>Blüten</span><i><b id="flowFill"></b></i><em id="flowTxt"></em></div><div class="cap" title="Nektarlager in den Stöcken: pro Volk passen 20 Nektar"><span>Lager</span><i><b id="storeFill"></b></i><em id="storeTxt"></em></div></div></div>
   <div class="actions" id="bactions">
     <button class="primary" id="bSow" title="Blumen säen (Taste A)"><span>🌼</span><strong><i class="lbl">Blumen säen </i>(A)</strong><small id="bSowInfo">gratis</small></button>
     <button id="bGather" title="Nektar sammeln (Taste S)"><span>🐝</span><strong><i class="lbl">Nektar sammeln </i>(S)</strong><small id="bGatherInfo"></small></button>
@@ -266,6 +266,7 @@ function renderBees(){
   if(!BLOCK.bSellJars())set('bSellJars',JAR_N[state.btrader]+' à '+pJar.toFixed(0)+adTag('bees'),'Gläser verkaufen (Taste J): '+JAR_N[state.btrader]+' Gläser à '+pJar.toFixed(0)+' Taler');
   const am=attEff(),d1=x=>x<1e4?x.toLocaleString('de-DE',{maximumFractionDigits:1}):fmtN(x);
   showCard('bKeep',state.beekeepers>0);showCard('bNet',state.beekeepers>0||state.nhalls>0||state.centrifuges>0||state.fillers>0||state.bdealers>0);
+  setCap('hive',state.hives,hiveCap());setCap('flow',state.flowers,flowerCap());setCap('store',state.store,Math.max(1,state.hives*20));
   $('bHive').textContent=fmtN(state.hives)+' / '+hiveCap();
   $('bHiveInfo').textContent=Date.now()<state.bStrikeEnd?'✊ Streik! Kein Nektar':bFed<0.9?'⚠ Hunger – säe Blumen!':'+'+fmtN(state.hives*nectarMult())+' Nektar/Takt wächst';
   $('bFlow').textContent=fmtN(state.flowers)+' / '+fmtN(flowerCap());
@@ -275,7 +276,7 @@ function renderBees(){
   const net=bLastNet,nb=$('bNet');
   nb.textContent=(net>=0?'+':'−')+d1(Math.abs(net))+'/Takt';nb.classList.toggle('pos',net>0);nb.classList.toggle('neg',net<0);
   $('bNetInfo').textContent='+'+d1(net+bLastWage)+' Einnahmen − '+d1(bLastWage)+' Löhne';
-  chkSync(BTOGGLES,{autoNectar:'bSellNectar',autoBSpin:'bSpin',autoBFill:'bFill',autoBDeal:['bSellHoney','bSellJars'],autoBSow:'bSow',autoBGather:'bGather'});
+  chkSync(BTOGGLES,{autoNectar:'bSellNectar',autoBSpin:'bSpin',autoBFill:'bFill',autoBDeal:'bSellHoney',autoBDealJ:'bSellJars',autoBSow:'bSow',autoBGather:'bGather'});
   // scene
   {const st=hiveStage(beeLevel()),b=$('hive');if(b.dataset.st!==String(st)){b.dataset.st=st;b.innerHTML=hiveSvg(st);b.title=HIVE_NAMES[st]}}
   const fr=state.flowers/flowerCap(),sig=[Math.min(state.hives,16),Math.min(state.beekeepers,3),Math.round(fr*4),BBADGES.map(b=>state[b[0]]>0?1:0).join('')].join(',');

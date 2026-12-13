@@ -28,3 +28,8 @@ Zusätzlich zu Abschnitt 4: Aktionsmengen, Upgrade-Stufen und Geschwindigkeiten 
 - Rohstoffe müssen sinnvoll zwischen Direktverkauf, Zwischenprodukten und Endprodukten aufteilbar sein. Produktion, Verarbeitung und Verkauf der einzelnen Stufen müssen aufeinander abgestimmt und ausbaubar bzw. automatisierbar sein.
 - Die Optimierung der gesamten Kette soll langfristig den größten wirtschaftlichen Erfolg ermöglichen. Eine Spezialisierung auf einzelne Stufen bleibt eine mögliche, aber gegebenenfalls weniger effiziente Strategie; isoliertes Maximieren einer Ressource darf nicht der offensichtliche wirtschaftliche Königsweg sein.
 - Engpässe sollen strategische Entscheidungen fördern und nicht den Spielfortschritt blockieren.
+
+## Umgesetzt (Stand dieser Runde)
+
+- Weltübergreifende Kosten: Wollhalle/Spinnerei (Feld) und Nektarhalle/Schleuderei (Imkerei) kosten zusätzlich Bretter, die Schleuderei auch Wolle (`x:()=>({…})` an der Upgrade-Definition). Bretter/Wolle werden dazu in anderen Welten in der Kopfleiste eingeblendet. Werte sind ein erster Wurf und noch mit dem Simulator zu prüfen.
+- Prozesskarte (ⓘ im Feld- und Imkerei-Bild): Vorrat, Zufluss, Abnahme und Verkauf pro Takt, Engpass rot, Überschuss orange. Wald und Konzern haben noch keine Karte.

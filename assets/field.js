@@ -1,5 +1,5 @@
 // Field world (sheep): a second playthrough of the same idea. Loaded before script.js; it relies on script.js globals at call time.
-const FIELD_INITIAL={restaurant:0,vegan:0,studium:0,studiumEnd:0,sheep:0,grass:0,fleece:0,wool:0,yarn:0,sweater:0,breed:0,hunger:0,shepherds:0,sowers:0,halls:0,pasture:0,spinneries:0,knitters:0,sheepBought:0,shearer:0,seeder:0,merino:0,fmarket:0,press:0,spinEdu:0,knitEdu:0,fdealers:0,ftrader:0,dog:0,ffence:0,vet:0,well:0,fEvNext:0,autoSow:1,autoShear:1,autoWool:1,autoSpin:1,autoKnit:1,autoDeal:1};
+const FIELD_INITIAL={restaurant:0,vegan:0,studium:0,studiumEnd:0,sheep:0,grass:0,fleece:0,wool:0,yarn:0,sweater:0,breed:0,hunger:0,shepherds:0,sowers:0,halls:0,pasture:0,spinneries:0,knitters:0,sheepBought:0,shearer:0,seeder:0,merino:0,fmarket:0,press:0,spinEdu:0,knitEdu:0,fdealers:0,ftrader:0,dog:0,ffence:0,vet:0,well:0,fEvNext:0,autoSow:1,autoShear:1,autoWool:1,autoSpin:1,autoKnit:1,autoDeal:1,autoDealS:1};
 const grassCap=()=>100+100*state.pasture;
 const sheepCap=()=>20+15*state.pasture;
 const fieldPurchases=()=>state.shepherds+state.sowers+state.halls+state.pasture+state.spinneries+state.knitters;
@@ -44,7 +44,7 @@ const FIELD_UPGRADES=[
   {lvl:44,c:10000000000,desc:'Schaf aus dem 3D-Drucker (Premium-Vegan-Plus): 100 % ohne Schaf, ×1,5 im Preis. Kein Schaf wurde verletzt, nur der Geschmack.'}]},
 {world:'field',id:'shepherds',name:'Schäferin einstellen',desc:()=>'Schert automatisch bis zu '+shearAmt()+' Wolle pro Takt (so viel wie ein Klick auf „Scheren“, die Schermaschine erhöht das), bekommt Lohn pro Arbeitsschritt',base:2400,scale:1.5,max:30,icon:'🧑‍🌾',res:'coins',count:()=>state.shepherds},
 {world:'field',id:'sowers',name:'Säerin einstellen',desc:'Sät automatisch Gras, bekommt Lohn pro Arbeitsschritt',base:1800,scale:1.5,max:30,icon:'🌾',res:'coins',count:()=>state.sowers},
-{world:'field',id:'halls',name:'Wollhalle',desc:()=>'Verkauft '+hallRate()+' Wolle pro Takt für je 3,9 Taler, abschaltbar',base:1800,scale:1.55,max:30,icon:'🏠',res:'coins',count:()=>state.halls},
+{world:'field',id:'halls',name:'Wollhalle',desc:()=>'Verkauft '+hallRate()+' Wolle pro Takt für je 3,9 Taler, abschaltbar',base:1800,scale:1.55,max:30,icon:'🏠',res:'coins',x:()=>({planks:5+3*state.halls}),count:()=>state.halls},
 {world:'field',id:'pasture',name:'Weide erweitern',desc:'+100 Gras-Kapazität und Platz für 15 weitere Schafe',base:3600,scale:1.55,max:30,icon:'🏞️',res:'coins',count:()=>state.pasture,minLevel:2},
 {world:'field',id:'sheepBought',name:'Schaf kaufen',desc:'+1 Schaf (die Herde vermehrt sich bei genug Gras von selbst)',base:900,scale:1.12,max:30,icon:'🐑',res:'coins',count:()=>state.sheepBought,can:()=>state.sheep<sheepCap(),onBuy:()=>{state.sheep=Math.min(sheepCap(),state.sheep+1)}},
 {world:'field',id:'seeder',name:'Sämaschine',icon:'🚜',count:()=>state.seeder,tiers:[
@@ -55,7 +55,7 @@ const FIELD_UPGRADES=[
   {lvl:3,c:5000,desc:'Scheren: bis zu 30 Wolle pro Klick und pro Schäferin'},
   {lvl:10,c:50000,desc:'Scheren: bis zu 100 Wolle pro Klick und pro Schäferin'},
   {lvl:18,c:500000,desc:'Scheren: bis zu 300 Wolle pro Klick und pro Schäferin'}]},
-{world:'field',id:'spinneries',name:'Spinnerei',desc:'Macht aus 5 Wolle 1 Garn pro Takt, abschaltbar',base:12000,scale:1.8,max:18,icon:'🧵',res:'coins',count:()=>state.spinneries,minLevel:4},
+{world:'field',id:'spinneries',name:'Spinnerei',desc:'Macht aus 5 Wolle 1 Garn pro Takt, abschaltbar',base:12000,scale:1.8,max:18,icon:'🧵',res:'coins',x:()=>({planks:10+5*state.spinneries}),count:()=>state.spinneries,minLevel:4},
 {world:'field',id:'spinEdu',name:'Spinn-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Garn spinnen“ (Taste F) ist jetzt freigeschaltet.',count:()=>state.spinEdu,tiers:[
   {lvl:5,c:5000,desc:'„Garn spinnen“ (auch ohne Spinnerei): 10 Wolle → 2 Garn pro Klick'},
   {lvl:12,c:50000,desc:'Garn spinnen: 40 Wolle → 8 Garn pro Klick'},
@@ -112,7 +112,7 @@ function fieldStep(){
   for(let i=0;i<(state.autoWool?cnt(state.halls*adAuto('field')):0);i++){const n=Math.min(state.wool,hallRate());if(n>0){state.wool-=n;state.coins+=n*hallPrice();sold++}}
   // halls also clear an existing backlog above the buffer (5 % per tick at the hall price), so old stock does not stay stuck
   if(state.autoWool&&state.halls>0&&state.wool>woolBuffer()){const x=Math.floor((state.wool-woolBuffer())*0.05*am);if(x>0){state.wool-=x;state.coins+=x*hallPrice();sold++}}
-  if(state.autoDeal){const dn=Math.floor(state.fdealers*adAuto('field')*am+Math.random());for(let i=0;i<dn;i++){const n=Math.min(Math.max(0,Math.floor(state.yarn)-yarnNeed()),8);if(n>0){state.yarn-=n;state.coins+=n*pYarn;sold++}const k=Math.min(Math.floor(state.sweater),2);if(k>=1){state.sweater-=k;state.coins+=k*pSweater;sold++}}}
+  if(state.autoDeal||state.autoDealS){const dn=Math.floor(state.fdealers*adAuto('field')*am+Math.random());for(let i=0;i<dn;i++){if(state.autoDeal){const n=Math.min(Math.max(0,Math.floor(state.yarn)-yarnNeed()),8);if(n>0){state.yarn-=n;state.coins+=n*pYarn;sold++}}if(state.autoDealS){const k=Math.min(Math.floor(state.sweater),2);if(k>=1){state.sweater-=k;state.coins+=k*pSweater;sold++}}}}
   if(state.restaurant>0){const rate=REST_RATE[Math.min(state.restaurant,7)],sh=VEGAN_SHARE[Math.min(state.vegan,6)];const avail=Math.max(0,state.sheep-Math.ceil(sheepCap()*0.25));const real=Math.min(Math.round(rate*(1-sh)),avail);const dishes=real+rate*sh;if(dishes>0){state.sheep-=real;state.coins+=dishes*pDish()*(1+0.5*sh);sold++}}
   fLastWage=paid;fLastNet=state.coins-c0;
   return{ok:true,sheared,spun,knit,sold,fed:fFed,sheep:state.sheep};
@@ -131,7 +131,7 @@ function fieldFire(e){
   if(shielded){const bd=document.querySelector('#fbadges [data-k="'+e.key+'"]');if(bd){bd.classList.add('pulse');setTimeout(()=>bd.classList.remove('pulse'),2500)}}
   sfx.event();sfx.bleat();if(shielded)setTimeout(sfx.shield,500);
   const w=$('fieldWorld');w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),600);
-  if(world!=='field')$('fdot').hidden=false;
+  flagDot('field','red','🐑 '+msg);
   toast('🐑 '+msg+(shielded?' Der Schutz hat gewirkt.':''),6000);
   render();
 }
@@ -160,7 +160,7 @@ const FLOCK={fSellWool:()=>!(state.wool>0||state.shepherds>0||state.halls>0),fSp
 const fgate=id=>FLOCK[id]&&FLOCK[id]();
 const FKEYMAP={a:'fSow',s:'fShear',d:'fSellWool',f:'fSpin',g:'fSellYarn',h:'fKnit',j:'fSellSwe',1:'autoWool',2:'autoSpin',3:'autoKnit',4:'autoDeal',5:'autoMusic'};
 const FHOLDABLE=['fSow','fShear','fSellWool','fSpin','fSellYarn','fKnit','fSellSwe'];
-const FTOGGLES=[['autoWool','🏠','1','Wolle verkaufen',()=>state.halls>0],['autoSpin','🧵','2','Spinnerei arbeitet',()=>state.spinneries>0],['autoKnit','🧶','3','Strickerei arbeitet',()=>state.knitters>0],['autoDeal','🧑‍💼','4','Händlerinnen verkaufen',()=>state.fdealers>0],['autoSow','🌾','','Säerinnen säen',()=>state.sowers>0],['autoShear','✂️','','Schäferinnen scheren',()=>state.shepherds>0]];
+const FTOGGLES=[['autoWool','🏠','1','Wolle verkaufen',()=>state.halls>0],['autoSpin','🧵','2','Spinnerei arbeitet',()=>state.spinneries>0],['autoKnit','🧶','3','Strickerei arbeitet',()=>state.knitters>0],['autoDeal','🧑‍💼','4','Händlerinnen verkaufen Garn',()=>state.fdealers>0],['autoDealS','🧑‍💼','','Händlerinnen verkaufen Pullover',()=>state.fdealers>0],['autoSow','🌾','','Säerinnen säen',()=>state.sowers>0],['autoShear','✂️','','Schäferinnen scheren',()=>state.shepherds>0]];
 const FBADGES=[['dog','🐕','Hütehund'],['well','⛲','Brunnen'],['vet','🩺','Tierarzt'],['ffence','🚧','Weidezaun'],['halls','🏠','Wollhalle'],['spinneries','🧵','Spinnerei'],['knitters','🧶','Strickerei'],['fmarket','🏪','Wollmarkt'],['restaurant','🍽️','Restaurant'],['vegan','🌱','Veganer Schafersatz'],['press','⚙️','Wollpresse'],['merino','🐏','Merino-Zucht'],['seeder','🚜','Sämaschine'],['shearer','✂️','Schermaschine'],['spinEdu','🎓','Spinn-Weiterbildung'],['knitEdu','🎓','Strick-Weiterbildung'],['fdealers','🧑‍💼','Wollhändler']];
 
 const FIELD_HTML=`
@@ -182,7 +182,7 @@ const FIELD_HTML=`
   <div class="world-caption"><span>DEIN FELD</span><span><b id="flevel">LEVEL 1</b> · <span id="fday">TAG 1</span></span></div>
 </section>
 <section class="controls">
-  <div class="section-heading"><div><h2>Dein Feld</h2><p>Ein Schaf nach dem anderen.</p></div><div class="caps"><div class="cap" title="Weidekapazität: so viele Schafe passen auf die Weide"><span>Weide</span><i><b id="sheepFill"></b></i><em id="sheepTxt"></em></div><div class="cap" title="Graskapazität: so viel Gras passt ins Lager"><span>Gras</span><i><b id="grassFill"></b></i><em id="grassTxt"></em></div><div class="cap tick" title="Takt: Automatik arbeitet, sobald die Leiste leer ist"><span>Takt</span><i><b class="tickFill"></b></i></div></div></div>
+  <div class="section-heading"><div><h2>Dein Feld</h2><p>Ein Schaf nach dem anderen.</p></div><div class="caps"><div class="cap" title="Weidekapazität: so viele Schafe passen auf die Weide"><span>Weide</span><i><b id="sheepFill"></b></i><em id="sheepTxt"></em></div><div class="cap" title="Graskapazität: so viel Gras passt ins Lager"><span>Gras</span><i><b id="grassFill"></b></i><em id="grassTxt"></em></div></div></div>
   <div class="actions" id="factions">
     <button class="primary" id="fSow" title="Gras säen (Taste A)"><span>🌾</span><strong><i class="lbl">Gras säen </i>(A)</strong><small id="fSowInfo">gratis</small></button>
     <button id="fShear" title="Schafe scheren (Taste S)"><span>✂️</span><strong><i class="lbl">Scheren </i>(S)</strong><small id="fShearInfo"></small></button>
@@ -215,7 +215,7 @@ function setWorld(w){
   $('tabField').classList.toggle('on',w==='field');
   $('tabBees').classList.toggle('on',w==='bees');
   $('tabCorp').classList.toggle('on',w==='corp');
-  if(w==='field')$('fdot').hidden=true;else if(w==='bees')$('bdot').hidden=true;else if(w==='corp')$('cdot').hidden=true;else $('wdot').hidden=true;
+  $(DOTS[w]).hidden=true;if(dotInfo[w]){const i=dotInfo[w];delete dotInfo[w];setTimeout(()=>toast((i.kind==='red'?'🔴 ':'🟢 ')+i.msg,6000),50)}
   window.scrollTo(0,0);
   render();
 }
@@ -272,7 +272,7 @@ function renderField(){
   const net=fLastNet,nb=$('fNet');
   nb.textContent=(net>=0?'+':'−')+d1(Math.abs(net))+'/Takt';nb.classList.toggle('pos',net>0);nb.classList.toggle('neg',net<0);
   $('fNetInfo').textContent='+'+d1(net+fLastWage)+' Einnahmen − '+d1(fLastWage)+' Löhne';
-  chkSync(FTOGGLES,{autoWool:'fSellWool',autoSpin:'fSpin',autoKnit:'fKnit',autoDeal:['fSellYarn','fSellSwe'],autoSow:'fSow',autoShear:'fShear'});
+  chkSync(FTOGGLES,{autoWool:'fSellWool',autoSpin:'fSpin',autoKnit:'fKnit',autoDeal:'fSellYarn',autoDealS:'fSellSwe',autoSow:'fSow',autoShear:'fShear'});
   // scene
   {const st=farmStage(fieldLevel()),b=$('barn');if(b.dataset.st!==String(st)){b.dataset.st=st;b.innerHTML=farmSvg(st);b.title=FARM_NAMES[st]}}
   const fr=state.grass/grassCap(),sig=[Math.min(state.sheep,16),Math.min(state.shepherds,3),state.dog,Math.round(fr*4),FBADGES.map(b=>state[b[0]]>0?1:0).join('')].join(',');

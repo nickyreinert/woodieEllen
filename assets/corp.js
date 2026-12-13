@@ -1,6 +1,6 @@
 // Corporation layer (Konzernzentrale), see docs/design-konzern.md. Loaded before script.js; relies on script.js globals at call time.
 // Synergies come from meetings and are "verwertet" into coins; department heads automatically buy upgrades of one world.
-const CORP_INITIAL={corp:0,syn:0,interns:0,secretary:0,deptF:0,deptFi:0,deptB:0,meetRoom:0,consult:0,taxadv:0,comms:0,regions:0,supply:0,moon:0,folien:0,strat:0,slideEdu:0,stratEdu:0,slideStaff:0,stratStaff:0,controller:0,brM:0,brF:0,brC:0,brandM:0,brandF:0,brandC:0,autoSlide:1,autoStrat:1,autoCtrl:1,autoBrM:1,autoBrF:1,autoBrC:1,cEvNext:0,autoIntern:1,autoSec:1,autoDeptF:1,autoDeptFi:1,autoDeptB:1};
+const CORP_INITIAL={corp:0,syn:0,interns:0,secretary:0,deptF:0,deptFi:0,deptB:0,meetRoom:0,consult:0,taxadv:0,comms:0,regions:0,supply:0,moon:0,folien:0,strat:0,slideEdu:0,stratEdu:0,slideStaff:0,stratStaff:0,controller:0,brM:0,brF:0,brC:0,brandM:0,brandF:0,brandC:0,autoSlide:1,autoStrat:1,autoCtrl:1,autoCtrlS:1,autoBrM:1,autoBrF:1,autoBrC:1,cEvNext:0,autoIntern:1,autoSec:1,autoDeptF:1,autoDeptFi:1,autoDeptB:1};
 const corpPurchases=()=>state.interns+state.secretary+state.deptF+state.deptFi+state.deptB+state.regions+state.slideStaff+state.stratStaff+state.controller+state.brM+state.brF+state.brC;
 const corpLevel=()=>levelW('corp');
 const MEET_MULT=[1,1.5,2.2,3.2,4.5,6.5,9,13],CONS_MULT=[1,1.25,1.6,2.1,2.8,3.8];
@@ -17,7 +17,7 @@ const CORP_NO_AUTOBUY=['studium','apid','corp','robots'];
 // cheapest upgrade of a world that can be bought right now (coin price decides, items priced in goods count as expensive)
 const cheapest=w=>{let best=null,bp=Infinity;for(const u of upgrades){if((u.world||'forest')!==w||CORP_NO_AUTOBUY.includes(u.id)||!canBuy(u))continue;const p=prices(u).coins||1e18;if(p<bp){bp=p;best=u}}return best};
 
-const CORP_FOUND={id:'corp',name:'Konzernzentrale gründen',icon:'🏢',req:()=>state.apid>0,count:()=>state.corp,msg:'Konzern gegründet! Frau Honigmann bringt den ersten Kaffee. Neuer Reiter „🏢 Konzern“.',onBuy:()=>{sfx.corpFound();setTimeout(()=>setWorld('corp'),500)},tiers:[{lvl:60,c:4e7,desc:'Aus dem Familienbetrieb wird ein Konzern: neuer Reiter 🏢 Konzern, der das Einkaufen automatisiert.'}]};
+const CORP_FOUND={id:'corp',name:'Konzernzentrale gründen',icon:'🏢',alt:[['field',40],['bees',20]],req:()=>state.apid>0,count:()=>state.corp,msg:'Konzern gegründet! Frau Honigmann bringt den ersten Kaffee. Neuer Reiter „🏢 Konzern“.',onBuy:()=>{sfx.corpFound();setTimeout(()=>setWorld('corp'),500)},tiers:[{lvl:60,c:4e7,desc:'Aus dem Familienbetrieb wird ein Konzern: neuer Reiter 🏢 Konzern, der das Einkaufen automatisiert.'}]};
 const CORP_UPGRADES=[
 {world:'corp',id:'interns',name:'Praktikantin einstellen',desc:'Hält automatisch ein Meeting pro Takt (Ergebnis: Synergien)',base:1e7,scale:1.5,max:30,icon:'🧑‍💼',res:'coins',count:()=>state.interns},
 {world:'corp',id:'secretary',name:'Sekretärin einstellen',desc:()=>'Frau Honigmann verwertet automatisch pro Takt und Stufe so viele Synergien, wie 10 Meetings bringen (jetzt '+fmtN(10*meetGain())+')',base:2e7,scale:1.7,max:20,icon:'👩‍💼',res:'coins',count:()=>state.secretary},
@@ -102,7 +102,7 @@ function corpFire(e){
   const msg=e.hit(shielded?0.3:1);
   (e.key==='taxadv'?sfx.taxAudit:sfx.shitstorm)();if(shielded)setTimeout(sfx.shield,500);
   const w=$('corpWorld');w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),600);
-  if(world!=='corp')$('cdot').hidden=false;
+  flagDot('corp','red','🏢 '+msg);
   toast('🏢 '+msg+(shielded?' Der Schutz hat gewirkt.':''),6000);
   render();
 }
@@ -125,7 +125,7 @@ function corpStep(){
   if(state.autoSec&&state.secretary>0){const n=Math.min(Math.floor(state.syn),secCap());if(n>0){state.syn-=n;state.coins+=n*pSyn();sold=n}}
   if(state.autoSlide&&state.slideStaff>0){for(let i=0,n=cnt(state.slideStaff);i<n;i++){if(state.syn>=5){state.syn-=5;state.folien+=procOut('cSlide')}}}
   if(state.autoStrat&&state.stratStaff>0){for(let i=0,n=cnt(state.stratStaff);i<n;i++){if(state.folien>=4){state.folien-=4;state.strat+=procOut('cStrat')}}}
-  if(state.autoCtrl&&state.controller>0){const f=Math.min(Math.floor(state.folien),10*state.controller),t=Math.min(Math.floor(state.strat),5*state.controller);if(f>0){state.folien-=f;state.coins+=f*pFolie();sold+=f}if(t>0){state.strat-=t;state.coins+=t*pStrat();sold+=t}}
+  if((state.autoCtrl||state.autoCtrlS)&&state.controller>0){const f=Math.min(Math.floor(state.folien),10*state.controller),t=Math.min(Math.floor(state.strat),5*state.controller);if(state.autoCtrl&&f>0){state.folien-=f;state.coins+=f*pFolie();sold+=f}if(state.autoCtrlS&&t>0){state.strat-=t;state.coins+=t*pStrat();sold+=t}}
   for(const [k,a,stock,bk,per,price] of BRANCHES){if(!state[a]||!state[k])continue;const n=Math.min(Math.floor(state[stock]),per*state[k]);if(n>0){state[stock]-=n;state.coins+=n*price*BR_MULT[Math.min(state[bk],6)];sold++}}
   for(const [k,w,a] of [['deptF','forest','autoDeptF'],['deptFi','field','autoDeptFi'],['deptB','bees','autoDeptB']]){
     if(!state[a]||!state[k])continue;
@@ -138,7 +138,7 @@ const CLOCKS={cSlide:()=>!(state.slideEdu||state.slideStaff),cSellSlide:()=>!(st
 const cgate=id=>CLOCKS[id]&&CLOCKS[id]();
 const CKEYMAP={a:'cMeet',s:'cSell',d:'cSlide',f:'cSellSlide',g:'cStrat',h:'cSellStrat',1:'autoIntern',2:'autoSec',3:'autoDeptF'};
 const CHOLDABLE=['cMeet','cSell','cSlide','cSellSlide','cStrat','cSellStrat'];
-const CTOGGLES=[['autoIntern','🧑‍💼','1','Praktikantinnen halten Meetings',()=>state.interns>0],['autoSec','👩‍💼','2','Sekretärin verwertet Synergien',()=>state.secretary>0],['autoDeptF','🌲','3','Abteilung Wald kauft ein',()=>state.deptF>0],['autoDeptFi','🐑','','Abteilung Feld kauft ein',()=>state.deptFi>0],['autoDeptB','🐝','','Abteilung Imkerei kauft ein',()=>state.deptB>0],['autoSlide','📑','','Folien-Praktikantinnen erstellen Folien',()=>state.slideStaff>0],['autoStrat','📈','','Strategieberaterinnen entwickeln Strategien',()=>state.stratStaff>0],['autoCtrl','🧮','','Controllerinnen verwerten',()=>state.controller>0],['autoBrM','🏬','','Möbelhäuser verkaufen',()=>state.brM>0],['autoBrF','🏬','','Modehäuser verkaufen',()=>state.brF>0],['autoBrC','☕','','Cafés verkaufen',()=>state.brC>0]];
+const CTOGGLES=[['autoIntern','🧑‍💼','1','Praktikantinnen halten Meetings',()=>state.interns>0],['autoSec','👩‍💼','2','Sekretärin verwertet Synergien',()=>state.secretary>0],['autoDeptF','🌲','3','Abteilung Wald kauft ein',()=>state.deptF>0],['autoDeptFi','🐑','','Abteilung Feld kauft ein',()=>state.deptFi>0],['autoDeptB','🐝','','Abteilung Imkerei kauft ein',()=>state.deptB>0],['autoSlide','📑','','Folien-Praktikantinnen erstellen Folien',()=>state.slideStaff>0],['autoStrat','📈','','Strategieberaterinnen entwickeln Strategien',()=>state.stratStaff>0],['autoCtrl','🧮','','Controllerinnen verwerten Folien',()=>state.controller>0],['autoCtrlS','🧮','','Controllerinnen verwerten Strategien',()=>state.controller>0],['autoBrM','🏬','','Möbelhäuser verkaufen',()=>state.brM>0],['autoBrF','🏬','','Modehäuser verkaufen',()=>state.brF>0],['autoBrC','☕','','Cafés verkaufen',()=>state.brC>0]];
 const CORP_HTML=`
 <div class="production">
     <div id="cSynCard"><span>🤝 Synergien</span><strong id="cSyn">0</strong><small id="cSynInfo"></small></div>
@@ -207,7 +207,7 @@ function renderCorp(){
   for(const [k,a,stock,bk,per,price,label] of BRANCHES){const card={brM:'cBrM',brF:'cBrF',brC:'cBrC'}[k];$(card).style.display=state[k]>0?'':'none';$(card+'n').textContent=state[k];$(card+'info').textContent=fmtN(per*state[k])+' '+label+'/Takt zu '+fmtN(price*BR_MULT[Math.min(state[bk],6)])}
   $('cMeetInfo').textContent='+'+fmtN(meetGain())+' Synergien';
   $('cSellInfo').textContent=fmtN(Math.floor(state.syn))+' à '+fmtN(pSyn());
-  chkSync(CTOGGLES,{autoIntern:'cMeet',autoSec:'cSell',autoDeptF:'cDF',autoDeptFi:'cDFi',autoDeptB:'cDB',autoSlide:'cSlide',autoStrat:'cStrat',autoCtrl:['cSellSlide','cSellStrat'],autoBrM:'cBrM',autoBrF:'cBrF',autoBrC:'cBrC'});
+  chkSync(CTOGGLES,{autoIntern:'cMeet',autoSec:'cSell',autoDeptF:'cDF',autoDeptFi:'cDFi',autoDeptB:'cDB',autoSlide:'cSlide',autoStrat:'cStrat',autoCtrl:'cSellSlide',autoCtrlS:'cSellStrat',autoBrM:'cBrM',autoBrF:'cBrF',autoBrC:'cBrC'});
   {const st=corpStage(corpLevel()),b=$('csite');if(b.dataset.st!==String(st)){b.dataset.st=st;b.innerHTML=corpSvg(st);b.title=CORP_NAMES[st]}}
   const sig=Math.min(state.interns,6)+','+Math.min(state.secretary,2);
   const cc=$('ccrew');
