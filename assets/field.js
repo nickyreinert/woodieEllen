@@ -75,7 +75,7 @@ const FIELD_UPGRADES=[
   {lvl:14,c:3000,p:100,desc:'Verkauf pro Klick: 60 Wolle · 30 Garn · 15 Pullover'},
   {lvl:20,c:12000,p:400,desc:'Verkauf pro Klick: 200 Wolle · 100 Garn · 50 Pullover'},
   {lvl:26,c:48000,p:1600,desc:'Verkauf pro Klick: 600 Wolle · 300 Garn · 150 Pullover'}]},
-{world:'field',id:'knitters',name:'Strickerei einstellen',desc:'Strickt automatisch aus 4 Garn 1 Pullover pro Takt, abschaltbar',base:90000,scale:1.7,max:20,icon:'🧶',res:'coins',count:()=>state.knitters,minLevel:16},
+{world:'field',id:'knitters',name:'Strickerin einstellen',desc:'Strickt automatisch aus 4 Garn 1 Pullover pro Takt, abschaltbar',base:90000,scale:1.7,max:20,icon:'🧶',res:'coins',count:()=>state.knitters,minLevel:16},
 {world:'field',id:'knitEdu',name:'Strick-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Pullover stricken“ (Taste H) ist jetzt freigeschaltet.',count:()=>state.knitEdu,tiers:[
   {lvl:18,c:7500,desc:'„Pullover stricken“ (auch ohne Strickerei): 8 Garn → 2 Pullover pro Klick'},
   {lvl:26,c:75000,desc:'Pullover stricken: 40 Garn → 10 Pullover pro Klick'},

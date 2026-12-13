@@ -106,7 +106,7 @@ const BEES_UPGRADES=[
   {lvl:26,c:48000000,p:3200,desc:'Verkauf pro Klick: 600 Nektar · 300 Honig · 150 Gläser'}]},
 // Schutz
 {world:'bees',id:'bear',name:'Bärenzaun',desc:'Schützt vor Bären (−70 % Schaden)',base:40,scale:1,icon:'🚧',res:'honey',count:()=>state.bear,minLevel:6,max:1,unlock:'Gefahr im Honig! Schutzbauten sind verfügbar.'},
-{world:'bees',id:'smoker',name:'Räucherpfeife',desc:'Schützt vor Varroa-Milben (−70 % Schaden)',base:60,scale:1,icon:'💨',res:'honey',count:()=>state.smoker,minLevel:6,max:1},
+{world:'bees',id:'smoker',name:'Varroa-Schutz',desc:'Schützt vor Varroa-Milben (−70 % Schaden)',base:60,scale:1,icon:'💨',res:'honey',count:()=>state.smoker,minLevel:6,max:1},
 {world:'bees',id:'wasp',name:'Wespenfalle',desc:'Schützt vor feindlichen Wespen-Übernahmen (−70 % Schaden)',base:80,scale:1,icon:'🪤',res:'honey',count:()=>state.wasp,minLevel:6,max:1},
 {world:'bees',id:'union',name:'Anti-Gewerkschafts-Berater',desc:'Schützt vor Schwarm-Streiks (−70 % Schaden)',base:100,scale:1,icon:'⚖️',res:'honey',count:()=>state.union,minLevel:8,max:1},
 {world:'bees',id:'drones',name:'Drohnen-Praktikantin',desc:'Unbezahlt. +2 % Nektar pro Volk. Übernahme-Chance 0 %, Übernahme-Hoffnung 100 %.',base:2000000,scale:1.4,max:20,icon:'🧑‍💼',res:'coins',count:()=>state.drones,minLevel:10},
@@ -193,7 +193,7 @@ const bgate=id=>BLOCK[id]&&BLOCK[id]();
 const BKEYMAP={k:'bPanic',a:'bSow',s:'bGather',d:'bSellNectar',f:'bSpin',g:'bSellHoney',h:'bFill',j:'bSellJars',1:'autoNectar',2:'autoBSpin',3:'autoBFill',4:'autoBDeal'};
 const BHOLDABLE=['bSow','bGather','bSellNectar','bSpin','bSellHoney','bFill','bSellJars'];
 const BTOGGLES=[['autoNectar','🏠','1','Nektar verkaufen',()=>state.nhalls>0],['autoBSpin','🌀','2','Schleuderei arbeitet',()=>state.centrifuges>0],['autoBFill','🫙','3','Abfüllerei arbeitet',()=>state.fillers>0],['autoBDeal','🧑‍💼','4','Händlerinnen verkaufen',()=>state.bdealers>0],['autoBSow','🌼','','Gärtnerinnen säen',()=>state.gardeners>0],['autoBGather','🐝','','Imkerinnen sammeln',()=>state.beekeepers>0]];
-const BBADGES=[['bear','🚧','Bärenzaun'],['smoker','💨','Räucherpfeife'],['wasp','🪤','Wespenfalle'],['prdept','📰','PR-Abteilung'],['nhalls','🏠','Nektarhalle'],['centrifuges','🌀','Schleuderei'],['fillers','🫙','Abfüllerei'],['bmarket','📈','Honigbörse'],['bpress','⚙️','Nektar-Pumpe'],['brace','🐝','Zucht'],['bmix','🌸','Blütenmischung'],['bsort','🍯','Honigsorte'],['luxus','👑','Premiumlinie'],['bsower','🚜','Sämaschine'],['bgather','💨','Rauchpfeife']];
+const BBADGES=[['bear','🚧','Bärenzaun'],['smoker','💨','Varroa-Schutz'],['wasp','🪤','Wespenfalle'],['prdept','📰','PR-Abteilung'],['nhalls','🏠','Nektarhalle'],['centrifuges','🌀','Schleuderei'],['fillers','🫙','Abfüllerei'],['bmarket','📈','Honigbörse'],['bpress','⚙️','Nektar-Pumpe'],['brace','🐝','Zucht'],['bmix','🌸','Blütenmischung'],['bsort','🍯','Honigsorte'],['luxus','👑','Premiumlinie'],['bsower','🚜','Sämaschine'],['bgather','💨','Rauchpfeife']];
 
 const BEES_HTML=`
 <div class="production">
