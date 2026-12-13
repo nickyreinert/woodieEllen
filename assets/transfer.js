@@ -19,7 +19,7 @@
     if(!Object.keys(out).length)throw new Error('Leerer Spielstand');
     return out;
   }
-  const linkOf=code=>(location.protocol==='file:'?'https://nickyreinert.github.io/woodieEllen/':location.origin+location.pathname)+'#s='+code;
+  const linkOf=code=>(location.protocol==='file:'?'https://timber.nickyreinert.de/':location.origin+location.pathname)+'#s='+code;
 
   function applyImport(d){
     if(!confirm('Aktuellen Spielstand auf diesem Gerät überschreiben?'))return false;
