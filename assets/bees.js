@@ -285,7 +285,7 @@ function renderBees(){
     let h='';for(let i=0;i<Math.min(state.hives,16);i++)h+='<span style="animation-delay:'+((i*0.37)%1.6)+'s;animation-duration:'+(1.2+(i%4)*0.3)+'s">🐝</span>';
     if(state.hives>16)h+='<span class="more">+'+(state.hives-16)+'</span>';
     sw.innerHTML=h+'<span class="plabel">🐝 Völker ×'+state.hives+'</span>';
-    let c='';if(state.beekeepers>0){c+='<div class="cgroup"><div>';for(let i=0;i<Math.min(3,state.beekeepers);i++)c+='<span style="animation-delay:'+(i*0.3)+'s">🧑‍🌾</span>';c+='</div><span class="plabel">Imkerinnen ×'+state.beekeepers+'</span></div>'}
+    let c='<div class="cgroup"><div><span>🧔</span></div><span class="plabel">Woodie Ellen</span></div>';if(state.beekeepers>0){c+='<div class="cgroup"><div>';for(let i=0;i<Math.min(3,state.beekeepers);i++)c+='<span style="animation-delay:'+(i*0.3)+'s">🧑‍🌾</span>';c+='</div><span class="plabel">Imkerinnen ×'+state.beekeepers+'</span></div>'}
     $('bcrew').innerHTML=c;
     $('bmeadow').style.filter='saturate('+(0.45+0.55*fr)+') brightness('+(0.9+0.15*fr)+')';
     $('bbadges').innerHTML=BBADGES.filter(b=>state[b[0]]>0).map(b=>'<span class="badge" data-k="'+b[0]+'" title="'+b[2]+'">'+b[1]+'</span>').join('');

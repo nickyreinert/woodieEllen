@@ -100,7 +100,7 @@ const CEVENTS=[
 function corpFire(e){
   const shielded=state[e.key]>0;
   const msg=e.hit(shielded?0.3:1);
-  sfx.event();if(shielded)setTimeout(sfx.shield,500);
+  (e.key==='taxadv'?sfx.taxAudit:sfx.shitstorm)();if(shielded)setTimeout(sfx.shield,500);
   const w=$('corpWorld');w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),600);
   if(world!=='corp')$('cdot').hidden=false;
   toast('🏢 '+msg+(shielded?' Der Schutz hat gewirkt.':''),6000);
@@ -180,9 +180,9 @@ function corpInit(){
   on('cMeet',()=>{state.syn+=meetGain();sfx.meeting();const L=['Meeting ohne Ergebnis.','Man müsste mal darüber reden.','Das nehmen wir mit in den Folgetermin.','Alle sind sich einig, dass man sich einig ist.','Es gab Kaffee.'];if(Math.random()<0.15)toast('🗓️ '+L[Math.floor(Math.random()*L.length)]+' Synergien +'+fmtN(meetGain()),2500);render();save()});
   on('cSell',()=>{const n=Math.floor(state.syn);if(n<1){sfx.error();toast('Keine Synergien zum Verwerten.');return}state.syn-=n;state.coins+=n*pSyn();sfx.stamp();toast(fmtN(n)+' Synergien verwertet: +'+fmtN(n*pSyn())+' Taler');render();save()});
   const cool=(id,ms)=>{$(id).disabled=true;setTimeout(()=>{$(id).disabled=false},ms)};
-  on('cSlide',()=>{if(cgate('cSlide'))return;if(!procClick('cSlide'))return;sfx.knit();cool('cSlide',1000);render();save()});
+  on('cSlide',()=>{if(cgate('cSlide'))return;if(!procClick('cSlide'))return;sfx.corpSlide();cool('cSlide',1000);render();save()});
   on('cSellSlide',()=>{if(cgate('cSellSlide'))return;const n=Math.floor(state.folien);if(n<1){sfx.error();toast('Keine Folien zum Verwerten.');return}state.folien-=n;state.coins+=n*pFolie();sfx.stamp();toast(fmtN(n)+' Folien verwertet: +'+fmtN(n*pFolie())+' Taler');cool('cSellSlide',1000);render();save()});
-  on('cStrat',()=>{if(cgate('cStrat'))return;if(!procClick('cStrat'))return;sfx.whirr();cool('cStrat',1000);render();save()});
+  on('cStrat',()=>{if(cgate('cStrat'))return;if(!procClick('cStrat'))return;sfx.corpStrategy();cool('cStrat',1000);render();save()});
   on('cSellStrat',()=>{if(cgate('cSellStrat'))return;const n=Math.floor(state.strat);if(n<1){sfx.error();toast('Keine Strategien zum Verwerten.');return}state.strat-=n;state.coins+=n*pStrat();sfx.stamp();toast(fmtN(n)+' Strategien verwertet: +'+fmtN(n*pStrat())+' Taler');cool('cSellStrat',1000);render();save()});
   on('tabCorp',()=>setWorld('corp'));
 }
@@ -211,5 +211,5 @@ function renderCorp(){
   {const st=corpStage(corpLevel()),b=$('csite');if(b.dataset.st!==String(st)){b.dataset.st=st;b.innerHTML=corpSvg(st);b.title=CORP_NAMES[st]}}
   const sig=Math.min(state.interns,6)+','+Math.min(state.secretary,2);
   const cc=$('ccrew');
-  if(cc.dataset.sig!==sig){cc.dataset.sig=sig;let c='';if(state.interns>0){c+='<div class="cgroup"><div>';for(let i=0;i<Math.min(3,state.interns);i++)c+='<span style="animation-delay:'+(i*0.3)+'s">🧑‍💼</span>';c+='</div><span class="plabel">Praktikantinnen ×'+state.interns+'</span></div>'}if(state.secretary>0)c+='<div class="cgroup"><div><span>👩‍💼</span></div><span class="plabel">Frau Honigmann</span></div>';cc.innerHTML=c}
+  if(cc.dataset.sig!==sig){cc.dataset.sig=sig;let c='<div class="cgroup"><div><span>🧔</span></div><span class="plabel">Woodie Ellen</span></div>';if(state.interns>0){c+='<div class="cgroup"><div>';for(let i=0;i<Math.min(3,state.interns);i++)c+='<span style="animation-delay:'+(i*0.3)+'s">🧑‍💼</span>';c+='</div><span class="plabel">Praktikantinnen ×'+state.interns+'</span></div>'}if(state.secretary>0)c+='<div class="cgroup"><div><span>👩‍💼</span></div><span class="plabel">Frau Honigmann</span></div>';cc.innerHTML=c}
 }
