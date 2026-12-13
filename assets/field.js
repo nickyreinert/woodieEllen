@@ -279,11 +279,11 @@ function renderField(){
   const fl=$('flock');
   if(fl.dataset.sig!==sig){
     fl.dataset.sig=sig;
-    let h='';for(let i=0;i<Math.min(state.sheep,16);i++)h+='<span style="animation-delay:'+((i%5)*0.2)+'s">🐑</span>';
+    let h=state.dog?'<span class="dog" title="Hütehund">🐕</span>':'';for(let i=0;i<Math.min(state.sheep,16);i++)h+='<span style="animation-delay:'+((i%5)*0.2)+'s">🐑</span>';
     if(state.sheep>16)h+='<span class="more">+'+(state.sheep-16)+'</span>';
     fl.innerHTML=h+'<span class="plabel">🐑 Herde ×'+state.sheep+'</span>';
     const grp=(n,icon,name)=>{let g='<div class="cgroup"><div>';for(let i=0;i<Math.min(3,n);i++)g+='<span style="animation-delay:'+(i*0.3)+'s">'+icon+'</span>';return g+'</div><span class="plabel">'+name+'</span></div>'};
-    let c=grp(1,'🧔','Woodie Ellen');if(state.shepherds>0)c+=grp(state.shepherds,'🧑‍🌾','Schäferinnen ×'+state.shepherds);if(state.dog)c+=grp(1,'🐕','Hütehund');
+    let c=grp(1,'🧔','Woodie Ellen');if(state.shepherds>0)c+=grp(state.shepherds,'🧑‍🌾','Schäferinnen ×'+state.shepherds);
     $('fcrew').innerHTML=c;
     $('fgrass').style.filter='saturate('+(0.45+0.55*fr)+') brightness('+(0.85+0.15*fr)+')';
     $('fbadges').innerHTML=FBADGES.filter(b=>state[b[0]]>0).map(b=>'<span class="badge" data-k="'+b[0]+'" title="'+b[2]+'">'+b[1]+'</span>').join('');
