@@ -42,44 +42,44 @@ const FIELD_UPGRADES=[
   {lvl:34,c:600000000,desc:'Erbsenprotein-Schaf: 70 % ohne Schaf, Instagram-tauglich'},
   {lvl:40,c:2400000000,desc:'Laborfleisch ohne Labor: 85 % ohne Schaf, die Herkunft bleibt geheim'},
   {lvl:44,c:10000000000,desc:'Schaf aus dem 3D-Drucker (Premium-Vegan-Plus): 100 % ohne Schaf, ×1,5 im Preis. Kein Schaf wurde verletzt, nur der Geschmack.'}]},
-{world:'field',id:'shepherds',name:'Schäferin einstellen',desc:()=>'Schert automatisch bis zu '+shearAmt()+' Wolle pro Takt (so viel wie ein Klick auf „Scheren“, die Schermaschine erhöht das), bekommt Lohn pro Arbeitsschritt',base:2400,scale:1.5,max:30,icon:'🧑‍🌾',res:'coins',count:()=>state.shepherds},
+{world:'field',id:'shepherds',name:'Schäferin einstellen',desc:'Schert automatisch Wolle (so viel wie ein Klick auf „Scheren“, die Schermaschine erhöht das), bekommt Lohn pro Arbeitsschritt',base:2400,scale:1.5,max:30,icon:'🧑‍🌾',res:'coins',count:()=>state.shepherds},
 {world:'field',id:'sowers',name:'Säerin einstellen',desc:'Sät automatisch Gras, bekommt Lohn pro Arbeitsschritt',base:1800,scale:1.5,max:30,icon:'🌾',res:'coins',count:()=>state.sowers},
-{world:'field',id:'halls',name:'Wollhalle',desc:()=>'Verkauft '+hallRate()+' Wolle pro Takt für je 3,9 Taler, abschaltbar',base:1800,scale:1.55,max:30,icon:'🏠',res:'coins',x:()=>({planks:5+3*state.halls}),count:()=>state.halls},
-{world:'field',id:'pasture',name:'Weide erweitern',desc:'+100 Gras-Kapazität und Platz für 15 weitere Schafe',base:3600,scale:1.55,max:30,icon:'🏞️',res:'coins',count:()=>state.pasture,minLevel:2},
+{world:'field',id:'halls',name:'Wollhalle',desc:'Verkauft automatisch Wolle zum festen Preis (die Wollpresse erhöht die Menge), abschaltbar',base:1800,scale:1.55,max:30,icon:'🏠',res:'coins',x:()=>({planks:5+3*state.halls}),count:()=>state.halls},
+{world:'field',id:'pasture',name:'Weide erweitern',desc:'Mehr Weidefläche: Gras wächst nach und Schafe haben Platz, sich zu vermehren',base:3600,scale:1.55,max:30,icon:'🏞️',res:'coins',count:()=>state.pasture,minLevel:2},
 {world:'field',id:'sheepBought',name:'Schaf kaufen',desc:'+1 Schaf (die Herde vermehrt sich bei genug Gras von selbst)',base:900,scale:1.12,max:30,icon:'🐑',res:'coins',count:()=>state.sheepBought,can:()=>state.sheep<sheepCap(),onBuy:()=>{state.sheep=Math.min(sheepCap(),state.sheep+1)}},
 {world:'field',id:'seeder',name:'Sämaschine',icon:'🚜',count:()=>state.seeder,tiers:[
-  {lvl:4,c:3000,desc:'Ein Klick auf „Gras säen“ sät 3 Portionen'},
-  {lvl:12,c:30000,desc:'Ein Klick auf „Gras säen“ sät 10 Portionen'},
-  {lvl:20,c:300000,desc:'Ein Klick auf „Gras säen“ sät 30 Portionen'}]},
+  {lvl:4,c:3000,desc:'Ein Klick auf „Gras säen“ sät mehrere Portionen auf einmal'},
+  {lvl:12,c:30000,desc:'Größere Sämaschine: noch mehr Portionen pro Klick'},
+  {lvl:20,c:300000,desc:'Sä-Traktor: die meisten Portionen pro Klick'}]},
 {world:'field',id:'shearer',name:'Schermaschine',icon:'✂️',count:()=>state.shearer,tiers:[
-  {lvl:3,c:5000,desc:'Scheren: bis zu 30 Wolle pro Klick und pro Schäferin'},
-  {lvl:10,c:50000,desc:'Scheren: bis zu 100 Wolle pro Klick und pro Schäferin'},
-  {lvl:18,c:500000,desc:'Scheren: bis zu 300 Wolle pro Klick und pro Schäferin'}]},
-{world:'field',id:'spinneries',name:'Spinnerei',desc:'Macht aus 5 Wolle 1 Garn pro Takt, abschaltbar',base:12000,scale:1.8,max:18,icon:'🧵',res:'coins',x:()=>({planks:10+5*state.spinneries}),count:()=>state.spinneries,minLevel:4},
+  {lvl:3,c:5000,desc:'Elektrische Schere: mehr Wolle pro Klick auf „Scheren“ und pro Schäferin'},
+  {lvl:10,c:50000,desc:'Schur-Straße: noch mehr Wolle pro Klick und pro Schäferin'},
+  {lvl:18,c:500000,desc:'Vollautomatische Schur: am meisten Wolle pro Klick und pro Schäferin'}]},
+{world:'field',id:'spinneries',name:'Spinnerei',desc:'Spinnt automatisch Wolle zu Garn (Lohn pro Arbeitsschritt), abschaltbar',base:12000,scale:1.8,max:18,icon:'🧵',res:'coins',x:()=>({planks:10+5*state.spinneries}),count:()=>state.spinneries,minLevel:4},
 {world:'field',id:'spinEdu',name:'Spinn-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Garn spinnen“ (Taste F) ist jetzt freigeschaltet.',count:()=>state.spinEdu,tiers:[
-  {lvl:5,c:5000,desc:'„Garn spinnen“ (auch ohne Spinnerei): 10 Wolle → 2 Garn pro Klick'},
-  {lvl:12,c:50000,desc:'Garn spinnen: 40 Wolle → 8 Garn pro Klick'},
-  {lvl:20,c:500000,desc:'Garn spinnen: 200 Wolle → 40 Garn pro Klick'}]},
-{world:'field',id:'fdealers',name:'Wollhändlerin einstellen',desc:'Verkauft automatisch 8 Garn und 2 Pullover pro Takt zum vollen Marktpreis, Garn nur über dem Bedarf des nächsten Upgrades, abschaltbar',base:3000,scale:1.6,max:24,icon:'🧑‍💼',res:'coins',count:()=>state.fdealers,minLevel:8},
+  {lvl:5,c:5000,desc:'Schaltet „Garn spinnen“ frei (auch ohne Spinnerei). Jede Stufe: mehr Garn aus derselben Wolle, auch in der Spinnerei'},
+  {lvl:12,c:50000,desc:'Weniger Abfall: mehr Garn aus derselben Wolle, beim Klick und in der Spinnerei'},
+  {lvl:20,c:500000,desc:'Meisterkurs: noch mehr Garn aus derselben Wolle'}]},
+{world:'field',id:'fdealers',name:'Wollhändlerin einstellen',desc:'Verkauft automatisch Garn und Pullover zum vollen Marktpreis, Garn nur über dem Bedarf des nächsten Upgrades, abschaltbar',base:3000,scale:1.6,max:24,icon:'🧑‍💼',res:'coins',count:()=>state.fdealers,minLevel:8},
 {world:'field',id:'adField',name:'Werbeagentur',names:['Umschulung auf Wolle','Unboxing-Video','Hashtag-Challenge'],icon:'📢',req:()=>state.ads>0,msg:'Die Agentur wirbt jetzt für Wolle, Garn und Pullover.',count:()=>state.adField,tiers:[
-  {lvl:4,c:8000,desc:'Die Agentur aus dem Wald lernt Wolle. Erste Kampagne: Influencerin mit Schaf im Arm (#nofilter, Schaf gemietet). Verkaufen 2× pro Takt, Automatik +50 %'},
-  {lvl:9,c:40000,desc:'Unboxing-Video: 40 Minuten lang einen Pullover auspacken. Verkaufen 3× pro Takt, Automatik +100 %'},
-  {lvl:15,c:200000,desc:'Hashtag-Challenge #MährWolle: alle tragen Pullover im Hochsommer. Verkaufen 4× pro Takt, Automatik +150 %'}]},
-{world:'field',id:'fmarket',name:'Wollmarkt',icon:'🏪',pres:'yarn',msg:'Wollmarkt gebaut! Wolle, Garn und Pullover erzielen jetzt schwankende Marktpreise.',count:()=>state.fmarket,tiers:[{lvl:10,c:12000,p:40,desc:'Besserer Preis: Wolle Ø 4,5 (statt 3), Garn Ø 27 (statt 18), Pullover Ø 150 (statt 100)'}]},
+  {lvl:4,c:8000,desc:'Die Agentur aus dem Wald lernt Wolle. Erste Kampagne: Influencerin mit Schaf im Arm (#nofilter, Schaf gemietet). Wolle, Garn und Pullover verkaufen sich öfter pro Takt'},
+  {lvl:9,c:40000,desc:'Unboxing-Video: 40 Minuten lang einen Pullover auspacken. Noch mehr Verkäufe pro Takt'},
+  {lvl:15,c:200000,desc:'Hashtag-Challenge #MährWolle: alle tragen Pullover im Hochsommer. Noch mehr Verkäufe pro Takt'}]},
+{world:'field',id:'fmarket',name:'Wollmarkt',icon:'🏪',pres:'yarn',msg:'Wollmarkt gebaut! Wolle, Garn und Pullover erzielen jetzt schwankende Marktpreise.',count:()=>state.fmarket,tiers:[{lvl:10,c:12000,p:40,desc:'Eigener Wollmarkt: Wolle, Garn und Pullover bringen im Schnitt deutlich mehr; der Preis schwankt jede Minute'}]},
 {world:'field',id:'press',name:'Wollpresse',icon:'⚙️',pres:'yarn',count:()=>state.press,tiers:[
-  {lvl:12,c:6000,p:50,desc:'Hallen verkaufen 8 Wolle pro Takt'},
-  {lvl:16,c:18000,p:150,desc:'Hallen verkaufen 16 Wolle pro Takt'},
-  {lvl:20,c:54000,p:450,desc:'Hallen verkaufen 32 Wolle pro Takt'},
-  {lvl:24,c:162000,p:1350,desc:'Hallen verkaufen 64 Wolle pro Takt'}]},
+  {lvl:12,c:6000,p:50,desc:'Gepresste Ballen: jede Wollhalle verkauft mehr Wolle pro Takt'},
+  {lvl:16,c:18000,p:150,desc:'Hydraulische Presse: jede Wollhalle verkauft mehr Wolle pro Takt'},
+  {lvl:20,c:54000,p:450,desc:'Ballen-Fließband: jede Wollhalle verkauft mehr Wolle pro Takt'},
+  {lvl:24,c:162000,p:1350,desc:'Industriepresse: jede Wollhalle verkauft mehr Wolle pro Takt'}]},
 {world:'field',id:'ftrader',name:'Marktschreierin',icon:'📣',pres:'yarn',req:()=>state.fmarket>0,count:()=>state.ftrader,tiers:[
-  {lvl:14,c:3000,p:100,desc:'Verkauf pro Klick: 60 Wolle · 30 Garn · 15 Pullover'},
-  {lvl:20,c:12000,p:400,desc:'Verkauf pro Klick: 200 Wolle · 100 Garn · 50 Pullover'},
-  {lvl:26,c:48000,p:1600,desc:'Verkauf pro Klick: 600 Wolle · 300 Garn · 150 Pullover'}]},
-{world:'field',id:'knitters',name:'Strickerin einstellen',desc:'Strickt automatisch aus 4 Garn 1 Pullover pro Takt, abschaltbar',base:90000,scale:1.7,max:20,icon:'🧶',res:'coins',count:()=>state.knitters,minLevel:16},
+  {lvl:14,c:3000,p:100,desc:'Lauter rufen: jeder Klick auf „Verkaufen“ verkauft mehr Wolle, Garn und Pullover'},
+  {lvl:20,c:12000,p:400,desc:'Megafon: jeder Klick verkauft noch mehr Wolle, Garn und Pullover'},
+  {lvl:26,c:48000,p:1600,desc:'Lautsprecherwagen: jeder Klick verkauft am meisten'}]},
+{world:'field',id:'knitters',name:'Strickerin einstellen',desc:'Strickt automatisch Pullover aus Garn (Lohn pro Arbeitsschritt), abschaltbar',base:90000,scale:1.7,max:20,icon:'🧶',res:'coins',count:()=>state.knitters,minLevel:16},
 {world:'field',id:'knitEdu',name:'Strick-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Pullover stricken“ (Taste H) ist jetzt freigeschaltet.',count:()=>state.knitEdu,tiers:[
-  {lvl:18,c:7500,desc:'„Pullover stricken“ (auch ohne Strickerei): 8 Garn → 2 Pullover pro Klick'},
-  {lvl:26,c:75000,desc:'Pullover stricken: 40 Garn → 10 Pullover pro Klick'},
-  {lvl:34,c:750000,desc:'Pullover stricken: 200 Garn → 50 Pullover pro Klick'}]},
+  {lvl:18,c:7500,desc:'Schaltet „Pullover stricken“ frei (auch ohne Strickerin). Jede Stufe: mehr Pullover aus demselben Garn, auch bei den Strickerinnen'},
+  {lvl:26,c:75000,desc:'Weniger Fehlmaschen: mehr Pullover aus demselben Garn, beim Klick und bei den Strickerinnen'},
+  {lvl:34,c:750000,desc:'Meisterkurs: noch mehr Pullover aus demselben Garn'}]},
 {world:'field',id:'merino',name:'Zucht',names:['Heidschnucken','Merino','Rambouillet','Angora','Kaschmir','Alpaka','Vikunja'].map(n=>n+'-Zucht'),icon:'🐏',pres:'yarn',count:()=>state.merino,tiers:[
   {lvl:8,c:9000,desc:'Heidschnucken: ×1,25 Wolle pro Schaf'},
   {lvl:15,c:60000,p:200,desc:'Merino: ×1,5 Wolle pro Schaf'},
@@ -88,10 +88,10 @@ const FIELD_UPGRADES=[
   {lvl:33,c:2500000,p:6000,desc:'Kaschmir: ×3,3 Wolle pro Schaf, edle Wolle'},
   {lvl:39,c:9000000,p:20000,desc:'Alpaka: ×4,3 Wolle pro Schaf, Luxuswolle'},
   {lvl:44,c:30000000,p:70000,desc:'Vikunja: ×6 Wolle pro Schaf, feinste Luxuswolle'}]},
-{world:'field',id:'dog',name:'Hütehund',desc:'Schützt vor Wölfen (−70 % Schaden)',base:8,scale:1,icon:'🐕',res:'yarn',count:()=>state.dog,minLevel:6,max:1,unlock:'Gefahr auf dem Feld! Schutz ist verfügbar.'},
-{world:'field',id:'well',name:'Brunnen',desc:'Schützt vor Dürre (−70 % Schaden)',base:10,scale:1,icon:'⛲',res:'yarn',count:()=>state.well,minLevel:6,max:1},
-{world:'field',id:'vet',name:'Tierarzt',desc:'Schützt vor Seuchen (−70 % Schaden)',base:12,scale:1,icon:'🩺',res:'yarn',count:()=>state.vet,minLevel:6,max:1},
-{world:'field',id:'ffence',name:'Weidezaun',desc:'Schützt vor Viehdieben (−70 % Schaden)',base:15,scale:1,icon:'🚧',res:'yarn',count:()=>state.ffence,minLevel:6,max:1}
+{world:'field',id:'dog',name:'Hütehund',desc:'Schützt vor Wölfen, die Schafe reißen',base:8,scale:1,icon:'🐕',res:'yarn',count:()=>state.dog,minLevel:6,max:1,unlock:'Gefahr auf dem Feld! Schutz ist verfügbar.'},
+{world:'field',id:'well',name:'Brunnen',desc:'Schützt vor Dürre, die das Gras verdorren lässt',base:10,scale:1,icon:'⛲',res:'yarn',count:()=>state.well,minLevel:6,max:1},
+{world:'field',id:'vet',name:'Tierarzt',desc:'Schützt vor Seuchen in der Herde',base:12,scale:1,icon:'🩺',res:'yarn',count:()=>state.vet,minLevel:6,max:1},
+{world:'field',id:'ffence',name:'Weidezaun',desc:'Schützt vor Viehdieben, die Wolle stehlen',base:15,scale:1,icon:'🚧',res:'yarn',count:()=>state.ffence,minLevel:6,max:1}
 ];
 
 // One tick of the field. Returns counts for the song; everything is scaled by the attention stage like the forest.
@@ -114,7 +114,7 @@ function fieldStep(){
   if(state.autoWool&&state.halls>0&&state.wool>woolBuffer()){const x=Math.floor((state.wool-woolBuffer())*0.05*am);if(x>0){state.wool-=x;state.coins+=x*hallPrice();sold++}}
   if(state.autoDeal||state.autoDealS){const dn=Math.floor(state.fdealers*adAuto('field')*am+Math.random());for(let i=0;i<dn;i++){if(state.autoDeal){const n=Math.min(Math.max(0,Math.floor(state.yarn)-yarnNeed()),8);if(n>0){state.yarn-=n;state.coins+=n*pYarn;sold++}}if(state.autoDealS){const k=Math.min(Math.floor(state.sweater),2);if(k>=1){state.sweater-=k;state.coins+=k*pSweater;sold++}}}}
   if(state.restaurant>0){const rate=REST_RATE[Math.min(state.restaurant,7)],sh=VEGAN_SHARE[Math.min(state.vegan,6)];const avail=Math.max(0,state.sheep-Math.ceil(sheepCap()*0.25));const real=Math.min(Math.round(rate*(1-sh)),avail);const dishes=real+rate*sh;if(dishes>0){state.sheep-=real;state.coins+=dishes*pDish()*(1+0.5*sh);sold++}}
-  fLastWage=paid;fLastNet=state.coins-c0;
+  for(const [on,n] of [[state.autoSow,state.sowers],[state.autoShear,state.shepherds],[state.autoSpin,state.spinneries],[state.autoKnit,state.knitters]])if(!on&&n>0){const d=Math.min(state.coins,n*fWage());state.coins-=d;paid+=d}fLastWage=paid;fLastNet=state.coins-c0;
   return{ok:true,sheared,spun,knit,sold,fed:fFed,sheep:state.sheep};
 }
 

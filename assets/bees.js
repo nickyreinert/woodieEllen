@@ -26,12 +26,12 @@ const centNames=['Löffel','Kelle','Handkurbel','Tangential','Radial','Dampf','E
 const BEES_UPGRADES=[
 // Wiese & Völker
 {world:'bees',id:'hiveBought',name:'Bienenvolk kaufen',desc:'+1 Volk (die Völker vermehren sich bei genug Blumen von selbst)',base:90000,scale:1.12,max:30,icon:'🐝',res:'coins',count:()=>state.hiveBought,can:()=>state.hives<hiveCap(),onBuy:()=>{state.hives=Math.min(hiveCap(),state.hives+1)}},
-{world:'bees',id:'meadow',name:'Blumenwiese erweitern',desc:'+100 Blüten-Kapazität und Platz für 15 weitere Völker',base:360000,scale:1.55,max:30,icon:'🌼',res:'coins',count:()=>state.meadow,minLevel:2},
+{world:'bees',id:'meadow',name:'Blumenwiese erweitern',desc:'Mehr Wiese: Blumen wachsen nach und Völker haben Platz, sich zu vermehren',base:360000,scale:1.55,max:30,icon:'🌼',res:'coins',count:()=>state.meadow,minLevel:2},
 {world:'bees',id:'gardeners',name:'Gärtnerin einstellen',desc:'Sät automatisch Blumen, bekommt Lohn pro Arbeitsschritt',base:180000,scale:1.5,max:30,icon:'🌻',res:'coins',count:()=>state.gardeners},
 {world:'bees',id:'bsower',name:'Blumensämaschine',icon:'🚜',count:()=>state.bsower,tiers:[
-  {lvl:4,c:300000,desc:'Ein Klick auf „Blumen säen“ sät 3 Portionen'},
-  {lvl:12,c:3000000,desc:'Ein Klick auf „Blumen säen“ sät 10 Portionen'},
-  {lvl:20,c:30000000,desc:'Ein Klick auf „Blumen säen“ sät 30 Portionen'}]},
+  {lvl:4,c:300000,desc:'Ein Klick auf „Blumen säen“ sät mehrere Portionen auf einmal'},
+  {lvl:12,c:3000000,desc:'Größere Blumensämaschine: noch mehr Portionen pro Klick'},
+  {lvl:20,c:30000000,desc:'Blumen-Drohnen: die meisten Portionen pro Klick'}]},
 {world:'bees',id:'brace',name:'Zucht',names:['Carnica','Buckfast','Italienerinnen','Kaukasierinnen','Hochleistungsbienen','Cyber-Bienen','Mondbienen'].map(n=>n+'-Zucht'),icon:'🐝',pres:'honey',count:()=>state.brace,tiers:[
   {lvl:8,c:900000,desc:'Carnica: ×1,25 Nektar pro Volk'},
   {lvl:15,c:6000000,p:200,desc:'Buckfast: ×1,5 Nektar pro Volk'},
@@ -49,23 +49,23 @@ const BEES_UPGRADES=[
   {lvl:32,c:300000000,p:8000,desc:'Lavendel: ×2 Nektar pro Volk, edle Blüten'},
   {lvl:38,c:1000000000,p:25000,desc:'Orchideen-Luxusmischung: ×2,1 Nektar pro Volk'}]},
 // Schleuderei
-{world:'bees',id:'beekeepers',name:'Imkerin einstellen',desc:()=>'Sammelt automatisch bis zu '+bGatherAmt()+' Nektar pro Takt (so viel wie ein Klick auf „Sammeln“, die Rauchpfeife erhöht das), bekommt Lohn pro Arbeitsschritt',base:240000,scale:1.5,max:30,icon:'🧑‍🌾',res:'coins',count:()=>state.beekeepers},
+{world:'bees',id:'beekeepers',name:'Imkerin einstellen',desc:'Sammelt automatisch Nektar (so viel wie ein Klick auf „Sammeln“, die Rauchpfeife erhöht das), bekommt Lohn pro Arbeitsschritt',base:240000,scale:1.5,max:30,icon:'🧑‍🌾',res:'coins',count:()=>state.beekeepers},
 {world:'bees',id:'bgather',name:'Rauchpfeife',icon:'💨',count:()=>state.bgather,tiers:[
-  {lvl:3,c:500000,desc:'Sammeln: bis zu 30 Nektar pro Klick und pro Imkerin'},
-  {lvl:10,c:5000000,desc:'Sammeln: bis zu 100 Nektar pro Klick und pro Imkerin'},
-  {lvl:18,c:50000000,desc:'Sammeln: bis zu 300 Nektar pro Klick und pro Imkerin'}]},
+  {lvl:3,c:500000,desc:'Beruhigt die Bienen: mehr Nektar pro Klick auf „Sammeln“ und pro Imkerin'},
+  {lvl:10,c:5000000,desc:'Größere Pfeife: noch mehr Nektar pro Klick und pro Imkerin'},
+  {lvl:18,c:50000000,desc:'Nebelmaschine: am meisten Nektar pro Klick und pro Imkerin'}]},
 {world:'bees',id:'schlEdu',name:'Schleuder-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Honig schleudern“ (Taste F) ist jetzt freigeschaltet.',count:()=>state.schlEdu,tiers:[
-  {lvl:5,c:500000,desc:'„Honig schleudern“ (auch ohne Schleuderei): 10 Nektar → 2 Honig pro Klick'},
-  {lvl:12,c:5000000,desc:'Honig schleudern: 40 Nektar → 8 Honig pro Klick'},
-  {lvl:20,c:50000000,desc:'Honig schleudern: 200 Nektar → 40 Honig pro Klick'}]},
-{world:'bees',id:'centrifuges',name:'Schleuderei',desc:'Macht aus 5 Nektar 1 Honig pro Takt, abschaltbar',base:1200000,scale:1.8,max:18,icon:'🌀',res:'coins',x:()=>({planks:20+8*state.centrifuges,wool:100+60*state.centrifuges}),count:()=>state.centrifuges,minLevel:4},
-{world:'bees',id:'centTool',name:'Schleuder',names:centNames,desc:'Jede Schleuder-Stufe: +4 % Honig pro Schleudern',base:400000,scale:1.35,max:30,icon:'🥄',res:'coins',count:()=>state.centTool,minLevel:6},
+  {lvl:5,c:500000,desc:'Schaltet „Honig schleudern“ frei (auch ohne Schleuderei). Jede Stufe: mehr Honig aus demselben Nektar, auch in der Schleuderei'},
+  {lvl:12,c:5000000,desc:'Weniger Verlust: mehr Honig aus demselben Nektar, beim Klick und in der Schleuderei'},
+  {lvl:20,c:50000000,desc:'Meisterkurs: noch mehr Honig aus demselben Nektar'}]},
+{world:'bees',id:'centrifuges',name:'Schleuderei',desc:'Schleudert automatisch Nektar zu Honig (Lohn pro Arbeitsschritt), abschaltbar',base:1200000,scale:1.8,max:18,icon:'🌀',res:'coins',x:()=>({planks:20+8*state.centrifuges,wool:100+60*state.centrifuges}),count:()=>state.centrifuges,minLevel:4},
+{world:'bees',id:'centTool',name:'Schleuder',names:centNames,desc:'Bessere Schleuder: mehr Honig pro Schleudern, beim Klick und in der Schleuderei',base:400000,scale:1.35,max:30,icon:'🥄',res:'coins',count:()=>state.centTool,minLevel:6},
 // Abfüllerei
-{world:'bees',id:'fillers',name:'Abfüllerin einstellen',desc:'Füllt automatisch 4 Honig in 1 Glas pro Takt, abschaltbar',base:9000000,scale:1.7,max:20,icon:'🫙',res:'coins',count:()=>state.fillers,minLevel:10},
+{world:'bees',id:'fillers',name:'Abfüllerin einstellen',desc:'Füllt automatisch Honig in Gläser (Lohn pro Arbeitsschritt), abschaltbar',base:9000000,scale:1.7,max:20,icon:'🫙',res:'coins',count:()=>state.fillers,minLevel:10},
 {world:'bees',id:'fillEdu',name:'Abfüll-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Gläser abfüllen“ (Taste H) ist jetzt freigeschaltet.',count:()=>state.fillEdu,tiers:[
-  {lvl:8,c:800000,desc:'„Gläser abfüllen“ (auch ohne Abfüllerin): 8 Honig → 2 Gläser pro Klick'},
-  {lvl:14,c:8000000,desc:'Gläser abfüllen: 40 Honig → 10 Gläser pro Klick'},
-  {lvl:22,c:80000000,desc:'Gläser abfüllen: 200 Honig → 50 Gläser pro Klick'}]},
+  {lvl:8,c:800000,desc:'Schaltet „Gläser abfüllen“ frei (auch ohne Abfüllerin). Jede Stufe: mehr Gläser aus demselben Honig, auch bei den Abfüllerinnen'},
+  {lvl:14,c:8000000,desc:'Weniger Kleckern: mehr Gläser aus demselben Honig, beim Klick und bei den Abfüllerinnen'},
+  {lvl:22,c:80000000,desc:'Meisterkurs: noch mehr Gläser aus demselben Honig'}]},
 {world:'bees',id:'bsort',name:'Honigsorte',names:['Akazienhonig','Lindenhonig','Waldhonig','Manuka-Honig','Goldhonig','Platinhonig','Mondhonig'],icon:'🍯',pres:'honey',count:()=>state.bsort,tiers:[
   {lvl:10,c:2000000,desc:'Akazienhonig: Honig und Gläser ×1,2 im Preis'},
   {lvl:16,c:8000000,desc:'Lindenhonig: Honig und Gläser ×1,45 im Preis'},
@@ -88,30 +88,30 @@ const BEES_UPGRADES=[
   {lvl:41,c:15000000000,p:40000,desc:'Mondhonig-Elixier (limitiert, 1 Glas): ×16, die Auflage beträgt immer genau 1 Glas, jeden Tag'},
   {lvl:44,c:60000000000,p:100000,desc:'Das Goldene Glas (nur zum Anschauen): ×25, wird nicht verkauft, nur versichert'}]},
 // Handel
-{world:'bees',id:'nhalls',name:'Nektarhalle',desc:()=>'Verkauft '+nhRate()+' Nektar pro Takt für je 3,9 Taler, abschaltbar',base:180000,scale:1.55,max:30,icon:'🏠',res:'coins',x:()=>({planks:10+5*state.nhalls}),count:()=>state.nhalls},
+{world:'bees',id:'nhalls',name:'Nektarhalle',desc:'Verkauft automatisch Nektar zum festen Preis (die Nektar-Pumpe erhöht die Menge), abschaltbar',base:180000,scale:1.55,max:30,icon:'🏠',res:'coins',x:()=>({planks:10+5*state.nhalls}),count:()=>state.nhalls},
 {world:'bees',id:'bpress',name:'Nektar-Pumpe',icon:'⚙️',pres:'honey',count:()=>state.bpress,tiers:[
-  {lvl:12,c:1500000,p:65,desc:'Nektarhallen verkaufen 8 Nektar pro Takt'},
-  {lvl:16,c:6000000,p:260,desc:'Nektarhallen verkaufen 16 Nektar pro Takt'},
-  {lvl:20,c:24000000,p:1040,desc:'Nektarhallen verkaufen 32 Nektar pro Takt'},
-  {lvl:24,c:100000000,p:4160,desc:'Nektarhallen verkaufen 64 Nektar pro Takt'}]},
-{world:'bees',id:'bdealers',name:'Honig-Händlerin einstellen',desc:'Verkauft automatisch 8 Honig und 2 Gläser pro Takt zum vollen Marktpreis, Honig nur über dem Bedarf des nächsten Upgrades, abschaltbar',base:3000000,scale:1.6,max:24,icon:'🧑‍💼',res:'coins',count:()=>state.bdealers,minLevel:8},
+  {lvl:12,c:1500000,p:65,desc:'Handpumpe: jede Nektarhalle verkauft mehr Nektar pro Takt'},
+  {lvl:16,c:6000000,p:260,desc:'Motorpumpe: jede Nektarhalle verkauft mehr Nektar pro Takt'},
+  {lvl:20,c:24000000,p:1040,desc:'Pipeline: jede Nektarhalle verkauft mehr Nektar pro Takt'},
+  {lvl:24,c:100000000,p:4160,desc:'Nektar-Fernleitung: jede Nektarhalle verkauft mehr Nektar pro Takt'}]},
+{world:'bees',id:'bdealers',name:'Honig-Händlerin einstellen',desc:'Verkauft automatisch Honig und Gläser zum vollen Marktpreis, Honig nur über dem Bedarf des nächsten Upgrades, abschaltbar',base:3000000,scale:1.6,max:24,icon:'🧑‍💼',res:'coins',count:()=>state.bdealers,minLevel:8},
 {world:'bees',id:'adBees',name:'Werbeagentur',names:['Umschulung auf Honig','Guerilla-Marketing','Virales Bienen-Meme'],icon:'📢',req:()=>state.ads>0,msg:'Die Agentur wirbt jetzt für Nektar, Honig und Gläser.',count:()=>state.adBees,tiers:[
-  {lvl:4,c:800000,desc:'Die Agentur lernt Honig. Erste Kampagne: Native Advertising, ein „unabhängiger“ Testbericht, geschrieben von der Königin. Verkaufen 2× pro Takt, Automatik +50 %'},
-  {lvl:9,c:4000000,desc:'Guerilla-Marketing: nachts Honigwaben an Bushaltestellen kleben. Verkaufen 3× pro Takt, Automatik +100 %'},
-  {lvl:15,c:20000000,desc:'Virales Meme „Bee yourself“: 40 Mio. Aufrufe, niemand weiß, wofür. Verkaufen 4× pro Takt, Automatik +150 %'}]},
-{world:'bees',id:'bmarket',name:'Honigbörse',icon:'📈',pres:'honey',msg:'Honigbörse eröffnet! Honig und Gläser erzielen jetzt schwankende Kurse.',count:()=>state.bmarket,tiers:[{lvl:10,c:12000000,p:400,desc:'Besserer Preis: Honig Ø 27 (statt 18), Gläser Ø 150 (statt 100); schwankt jede Minute'}]},
+  {lvl:4,c:800000,desc:'Die Agentur lernt Honig. Erste Kampagne: Native Advertising, ein „unabhängiger“ Testbericht, geschrieben von der Königin. Nektar, Honig und Gläser verkaufen sich öfter pro Takt'},
+  {lvl:9,c:4000000,desc:'Guerilla-Marketing: nachts Honigwaben an Bushaltestellen kleben. Noch mehr Verkäufe pro Takt'},
+  {lvl:15,c:20000000,desc:'Virales Meme „Bee yourself“: 40 Mio. Aufrufe, niemand weiß, wofür. Noch mehr Verkäufe pro Takt'}]},
+{world:'bees',id:'bmarket',name:'Honigbörse',icon:'📈',pres:'honey',msg:'Honigbörse eröffnet! Honig und Gläser erzielen jetzt schwankende Kurse.',count:()=>state.bmarket,tiers:[{lvl:10,c:12000000,p:400,desc:'Honig an der Börse: Honig und Gläser bringen im Schnitt deutlich mehr; der Kurs schwankt jede Minute'}]},
 {world:'bees',id:'btrader',name:'Honig-Influencerin',icon:'📣',pres:'honey',count:()=>state.btrader,req:()=>state.bmarket>0,tiers:[
-  {lvl:14,c:3000000,p:200,desc:'Verkauf pro Klick: 60 Nektar · 30 Honig · 15 Gläser'},
-  {lvl:20,c:12000000,p:800,desc:'Verkauf pro Klick: 200 Nektar · 100 Honig · 50 Gläser'},
-  {lvl:26,c:48000000,p:3200,desc:'Verkauf pro Klick: 600 Nektar · 300 Honig · 150 Gläser'}]},
+  {lvl:14,c:3000000,p:200,desc:'Live-Shopping: jeder Klick auf „Verkaufen“ verkauft mehr Nektar, Honig und Gläser'},
+  {lvl:20,c:12000000,p:800,desc:'Rabattcode „HONIG10“: jeder Klick verkauft noch mehr'},
+  {lvl:26,c:48000000,p:3200,desc:'Eigene Honig-Show: jeder Klick verkauft am meisten'}]},
 // Schutz
-{world:'bees',id:'bear',name:'Bärenzaun',desc:'Schützt vor Bären (−70 % Schaden)',base:40,scale:1,icon:'🚧',res:'honey',count:()=>state.bear,minLevel:6,max:1,unlock:'Gefahr im Honig! Schutzbauten sind verfügbar.'},
-{world:'bees',id:'smoker',name:'Varroa-Schutz',desc:'Schützt vor Varroa-Milben (−70 % Schaden)',base:60,scale:1,icon:'💨',res:'honey',count:()=>state.smoker,minLevel:6,max:1},
-{world:'bees',id:'wasp',name:'Wespenfalle',desc:'Schützt vor feindlichen Wespen-Übernahmen (−70 % Schaden)',base:80,scale:1,icon:'🪤',res:'honey',count:()=>state.wasp,minLevel:6,max:1},
-{world:'bees',id:'union',name:'Anti-Gewerkschafts-Berater',desc:'Schützt vor Schwarm-Streiks (−70 % Schaden)',base:100,scale:1,icon:'⚖️',res:'honey',count:()=>state.union,minLevel:8,max:1},
-{world:'bees',id:'drones',name:'Drohnen-Praktikantin',desc:'Unbezahlt. +2 % Nektar pro Volk. Übernahme-Chance 0 %, Übernahme-Hoffnung 100 %.',base:2000000,scale:1.4,max:20,icon:'🧑‍💼',res:'coins',count:()=>state.drones,minLevel:10},
-{world:'bees',id:'swarm',name:'Schwarm-KI',desc:'Schwarmintelligenz, jetzt mit echter Intelligenz: +5 % Nektar pro Stufe. Die Königin sieht das kritisch (Putsch-Gefahr).',base:5000000000,scale:2,max:6,icon:'🧠',res:'coins',count:()=>state.swarm,minLevel:30},
-{world:'bees',id:'prdept',name:'PR-Abteilung',desc:'Schützt vor Honig-Skandalen (−70 % Schaden)',base:120,scale:1,icon:'📰',res:'honey',count:()=>state.prdept,minLevel:6,max:1}
+{world:'bees',id:'bear',name:'Bärenzaun',desc:'Schützt vor Bären, die Honig fressen',base:40,scale:1,icon:'🚧',res:'honey',count:()=>state.bear,minLevel:6,max:1,unlock:'Gefahr im Honig! Schutzbauten sind verfügbar.'},
+{world:'bees',id:'smoker',name:'Varroa-Schutz',desc:'Schützt vor Varroa-Milben, die Völker krank machen',base:60,scale:1,icon:'💨',res:'honey',count:()=>state.smoker,minLevel:6,max:1},
+{world:'bees',id:'wasp',name:'Wespenfalle',desc:'Schützt vor feindlichen Wespen-Übernahmen',base:80,scale:1,icon:'🪤',res:'honey',count:()=>state.wasp,minLevel:6,max:1},
+{world:'bees',id:'union',name:'Anti-Gewerkschafts-Berater',desc:'Verkürzt Schwarm-Streiks',base:100,scale:1,icon:'⚖️',res:'honey',count:()=>state.union,minLevel:8,max:1},
+{world:'bees',id:'drones',name:'Drohnen-Praktikantin',desc:'Unbezahlt. Mehr Nektar pro Volk. Übernahme-Chance 0 %, Übernahme-Hoffnung 100 %.',base:2000000,scale:1.4,max:20,icon:'🧑‍💼',res:'coins',count:()=>state.drones,minLevel:10},
+{world:'bees',id:'swarm',name:'Schwarm-KI',desc:'Schwarmintelligenz, jetzt mit echter Intelligenz: mehr Nektar pro Volk. Die Königin sieht das kritisch (Putsch-Gefahr).',base:5000000000,scale:2,max:6,icon:'🧠',res:'coins',count:()=>state.swarm,minLevel:30},
+{world:'bees',id:'prdept',name:'PR-Abteilung',desc:'Schützt vor Honig-Skandalen, die Taler kosten',base:120,scale:1,icon:'📰',res:'honey',count:()=>state.prdept,minLevel:6,max:1}
 ];
 
 // Study (in the field): opens the bee world; timed like the field study, also runs offline
@@ -141,7 +141,7 @@ function beesStep(){
   for(let i=0;i<(state.autoBFill?cnt(state.fillers):0);i++){const w=bWage();if(state.honey>=4&&state.coins>=w){state.honey-=4;state.jars+=procOut('bFill');state.coins-=w;paid+=w;filled++}}
   for(let i=0;i<(state.autoNectar?cnt(state.nhalls*adAuto('bees')):0);i++){const n=Math.min(state.nectar,nhRate());if(n>0){state.nectar-=n;state.coins+=n*3.9;sold++}}
   if(state.autoBDeal||state.autoBDealJ){const dn=Math.floor(state.bdealers*adAuto('bees')*am+Math.random());for(let i=0;i<dn;i++){if(state.autoBDeal){const n=Math.min(Math.max(0,Math.floor(state.honey)-honeyNeed()),8);if(n>0){state.honey-=n;state.coins+=n*pHoney;sold++}}if(state.autoBDealJ){const k=Math.min(Math.floor(state.jars),2);if(k>=1){state.jars-=k;state.coins+=k*pJar;sold++}}}}
-  bLastWage=paid;bLastNet=state.coins-c0;
+  for(const [on,n] of [[state.autoBSow,state.gardeners],[state.autoBGather,state.beekeepers],[state.autoBSpin,state.centrifuges],[state.autoBFill,state.fillers]])if(!on&&n>0){const d=Math.min(state.coins,n*bWage());state.coins-=d;paid+=d}bLastWage=paid;bLastNet=state.coins-c0;
   return{ok:true,gathered,spun,filled,sold,fed:bFed,hives:state.hives};
 }
 

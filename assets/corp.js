@@ -19,8 +19,8 @@ const cheapest=w=>{let best=null,bp=Infinity;for(const u of upgrades){if((u.worl
 
 const CORP_FOUND={id:'corp',name:'Konzernzentrale gründen',icon:'🏢',alt:[['field',40],['bees',20]],req:()=>state.apid>0,count:()=>state.corp,msg:'Konzern gegründet! Frau Honigmann bringt den ersten Kaffee. Neuer Reiter „🏢 Konzern“.',onBuy:()=>{sfx.corpFound();setTimeout(()=>setWorld('corp'),500)},tiers:[{lvl:60,c:4e7,desc:'Aus dem Familienbetrieb wird ein Konzern: neuer Reiter 🏢 Konzern, der das Einkaufen automatisiert.'}]};
 const CORP_UPGRADES=[
-{world:'corp',id:'interns',name:'Praktikantin einstellen',desc:'Hält automatisch ein Meeting pro Takt (Ergebnis: Synergien)',base:1e7,scale:1.5,max:30,icon:'🧑‍💼',res:'coins',count:()=>state.interns},
-{world:'corp',id:'secretary',name:'Sekretärin einstellen',desc:()=>'Frau Honigmann verwertet automatisch pro Takt und Stufe so viele Synergien, wie 10 Meetings bringen (jetzt '+fmtN(10*meetGain())+')',base:2e7,scale:1.7,max:20,icon:'👩‍💼',res:'coins',count:()=>state.secretary},
+{world:'corp',id:'interns',name:'Praktikantin einstellen',desc:'Hält automatisch Meetings (Ergebnis: Synergien)',base:1e7,scale:1.5,max:30,icon:'🧑‍💼',res:'coins',count:()=>state.interns},
+{world:'corp',id:'secretary',name:'Sekretärin einstellen',desc:'Frau Honigmann verwertet automatisch Synergien zu Talern, pro Stufe so viele, wie 10 Meetings bringen',base:2e7,scale:1.7,max:20,icon:'👩‍💼',res:'coins',count:()=>state.secretary},
 {world:'corp',id:'deptF',name:'Abteilungsleiterin Wald',desc:'Kauft pro Takt und Stufe das billigste bezahlbare Wald-Upgrade',base:4e7,scale:1.8,max:20,icon:'🌲',res:'coins',count:()=>state.deptF},
 {world:'corp',id:'deptFi',name:'Abteilungsleiterin Feld',desc:'Kauft pro Takt und Stufe das billigste bezahlbare Feld-Upgrade',base:4e7,scale:1.8,max:20,icon:'🐑',res:'coins',count:()=>state.deptFi},
 {world:'corp',id:'deptB',name:'Abteilungsleiterin Imkerei',desc:'Kauft pro Takt und Stufe das billigste bezahlbare Imkerei-Upgrade',base:4e7,scale:1.8,max:20,icon:'🐝',res:'coins',count:()=>state.deptB},
@@ -41,19 +41,19 @@ const CORP_UPGRADES=[
 ,
 // Office chain and branches
 {world:'corp',id:'slideEdu',name:'Präsentations-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Folien erstellen“ (Taste D) ist jetzt freigeschaltet.',count:()=>state.slideEdu,tiers:[
-  {lvl:3,c:2e7,desc:'„Folien erstellen“ (auch ohne Praktikantin): 10 Synergien → 2 Folien pro Klick'},
-  {lvl:8,c:1e8,desc:'Folien erstellen: 40 Synergien → 8 Folien pro Klick'},
-  {lvl:14,c:5e8,desc:'Folien erstellen: 200 Synergien → 40 Folien pro Klick'}]},
+  {lvl:3,c:2e7,desc:'Schaltet „Folien erstellen“ frei (auch ohne Praktikantin). Jede Stufe: mehr Folien aus denselben Synergien'},
+  {lvl:8,c:1e8,desc:'PowerPoint-Profi: mehr Folien aus denselben Synergien, beim Klick und bei den Folien-Praktikantinnen'},
+  {lvl:14,c:5e8,desc:'Folien-Meisterkurs: noch mehr Folien aus denselben Synergien'}]},
 {world:'corp',id:'stratEdu',name:'Strategie-Weiterbildung',icon:'🎓',msg:'Weiterbildung abgeschlossen! „Strategie entwickeln“ (Taste G) ist jetzt freigeschaltet.',count:()=>state.stratEdu,tiers:[
-  {lvl:5,c:4e7,desc:'„Strategie entwickeln“ (auch ohne Beraterin): 8 Folien → 2 Strategien pro Klick'},
-  {lvl:11,c:2e8,desc:'Strategie entwickeln: 40 Folien → 10 Strategien pro Klick'},
-  {lvl:18,c:1e9,desc:'Strategie entwickeln: 200 Folien → 50 Strategien pro Klick'}]},
-{world:'corp',id:'slideStaff',name:'Folien-Praktikantin',desc:'Macht automatisch aus 5 Synergien 1 Folie pro Takt und Stufe („Layout ist alles“)',base:3e7,scale:1.6,max:20,icon:'📑',res:'coins',count:()=>state.slideStaff},
-{world:'corp',id:'stratStaff',name:'Strategieberaterin',desc:'Macht automatisch aus 4 Folien 1 Strategie pro Takt und Stufe („Die Strategie ist die Folie“)',base:8e7,scale:1.7,max:20,icon:'📈',res:'coins',count:()=>state.stratStaff},
-{world:'corp',id:'controller',name:'Controllerin',desc:'Verwertet automatisch Folien und Strategien (bis 10 bzw. 5 pro Takt und Stufe)',base:6e7,scale:1.7,max:20,icon:'🧮',res:'coins',count:()=>state.controller},
-{world:'corp',id:'brM',name:'Möbelhaus eröffnen',desc:'Verkauft pro Takt und Filiale 20 Möbel aus dem Wald zum Markenpreis. Selbstbau, Anleitung ohne Worte.',base:3e7,scale:1.5,max:25,icon:'🏬',res:'coins',count:()=>state.brM,minLevel:6},
-{world:'corp',id:'brF',name:'Modehaus eröffnen',desc:'Verkauft pro Takt und Filiale 10 Pullover aus dem Feld zum Markenpreis. Neue Kollektion alle 14 Tage.',base:6e7,scale:1.5,max:25,icon:'🏬',res:'coins',count:()=>state.brF,minLevel:8},
-{world:'corp',id:'brC',name:'Veganes Café eröffnen',desc:'Verkauft pro Takt und Filiale 8 Honig-Gläser aus der Imkerei zum Markenpreis. Mit Kaffeeanschluss und WLAN.',base:1.2e8,scale:1.5,max:25,icon:'☕',res:'coins',count:()=>state.brC,minLevel:10},
+  {lvl:5,c:4e7,desc:'Schaltet „Strategie entwickeln“ frei (auch ohne Beraterin). Jede Stufe: mehr Strategien aus denselben Folien'},
+  {lvl:11,c:2e8,desc:'Buzzword-Seminar: mehr Strategien aus denselben Folien, beim Klick und bei den Beraterinnen'},
+  {lvl:18,c:1e9,desc:'Strategie-Meisterkurs: noch mehr Strategien aus denselben Folien'}]},
+{world:'corp',id:'slideStaff',name:'Folien-Praktikantin',desc:'Macht automatisch aus Synergien Folien („Layout ist alles“)',base:3e7,scale:1.6,max:20,icon:'📑',res:'coins',count:()=>state.slideStaff},
+{world:'corp',id:'stratStaff',name:'Strategieberaterin',desc:'Macht automatisch aus Folien Strategien („Die Strategie ist die Folie“)',base:8e7,scale:1.7,max:20,icon:'📈',res:'coins',count:()=>state.stratStaff},
+{world:'corp',id:'controller',name:'Controllerin',desc:'Verwertet automatisch Folien und Strategien zu Talern',base:6e7,scale:1.7,max:20,icon:'🧮',res:'coins',count:()=>state.controller},
+{world:'corp',id:'brM',name:'Möbelhaus eröffnen',desc:'Jede Filiale verkauft automatisch Möbel aus dem Wald zum Markenpreis. Selbstbau, Anleitung ohne Worte.',base:3e7,scale:1.5,max:25,icon:'🏬',res:'coins',count:()=>state.brM,minLevel:6},
+{world:'corp',id:'brF',name:'Modehaus eröffnen',desc:'Jede Filiale verkauft automatisch Pullover aus dem Feld zum Markenpreis. Neue Kollektion alle 14 Tage.',base:6e7,scale:1.5,max:25,icon:'🏬',res:'coins',count:()=>state.brF,minLevel:8},
+{world:'corp',id:'brC',name:'Veganes Café eröffnen',desc:'Jede Filiale verkauft automatisch Honig-Gläser aus der Imkerei zum Markenpreis. Mit Kaffeeanschluss und WLAN.',base:1.2e8,scale:1.5,max:25,icon:'☕',res:'coins',count:()=>state.brC,minLevel:10},
 {world:'corp',id:'brandM',name:'Möbel-Marke',names:['Imbusschlüssel dazulegen','Katalog mit Anleitungen','Kantine mit Hackbällchen','Labyrinth-Grundriss (kein Ausgang)','Sofa-Abo','Weltweiter Katalog'],icon:'🪑',count:()=>state.brandM,tiers:[
   {lvl:9,c:1e8,desc:'Imbusschlüssel dazulegen: Möbel ×1,2 im Preis'},
   {lvl:14,c:4e8,desc:'Katalog mit Anleitungen: ×1,5 im Preis'},
@@ -76,7 +76,7 @@ const CORP_UPGRADES=[
   {lvl:32,c:9.6e10,desc:'Co-Working-Bereich (ohne Steckdosen): ×4 im Preis, alle arbeiten, niemand lädt'},
   {lvl:38,c:4e11,desc:'Weltweite Kette: ×6 im Preis, an jeder Ecke und überall derselbe Kaffee'}]},
 // Expansion: global corporation and the Moon (the ending)
-{world:'corp',id:'regions',name:'Regionalbüro eröffnen',desc:'+10 % Taler pro Synergie. Jedes Büro hat eine eigene Kaffeemaschine und denselben Plan.',base:1e9,scale:1.6,max:20,icon:'🌍',res:'coins',count:()=>state.regions,minLevel:12},
+{world:'corp',id:'regions',name:'Regionalbüro eröffnen',desc:'Mehr Taler pro Synergie. Jedes Büro hat eine eigene Kaffeemaschine und denselben Plan.',base:1e9,scale:1.6,max:20,icon:'🌍',res:'coins',count:()=>state.regions,minLevel:12},
 {world:'corp',id:'supply',name:'Lieferkette',names:['Lokale Lieferkette','Regionale Lieferkette','Nationale Lieferkette','Kontinentale Lieferkette','Globale Lieferkette','Interplanetare Lieferkette'],icon:'🚚',count:()=>state.supply,tiers:[
   {lvl:14,c:2e9,desc:'Lokal: ×1,3 Synergien pro Meeting („Man kennt sich“)'},
   {lvl:20,c:1e10,desc:'Regional: ×1,7 Synergien pro Meeting'},
@@ -88,8 +88,8 @@ const CORP_UPGRADES=[
   {lvl:38,c:2e11,desc:'Raketenstart: Der Aufsichtsrat nickt, ohne gelesen zu haben'},
   {lvl:41,c:2e12,desc:'Mondlandung: „Ein kleiner Schritt für uns, ein großer für die Quartalszahlen“'},
   {lvl:44,c:2e13,desc:'Mondbasis eröffnen: Der Konzern hat seinen letzten Markt erobert'}]},
-{world:'corp',id:'taxadv',name:'Steueroptimierung',desc:'Schützt vor Betriebsprüfungen (−70 % Schaden). Völlig legal, versprochen.',base:6e7,scale:1,icon:'🧾',res:'coins',count:()=>state.taxadv,minLevel:6,max:1,unlock:'Gefahr im Konzern! Schutzabteilungen sind verfügbar.'},
-{world:'corp',id:'comms',name:'Kommunikationsabteilung',desc:'Schützt vor Shitstorms (−70 % Schaden). Antwortet mit „Wir nehmen das sehr ernst“.',base:8e7,scale:1,icon:'📱',res:'coins',count:()=>state.comms,minLevel:6,max:1}
+{world:'corp',id:'taxadv',name:'Steueroptimierung',desc:'Schützt vor Betriebsprüfungen, die Taler kosten. Völlig legal, versprochen.',base:6e7,scale:1,icon:'🧾',res:'coins',count:()=>state.taxadv,minLevel:6,max:1,unlock:'Gefahr im Konzern! Schutzabteilungen sind verfügbar.'},
+{world:'corp',id:'comms',name:'Kommunikationsabteilung',desc:'Schützt vor Shitstorms, die Synergien vernichten. Antwortet mit „Wir nehmen das sehr ernst“.',base:8e7,scale:1,icon:'📱',res:'coins',count:()=>state.comms,minLevel:6,max:1}
 ];
 
 const CORP_TITLES=['Praktikantin','Sachbearbeiterin','Teamleiterin','Abteilungsleiterin','Bereichsleiterin','Direktorin','Vorständin','CEO','Aufsichtsrätin','Weltkonzern-Chefin','Mondbasis-Kommandantin'];

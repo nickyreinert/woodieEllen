@@ -1,4 +1,4 @@
-// Process chart: the info button (ⓘ) in the field and bee scene swaps the picture for a flow chart of the production chain.
+// Process chart: the process-tree button in every world scene swaps the picture for the production chain. Each stage is a node; the arrow to the next stage carries the amount processed per tick, the branch below a node is the alternative: sell it.
 // Every node shows its stock, what flows in per tick, what the next stages could take (capacity) and what sale brings in;
 // red = the consumers starve (bottleneck), orange = the stock piles up (surplus). Numbers are per tick at full attention.
 (function(){
@@ -32,7 +32,21 @@
       {i:'🫙',n:'Gläser',stock:state.jars,in:jarIn,out:0,sell:dealJ,price:pJar}
     ];
   }
-  const CHAINS={field:[fieldChain,'fieldWorld'],bees:[beesChain,'beesWorld']};
+  function forestChain(){
+    const am=1,hasP=!document.getElementById('planksBox').hidden,hasF=!document.getElementById('furnBox').hidden;
+    const plant=state.autoPlant?state.foresters:0,chop=state.autoChop?state.workers-1:0;
+    const cut=state.autoSaw?state.carpentry:0,craft=state.autoCraft?state.carpenters:0;
+    const mill=state.autoWood?state.mills*millRate()*adAuto('forest','wood'):0,pl=state.autoPlanks?state.dealers*10*adAuto('forest','planks'):0,fu=state.autoFurn?state.furnShop*3*adAuto('forest','furn'):0;
+    const woodIn=chop*chopGain(),plankIn=cut*procOut('cut'),furnIn=craft*procOut('craft');
+    const out=[
+      {i:'🌱',n:'Setzling',stock:state.saplings,in:plant,out:Math.ceil(state.saplings/2),outL:'wachsen'},
+      {i:'🌲',n:'Baum',stock:state.trees,cap:maxTrees(),in:Math.ceil(state.saplings/2),out:chop,outL:'gefällt'},
+      {i:'🪵',n:'Holz',stock:state.wood,cap:capacity(),in:woodIn,out:cut*10,outL:'zu Brettern',sell:mill,price:millPrice()}];
+    if(hasP)out.push({i:'🪚',n:'Bretter',stock:state.planks,in:plankIn,out:craft*4,outL:'zu Möbeln',sell:pl,price:pPlank});
+    if(hasF)out.push({i:'🪑',n:'Möbel',stock:state.furn,in:furnIn,out:0,sell:fu,price:pFurn});
+    return out;
+  }
+  const CHAINS={forest:[forestChain,'forestWorld'],field:[fieldChain,'fieldWorld'],bees:[beesChain,'beesWorld']};
   function status(n){
     const demand=n.out+(n.sell||0);
     if(demand>0&&n.in<demand*0.8&&n.stock<demand*2)return 'short';
@@ -44,19 +58,17 @@
     let h='<div class="flowrow">';
     nodes.forEach((n,k)=>{
       const st=status(n);
-      h+='<div class="fnode '+st+'"><b>'+n.i+' '+n.n+'</b><span>'+fmtN(Math.floor(n.stock))+(n.cap?' / '+fmtN(n.cap):'')+'</span>'
-        +'<em class="fin">▲ +'+f1(n.in)+'</em>'
-        +(n.out?'<em class="fout">▼ '+f1(n.out)+' '+n.outL+'</em>':'')
-        +(n.sell!==undefined?'<em class="fsell">🪙 '+f1(n.sell)+' × '+f1(n.price)+'</em>':'')
-        +(st==='short'?'<u>Engpass</u>':st==='full'?'<u>Überschuss</u>':'')+'</div>';
-      if(k<nodes.length-1)h+='<i class="farrow">➜</i>';
+      h+='<div class="fcol"><div class="fnode '+st+'"><b>'+n.i+' '+n.n+'</b><span>'+fmtN(Math.floor(n.stock))+(n.cap?' / '+fmtN(n.cap):'')+'</span>'
+        +'<em class="fin">+'+f1(n.in)+' / Takt</em>'+(st==='short'?'<u>Engpass</u>':st==='full'?'<u>Überschuss</u>':'')+'</div>'
+        +(n.sell!==undefined?'<i class="fdown">↓</i><div class="fbranch">🪙 verkaufen<br>'+f1(n.sell)+' × '+f1(n.price)+' Taler</div>':'')+'</div>';
+      if(k<nodes.length-1)h+='<div class="farrow"><i>➜</i><small>'+(n.out?f1(n.out)+' '+n.outL:'')+'</small></div>';
     });
-    return h+'</div><div class="flowfoot">Pro Takt · Verkauf bis ≈ '+fmtN(Math.round(income))+' Taler · rot = Engpass (Abnehmer bekommen zu wenig), orange = Überschuss (Lager staut sich)</div>';
+    return h+'</div><div class="flowfoot">Pro Takt · Verkauf bis ≈ '+fmtN(Math.round(income))+' Taler · ➜ weiterverarbeiten, ↓ verkaufen · rot = Engpass, orange = Überschuss</div>';
   }
   function mount(w){
     const host=document.getElementById(CHAINS[w][1]);
     if(host.querySelector('.flowbtn'))return;
-    const btn=document.createElement('button');btn.className='flowbtn';btn.textContent='ⓘ';btn.title='Prozesskarte: Rohstoffe, Verbrauch und Engpässe anzeigen';
+    const btn=document.createElement('button');btn.className='flowbtn';btn.textContent='🔀';btn.title='Prozessbaum: weiterverarbeiten oder verkaufen, Engpässe';
     const view=document.createElement('div');view.className='flowview';view.hidden=true;
     const upd=()=>{if(!view.hidden)view.innerHTML=html(w)};
     btn.addEventListener('click',()=>{view.hidden=!view.hidden;btn.classList.toggle('on',!view.hidden);upd()});
