@@ -23,9 +23,11 @@
     const woolIn=Math.min(sheared,state.fleece+fleeceIn),spinRun=Math.min(spinCap,woolIn+state.wool);
     const yarnIn=Math.floor(spinRun/5)*procOut('fSpin'),knitCap=state.knitters*4,knitRun=Math.min(knitCap,yarnIn+state.yarn);
     const swIn=Math.floor(knitRun/4)*procOut('fKnit'),dealY=state.fdealers*8*adAuto('field'),dealS=state.fdealers*2*adAuto('field');
+    // Rohstoff is the grass: the sheep eat it and grow wool, the Schäferinnen shear it (wool still on the sheep is no stock of its own here)
+    const grassIn=1+Math.floor(state.grass*0.05)+(state.autoSow?state.sowers*5*sowN():0);
     return [
-      {box:'fwoolBox',raw:{i:'🐑',n:'Vlies',stock:state.fleece,cap:state.sheep*20,in:fleeceIn,use:woolIn,sub:'🌾 '+fmtN(Math.floor(state.grass))+' / '+fmtN(grassCap())+' Gras'},
-       prod:{i:'✂️',n:'Schäferinnen',cnt:state.shepherds},res:{i:'🧶',n:'Wolle',stock:state.wool,in:woolIn,out:spinCap},sell:{i:'🏚️',n:'Wollhalle',amt:hall,price:hallPrice()}},
+      {box:'fwoolBox',raw:{i:'🌾',n:'Gras',stock:state.grass,cap:grassCap(),in:grassIn,use:0.5*state.sheep,sub:'gefressen von 🐑 '+fmtN(state.sheep)+' Schafen'},
+       prod:{i:'✂️',n:'Schäferinnen',cnt:state.shepherds,sub:fmtN(Math.floor(state.fleece))+' Wolle am Schaf'},res:{i:'🧶',n:'Wolle',stock:state.wool,in:woolIn,out:spinCap},sell:{i:'🏚️',n:'Wollhalle',amt:hall,price:hallPrice()}},
       {box:'fyarnBox',raw:{i:'🧶',n:'Wolle',use:spinRun},
        prod:{i:'🏭',n:'Spinnerei',cnt:state.spinneries},res:{i:'🪢',n:'Garn',stock:state.yarn,in:yarnIn,out:knitCap},sell:{i:'🛒',n:'Wollhändlerin',amt:dealY,price:pYarn}},
       {box:'fsweaterBox',raw:{i:'🪢',n:'Garn',use:knitRun},
@@ -71,31 +73,62 @@
     if(n.in>demand*1.2&&(n.cap?n.stock>=n.cap*0.9:n.stock>n.in*15))return 'full';
     return '';
   }
-  const amount=x=>x.stock===undefined?'':'<span>'+fmtN(Math.floor(x.stock))+(x.cap?' / '+fmtN(x.cap):'')+'</span>';
   const badge=st=>st==='short'?'<u>Engpass</u>':st==='full'?'<u>Überschuss</u>':'';
-  function html(w){
-    const rows=CHAINS[w][0]().filter(r=>!r.box||!document.getElementById(r.box).hidden);
-    if(!rows.length)return '<div class="flowfoot">Noch keine Produktion in dieser Welt.</div>';
-    let income=0,h='<div class="fgrid"><b class="fh">① Rohstoff</b><i></i><b class="fh">② Produktion</b><i></i><b class="fh">③ Ressource</b><i></i><b class="fh">④ Taler</b>';
-    for(const r of rows){
-      const {raw,prod,res,sell}=r,sale=sell&&sell.amt>0?Math.min(sell.amt,res.stock+(res.in||0))*sell.price:0;income+=sale;
-      const rst=raw.in!==undefined?status({in:raw.in,out:raw.use,stock:raw.stock,cap:raw.cap}):'',st=res.ext?'':status({...res,sell:sell?sell.amt:0});
-      h+='<div class="fnode fraw '+rst+'"><b>'+raw.i+' '+raw.n+'</b>'+amount(raw)+(raw.sub?'<small>'+raw.sub+'</small>':'')+(raw.use?'<em>'+f1(raw.use)+' / Takt</em>':'')+badge(rst)+'</div><i>➜</i>'
-        +'<div class="fnode fprod"><b>'+prod.i+' '+prod.n+'</b>'+(prod.cnt!==undefined?'<span>×'+fmtN(prod.cnt)+'</span>':prod.note?'<span>'+prod.note+'</span>':'')+(res.ext?'':'<em class="fin">+'+f1(res.in)+' / Takt</em>')+'</div><i>➜</i>'
-        +'<div class="fnode fres '+st+'"><b>'+res.i+' '+res.n+'</b>'+amount(res)+badge(st)+'</div><i>➜</i>'
-        +(sell&&sell.amt>0?'<div class="fnode ftal"><b>'+sell.i+' '+sell.n+'</b><span>'+f1(Math.min(sell.amt,res.stock+(res.in||0)))+' × '+f1(sell.price)+'</span><em>= '+f1(sale)+' 🪙</em></div>'
-          :'<div class="fnode ftal off"><b>🪙 '+(sell?sell.n:'Verkauf')+'</b><span>nur von Hand</span></div>');
-    }
-    return h+'</div><div class="flowfoot">Pro Takt · automatischer Verkauf ≈ '+fmtN(Math.round(income))+' Taler · rot = Engpass, orange = Überschuss</div>';
+  // Preview: hovering an upgrade card (mouse only) shows the flow as if that card were bought once more. The state is changed
+  // for a moment and restored right away, so the numbers come from the game's own formulas (like the card stats).
+  let pv=null;
+  function bought(u,f){
+    const o={...state};
+    try{state[u.id]++;if(u.id==='sheepBought'||u.id==='hiveBought')u.onBuy();return f()}finally{Object.assign(state,o)}
   }
+  const key=r=>r.res.n+'|'+(r.sell?r.sell.n:'');
+  // numbers of one row that the grid shows; compared between now and preview
+  function calc(r){
+    const {raw,prod,res,sell}=r,amt=sell&&sell.amt>0?Math.min(sell.amt,res.stock+(res.in||0)):0;
+    return {use:raw.use||0,rcap:raw.cap,cnt:prod.cnt,note:prod.note,fin:res.in||0,cap:res.cap,amt,price:sell?sell.price:0,sale:amt*(sell?sell.price:0),
+      rst:raw.in!==undefined?status({in:raw.in,out:raw.use,stock:raw.stock,cap:raw.cap}):'',st:res.ext?'':status({...res,sell:sell?sell.amt:0})};
+  }
+  let hit=false;
+  // value now, or "old ➜ new" when the preview changes it
+  const D=(a,b,f=f1)=>{if(a===undefined||a===b||f(a)===f(b))return f(b);hit=true;return '<s>'+f(a)+'</s> ➜ <ins>'+f(b)+'</ins>'};
+  const N=(cls,fn)=>{hit=false;const h=fn();return '<div class="fnode '+cls+(hit?' chg':'')+'">'+h+'</div>'};
+  const amount=(x,cap,ocap)=>x.stock===undefined?'':'<span>'+fmtN(Math.floor(x.stock))+(cap?' / '+D(ocap,cap,fmtN):'')+'</span>';
+  const vis=r=>!r.box||!document.getElementById(r.box).hidden;
+  function html(w){
+    const get=CHAINS[w][0],now=get(),u=pv&&!pv.delay&&!isMaxed(pv)?pv:null,rows0=u?bought(u,get):now;
+    const old=new Map(now.map(r=>[key(r),calc(r)]));
+    // a line that is still hidden shows up when the previewed card starts it (e.g. the first Sägewerk)
+    const rows=rows0.filter(r=>vis(r)||(u&&r.prod.cnt>0&&!(old.has(key(r))&&old.get(key(r)).cnt>0)));
+    if(!rows.length)return '<div class="flowfoot">Noch keine Produktion in dieser Welt.</div>';
+    let income=0,income0=0,any=false,h='<div class="fgrid"><b class="fh">① Rohstoff</b><i></i><b class="fh">② Produktion</b><i></i><b class="fh">③ Ressource</b><i></i><b class="fh">④ Taler</b>';
+    for(const r of rows){
+      const {raw,prod,res,sell}=r,c=calc(r),o=old.get(key(r))||{...c,use:0,cnt:c.cnt===undefined?undefined:0,fin:0,amt:0,sale:0};
+      income+=c.sale;income0+=o.sale;
+      const row=N('fraw '+c.rst,()=>'<b>'+raw.i+' '+raw.n+'</b>'+amount(raw,c.rcap,o.rcap)+(raw.sub?'<small>'+raw.sub+'</small>':'')+(c.use||o.use?'<em>'+D(o.use,c.use)+' / Takt</em>':'')+badge(c.rst))+'<i>➜</i>'
+        +N('fprod',()=>'<b>'+prod.i+' '+prod.n+'</b>'+(c.cnt!==undefined?'<span>×'+D(o.cnt,c.cnt,fmtN)+'</span>':c.note?'<span>'+D(o.note,c.note,String)+'</span>':'')+(prod.sub?'<small>'+prod.sub+'</small>':'')+(res.ext?'':'<em class="fin">+'+D(o.fin,c.fin)+' / Takt</em>'))+'<i>➜</i>'
+        +N('fres '+c.st,()=>'<b>'+res.i+' '+res.n+'</b>'+amount(res,c.cap,o.cap)+badge(c.st))+'<i>➜</i>'
+        +(c.amt>0?N('ftal',()=>'<b>'+sell.i+' '+sell.n+'</b><span>'+D(o.amt,c.amt)+' × '+D(o.price,c.price)+'</span><em>= '+D(o.sale,c.sale)+' 🪙</em>')
+          :'<div class="fnode ftal off"><b>🪙 '+(sell?sell.n:'Verkauf')+'</b><span>nur von Hand</span></div>');
+      if(row.includes(' chg"'))any=true;h+=row;
+    }
+    hit=false;const inc=D(income0,income,x=>fmtN(Math.round(x)));
+    const head=u?'<div class="fprev">Vorschau: '+u.icon+' '+cardName(u)+(any||hit?' (grün = nach dem Kauf)':' ändert am Ablauf hier nichts')+'</div>':'';
+    return head+h+'</div><div class="flowfoot">Pro Takt · automatischer Verkauf ≈ '+inc+' Taler · rot = Engpass, orange = Überschuss · Maus über einen Ausbau zeigt die Wirkung</div>';
+  }
+  const upds=[];
   function mount(w){
     const host=document.getElementById(CHAINS[w][1]);
     if(!host||host.querySelector('.flowbtn'))return;
-    const btn=document.createElement('button');btn.className='flowbtn';btn.textContent='🔀';btn.title='Prozessübersicht: Rohstoff ➜ Produktion ➜ Ressource ➜ Taler';
+    const btn=document.createElement('button');btn.className='flowbtn';btn.textContent='🔀';btn.title='Prozessübersicht: Rohstoff ➜ Produktion ➜ Ressource ➜ Taler (Maus über einen Ausbau zeigt die Wirkung)';
     const view=document.createElement('div');view.className='flowview';view.hidden=true;
     const upd=()=>{if(!view.hidden)view.innerHTML=html(w)};
-    btn.addEventListener('click',()=>{view.hidden=!view.hidden;btn.classList.toggle('on',!view.hidden);upd()});
-    host.append(view,btn);setInterval(upd,1000);
+    // while the overview is open the scene sticks below the top bar, so it stays in sight next to the upgrade cards
+    btn.addEventListener('click',()=>{view.hidden=!view.hidden;btn.classList.toggle('on',!view.hidden);host.classList.toggle('flowon',!view.hidden);upd()});
+    host.append(view,btn);setInterval(upd,1000);upds.push(upd);
   }
+  const cardOf=b=>{for(const [id,els] of upgradeEls)if(els.some(x=>x.btn===b))return upgrades.find(x=>x.id===id);return null};
+  const setPv=u=>{if(u!==pv){pv=u;upds.forEach(f=>f())}};
+  document.addEventListener('pointerover',e=>{if(e.pointerType!=='mouse')return;const b=e.target.closest&&e.target.closest('.upgrade');setPv(b?cardOf(b):null)});
+  document.addEventListener('pointerout',e=>{if(!e.relatedTarget)setPv(null)});
   for(const w in CHAINS)mount(w);
 })();
