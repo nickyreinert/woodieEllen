@@ -117,8 +117,10 @@ function corpRoll(){
   state.cEvNext=now+300000;
 }
 
+let cLastNet=0,cLastIn=0,cLastOut=0;
 function corpStep(){
   if(!state.corp)return{};
+  const c0=state.coins;
   const am=attEff(),cnt=n=>Math.floor(n*am+Math.random());
   let meet=0,sold=0,bought=0;
   if(state.autoIntern&&state.interns>0){const n=cnt(state.interns);state.syn+=n*meetGain();meet=n}
@@ -127,10 +129,12 @@ function corpStep(){
   if(state.autoStrat&&state.stratStaff>0){for(let i=0,n=cnt(state.stratStaff);i<n;i++){if(state.folien>=4){state.folien-=4;state.strat+=procOut('cStrat')}}}
   if((state.autoCtrl||state.autoCtrlS)&&state.controller>0){const f=Math.min(Math.floor(state.folien),10*state.controller),t=Math.min(Math.floor(state.strat),5*state.controller);if(state.autoCtrl&&f>0){state.folien-=f;state.coins+=f*pFolie();sold+=f}if(state.autoCtrlS&&t>0){state.strat-=t;state.coins+=t*pStrat();sold+=t}}
   for(const [k,a,stock,bk,per,price] of BRANCHES){if(!state[a]||!state[k])continue;const n=Math.min(Math.floor(state[stock]),per*state[k]);if(n>0){state[stock]-=n;state.coins+=n*price*BR_MULT[Math.min(state[bk],6)];sold++}}
+  const cIn=state.coins-c0;
   for(const [k,w,a] of [['deptF','forest','autoDeptF'],['deptFi','field','autoDeptFi'],['deptB','bees','autoDeptB']]){
     if(!state[a]||!state[k])continue;
     for(let i=0;i<state[k];i++){const u=cheapest(w);if(!u)break;const c0=u.count();buy(u,true);if(u.count()>c0&&givesEp(u))state[XPW[w][0]]-=EP_BUY;bought++}  // automatic purchases give no EP
   }
+  cLastIn=cIn;cLastOut=Math.max(0,cIn-(state.coins-c0));cLastNet=state.coins-c0;
   return{ok:true,meet,sold,bought};
 }
 
@@ -142,6 +146,7 @@ const CTOGGLES=[['autoIntern','🧑‍💼','1','Praktikantinnen halten Meetings
 const CORP_HTML=`
 <div class="production">
     <div id="cSynCard"><span>🤝 Think Tank</span><strong id="cSyn">0</strong><small id="cSynInfo"></small></div>
+    <div><span>💰 Bilanz</span><strong id="cNet">0</strong><small id="cNetInfo">Einnahmen − Ausgaben</small></div>
     <div id="cDF"><span>🌲 Abt. Wald</span><strong id="cDFn">0</strong><small id="cDFinfo"></small></div>
     <div id="cDFi"><span>🐑 Abt. Feld</span><strong id="cDFin">0</strong><small id="cDFiinfo"></small></div>
     <div id="cDB"><span>🐝 Abt. Imkerei</span><strong id="cDBn">0</strong><small id="cDBinfo"></small></div>
@@ -167,6 +172,9 @@ const CORP_HTML=`
     <button id="cSellSlide"><span>🖨️</span><strong><i class="lbl">Folien verwerten </i>(F)</strong><small id="cSellSlideInfo"></small></button>
     <button id="cStrat"><span>📈</span><strong><i class="lbl">Strategie entwickeln </i>(G)</strong><small id="cStratInfo"></small></button>
     <button id="cSellStrat"><span>🏆</span><strong><i class="lbl">Strategien verwerten </i>(H)</strong><small id="cSellStratInfo"></small></button>
+  </div>
+  <div class="autorow" id="cAutoRow">
+    <span id="cAuDF">🌲 Abt. Wald</span><span id="cAuDFi">🐑 Abt. Feld</span><span id="cAuDB">🐝 Abt. Imkerei</span><span id="cAuBrM">🏬 Möbelhäuser</span><span id="cAuBrF">🏬 Modehäuser</span><span id="cAuBrC">☕ Cafés</span>
   </div>
 </section>
 <section class="upgrades">
@@ -207,7 +215,9 @@ function renderCorp(){
   for(const [k,a,stock,bk,per,price,label] of BRANCHES){const card={brM:'cBrM',brF:'cBrF',brC:'cBrC'}[k];$(card).style.display=state[k]>0?'':'none';$(card+'n').textContent=state[k];$(card+'info').textContent=fmtN(per*state[k])+' '+label+'/Takt zu '+fmtN(price*BR_MULT[Math.min(state[bk],6)])}
   $('cMeetInfo').textContent='+'+fmtN(meetGain())+' Synergien';
   $('cSellInfo').textContent=fmtN(Math.floor(state.syn))+' à '+fmtN(pSyn());
-  chkSync(CTOGGLES,{autoIntern:'cMeet',autoSec:'cSell',autoDeptF:'cDF',autoDeptFi:'cDFi',autoDeptB:'cDB',autoSlide:'cSlide',autoStrat:'cStrat',autoCtrl:'cSellSlide',autoCtrlS:'cSellStrat',autoBrM:'cBrM',autoBrF:'cBrF',autoBrC:'cBrC'});
+  chkSync(CTOGGLES,{autoIntern:'cMeet',autoSec:'cSell',autoDeptF:'cAuDF',autoDeptFi:'cAuDFi',autoDeptB:'cAuDB',autoSlide:'cSlide',autoStrat:'cStrat',autoCtrl:'cSellSlide',autoCtrlS:'cSellStrat',autoBrM:'cAuBrM',autoBrF:'cAuBrF',autoBrC:'cAuBrC'});
+  for(const id of ['cAuDF','cAuDFi','cAuDB','cAuBrM','cAuBrF','cAuBrC'])$(id).style.display=$(id).querySelector('.chk')?'':'none';
+  {const d1=x=>x<1e4?x.toLocaleString('de-DE',{maximumFractionDigits:1}):fmtN(x),net=cLastNet,nb=$('cNet');nb.textContent=(net>=0?'+':'−')+d1(Math.abs(net))+'/Takt';nb.classList.toggle('pos',net>0);nb.classList.toggle('neg',net<0);$('cNetInfo').textContent='+'+d1(cLastIn)+' Einnahmen − '+d1(cLastOut)+' Ausgaben'}
   {const st=corpStage(corpLevel()),b=$('csite');if(b.dataset.st!==String(st)){b.dataset.st=st;b.innerHTML=corpSvg(st);b.title=CORP_NAMES[st]}}
   const sig=Math.min(state.interns,6)+','+Math.min(state.secretary,2);
   const cc=$('ccrew');
