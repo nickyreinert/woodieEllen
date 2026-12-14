@@ -283,7 +283,7 @@ function renderBees(){
   const sw=$('swarm');
   if(sw.dataset.sig!==sig){
     sw.dataset.sig=sig;
-    let h='';for(let i=0;i<Math.min(state.hives,16);i++)h+='<span style="animation-delay:'+((i*0.37)%1.6)+'s;animation-duration:'+(1.2+(i%4)*0.3)+'s">🐝</span>';
+    let h='';for(let i=0;i<Math.min(state.hives,16);i++)h+='<span style="animation-delay:'+((i*0.37)%1.6)+'s;animation-duration:'+(2.4+(i%4)*0.6)+'s">🐝</span>';
     if(state.hives>16)h+='<span class="more">+'+(state.hives-16)+'</span>';
     sw.innerHTML=h+'<span class="plabel">🐝 Völker ×'+state.hives+'</span>';
     let c='<div class="cgroup"><div><span>🧔</span></div><span class="plabel">Woodie Ellen</span></div>';if(state.beekeepers>0){c+='<div class="cgroup"><div>';for(let i=0;i<Math.min(3,state.beekeepers);i++)c+='<span style="animation-delay:'+(i*0.3)+'s">🧑‍🌾</span>';c+='</div><span class="plabel">Imkerinnen ×'+state.beekeepers+'</span></div>'}
