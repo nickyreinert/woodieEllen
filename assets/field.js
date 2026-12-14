@@ -21,7 +21,8 @@ const WOOL_N=[20,60,200,600],YARN_N=[10,30,100,300],SWE_N=[5,15,50,150];
 // Wool the automatics can take per tick (halls with ads, spinneries) and the stock Schäferinnen build up before they wait for sales:
 // without this limit shearing outgrows the sales for good (sheep cap × breed ≫ halls × press) and only wages are wasted
 const woolSinks=()=>state.halls*hallRate()*adAuto('field')+state.spinneries*5;
-const woolBuffer=()=>Math.max(100,10*woolSinks(),3*WOOL_N[state.ftrader],3*shearAmt());
+// plus the wool the halls keep back for other worlds (Schleuderei), so shearing does not stop below that reserve
+const woolBuffer=()=>woolNeed()+Math.max(100,10*woolSinks(),3*WOOL_N[state.ftrader],3*shearAmt());
 let pWool=3,pYarn=18,pSweater=100,fLastWage=0,fLastNet=0,fFed=1,world='forest',bornNow=false;
 function fieldRefreshPrices(){pWool=state.fmarket?3.8+Math.random()*1.4:3;pYarn=state.fmarket?24+Math.random()*6:18;pSweater=state.fmarket?130+Math.random()*40:100}
 const fmmss=s=>String(Math.max(0,Math.floor(s/60))).padStart(2,'0')+':'+String(Math.max(0,Math.floor(s%60))).padStart(2,'0');
@@ -45,8 +46,8 @@ const FIELD_UPGRADES=[
 {world:'field',id:'shepherds',name:'Schäferin einstellen',desc:'Schert automatisch Wolle, gegen Lohn',base:2400,scale:1.5,max:30,icon:'🧑‍🌾',res:'coins',count:()=>state.shepherds},
 {world:'field',id:'sowers',name:'Säerin einstellen',desc:'Sät automatisch Gras, gegen Lohn',base:1800,scale:1.5,max:30,icon:'🌾',res:'coins',count:()=>state.sowers},
 {world:'field',id:'halls',name:'Wollhalle',desc:'Verkauft automatisch Wolle zum Festpreis, abschaltbar',base:1800,scale:1.55,max:30,icon:'🏠',res:'coins',x:()=>({planks:5+3*state.halls}),count:()=>state.halls},
-{world:'field',id:'pasture',name:'Weide erweitern',desc:'Mehr Weide: mehr Gras, mehr Platz für die Herde',base:3600,scale:1.55,max:30,icon:'🏞️',res:'coins',x:()=>({wood:Math.min(capacity(),40+20*state.pasture)}),count:()=>state.pasture,minLevel:2},
-{world:'field',id:'sheepBought',name:'Schaf kaufen',desc:'Die Herde vermehrt sich bei genug Gras von selbst',base:900,scale:1.12,max:30,icon:'🐑',res:'coins',x:()=>({wood:Math.min(capacity(),15+5*state.sheepBought)}),count:()=>state.sheepBought,can:()=>state.sheep<sheepCap(),onBuy:()=>{state.sheep=Math.min(sheepCap(),state.sheep+1)}},
+{world:'field',id:'pasture',name:'Weide erweitern',desc:'Mehr Weide: mehr Gras, mehr Platz für die Herde',base:3600,scale:1.55,max:30,icon:'🏞️',res:'coins',x:()=>({wood:Math.min(capacity(),400+200*state.pasture)}),count:()=>state.pasture,minLevel:2},
+{world:'field',id:'sheepBought',name:'Schaf kaufen',desc:'Die Herde vermehrt sich bei genug Gras von selbst',base:900,scale:1.12,max:30,icon:'🐑',res:'coins',x:()=>({wood:Math.min(capacity(),150+50*state.sheepBought)}),count:()=>state.sheepBought,can:()=>state.sheep<sheepCap(),onBuy:()=>{state.sheep=Math.min(sheepCap(),state.sheep+1)}},
 {world:'field',id:'seeder',name:'Sämaschine',icon:'🚜',count:()=>state.seeder,tiers:[
   {lvl:4,c:3000,desc:'Ein Klick auf „Gras säen“ sät mehrere Portionen auf einmal'},
   {lvl:12,c:30000,desc:'Größere Sämaschine: noch mehr Portionen pro Klick'},
@@ -106,10 +107,11 @@ function fieldStep(){
   state.fleece=Math.min(state.sheep*20,state.fleece+state.sheep*fFed*BREED_MULT[Math.min(state.merino,7)]);
   if(fFed>0.9&&state.sheep<scap){const s0=state.sheep;state.breed+=state.sheep*0.03;while(state.breed>=1&&state.sheep<scap){state.sheep++;state.breed--}if(state.sheep>s0)bornNow=true}
   if(fFed<0.3){state.hunger++;if(state.hunger>=5){state.sheep=Math.max(2,state.sheep-1);state.hunger=0}}else state.hunger=0;
-  for(let i=0;i<(state.autoShear?cnt(state.shepherds):0);i++){const w=fWage();if(state.wool>=woolBuffer())break;if(state.coins<w||state.fleece<=0)continue;const take=Math.min(state.fleece,shearAmt());state.fleece-=take;state.wool+=take;state.coins-=w;paid+=w;sheared++}
+  const wb=woolBuffer();for(let i=0;i<(state.autoShear?cnt(state.shepherds):0);i++){const w=fWage();if(state.wool>=wb)break;if(state.coins<w||state.fleece<=0)continue;const take=Math.min(state.fleece,shearAmt());state.fleece-=take;state.wool+=take;state.coins-=w;paid+=w;sheared++}
   for(let i=0;i<(state.autoSpin?cnt(state.spinneries):0);i++){const w=fWage();if(state.wool>=5&&state.coins>=w){state.wool-=5;state.yarn+=procOut('fSpin');state.coins-=w;paid+=w;spun++}}
   for(let i=0;i<(state.autoKnit?cnt(state.knitters):0);i++){const w=fWage();if(state.yarn>=4&&state.coins>=w){state.yarn-=4;state.sweater+=procOut('fKnit');state.coins-=w;paid+=w;knit++}}
-  for(let i=0;i<(state.autoWool?cnt(state.halls*adAuto('field')):0);i++){const n=Math.min(state.wool,hallRate());if(n>0){state.wool-=n;state.coins+=n*hallPrice();sold++}}
+  // halls keep back the wool another world is saving for (like Holzhandel and Baumarkt), see resNeed
+  const wn=woolNeed();for(let i=0;i<(state.autoWool?cnt(state.halls*adAuto('field')):0);i++){const n=Math.min(state.wool-wn,hallRate());if(n>0){state.wool-=n;state.coins+=n*hallPrice();sold++}}
   // halls also clear an existing backlog above the buffer (5 % per tick at the hall price), so old stock does not stay stuck
   if(state.autoWool&&state.halls>0&&state.wool>woolBuffer()){const x=Math.floor((state.wool-woolBuffer())*0.05*am);if(x>0){state.wool-=x;state.coins+=x*hallPrice();sold++}}
   if(state.autoDeal||state.autoDealS){const dn=Math.floor(state.fdealers*adAuto('field')*am+Math.random());for(let i=0;i<dn;i++){if(state.autoDeal){const n=Math.min(Math.max(0,Math.floor(state.yarn)-yarnNeed()),8);if(n>0){state.yarn-=n;state.coins+=n*pYarn;sold++}}if(state.autoDealS){const k=Math.min(Math.floor(state.sweater),2);if(k>=1){state.sweater-=k;state.coins+=k*pSweater;sold++}}}}
