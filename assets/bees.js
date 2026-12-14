@@ -197,7 +197,7 @@ const BBADGES=[['bear','🚧','Bärenzaun'],['smoker','💨','Varroa-Schutz'],['
 
 const BEES_HTML=`
 <div class="production">
-    <div><span>🐝 Völker</span><strong id="bHive">0</strong><small id="bHiveInfo"></small></div>
+    <div><span>🐝 Bienenstand</span><strong id="bHive">0</strong><small id="bHiveInfo"></small></div>
     <div><span>🌼 Wiese</span><strong id="bFlow">0</strong><small id="bFlowInfo"></small></div>
     <div><span>🧑‍🌾 Imkerinnen</span><strong id="bKeep">0</strong><small id="bKeepInfo"></small></div>
     <div><span>💰 Bilanz</span><strong id="bNet">0</strong><small id="bNetInfo">Einnahmen − Löhne</small></div>

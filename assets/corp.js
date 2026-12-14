@@ -141,7 +141,7 @@ const CHOLDABLE=['cMeet','cSell','cSlide','cSellSlide','cStrat','cSellStrat'];
 const CTOGGLES=[['autoIntern','🧑‍💼','1','Praktikantinnen halten Meetings',()=>state.interns>0],['autoSec','👩‍💼','2','Sekretärin verwertet Synergien',()=>state.secretary>0],['autoDeptF','🌲','3','Abteilung Wald kauft ein',()=>state.deptF>0],['autoDeptFi','🐑','','Abteilung Feld kauft ein',()=>state.deptFi>0],['autoDeptB','🐝','','Abteilung Imkerei kauft ein',()=>state.deptB>0],['autoSlide','📑','','Folien-Praktikantinnen erstellen Folien',()=>state.slideStaff>0],['autoStrat','📈','','Strategieberaterinnen entwickeln Strategien',()=>state.stratStaff>0],['autoCtrl','🧮','','Controllerinnen verwerten Folien',()=>state.controller>0],['autoCtrlS','🧮','','Controllerinnen verwerten Strategien',()=>state.controller>0],['autoBrM','🏬','','Möbelhäuser verkaufen',()=>state.brM>0],['autoBrF','🏬','','Modehäuser verkaufen',()=>state.brF>0],['autoBrC','☕','','Cafés verkaufen',()=>state.brC>0]];
 const CORP_HTML=`
 <div class="production">
-    <div id="cSynCard"><span>🤝 Synergien</span><strong id="cSyn">0</strong><small id="cSynInfo"></small></div>
+    <div id="cSynCard"><span>🤝 Think Tank</span><strong id="cSyn">0</strong><small id="cSynInfo"></small></div>
     <div id="cDF"><span>🌲 Abt. Wald</span><strong id="cDFn">0</strong><small id="cDFinfo"></small></div>
     <div id="cDFi"><span>🐑 Abt. Feld</span><strong id="cDFin">0</strong><small id="cDFiinfo"></small></div>
     <div id="cDB"><span>🐝 Abt. Imkerei</span><strong id="cDBn">0</strong><small id="cDBinfo"></small></div>
