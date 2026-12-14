@@ -132,3 +132,7 @@
 @media(max-width:520px){.topbar{flex-direction:row;flex-wrap:wrap;align-items:center;gap:4px 6px;padding:6px}.brand{display:none}.lvbox{flex:0 0 auto;min-width:0;margin:0}.lvbox>b{font-size:11px;letter-spacing:1px}.resources{flex:1 1 0;min-width:0;width:auto;flex-wrap:wrap;justify-content:flex-end;gap:2px 8px}.resource{flex:0 0 auto;min-width:40px}.resource:not([data-w]){flex-basis:auto}.resource span{font-size:14px}.resource strong{font-size:13px}.resource small{font-size:7px;letter-spacing:0}.tabs{flex:1 1 100%;min-width:0}.tabs button{font-size:10px;padding:3px 2px}.attn{padding:2px 6px;font-size:10px}.flowview{padding:30px 4px 4px;font-size:8px}.fnode b{font-size:9px}.critter{font-size:13px}.swarm{font-size:14px}}
 
 .autorow{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:6px}.autorow>span{display:inline-flex;align-items:center;gap:5px;font-size:10px;color:#26372b}.autorow .chk{font-size:9px;line-height:1;padding:3px 6px;background:#cfe3c4;border:1px solid #2e7d32;color:#26372b;cursor:pointer}.autorow .chk:not(.on){background:#eac9c4;border-color:#b3261e}
+
+/* Own tooltips (assets/tips.js): larger and easier to read than the native title box */
+.tip{position:fixed;z-index:200;max-width:min(360px,90vw);padding:8px 10px;background:#26372b;color:#f8f3d9;border:2px solid #a6c88d;box-shadow:3px 3px 0 #101a13;font:13px/1.45 monospace;white-space:pre-line;pointer-events:none}
+[data-tip]{cursor:help}button[data-tip],.upgrade[data-tip],.chk[data-tip]{cursor:pointer}
