@@ -9,7 +9,7 @@
     const chop=state.autoChop?state.workers-1:0,cut=state.autoSaw?state.carpentry:0,craft=state.autoCraft?state.carpenters:0;
     const mill=state.autoWood?state.mills*millRate()*adAuto('forest','wood'):0,pl=state.autoPlanks?state.dealers*10*adAuto('forest','planks'):0,fu=state.autoFurn?state.furnShop*3*adAuto('forest','furn'):0;
     return [
-      {raw:{i:'🌲',n:'Bäume',stock:state.trees,cap:maxTrees(),in:Math.ceil(state.saplings/2),use:chop,sub:'🌱 '+fmtN(state.saplings)+' Setzlinge'},
+      {raw:{i:'🌲',n:'Bäume',stock:state.trees,cap:maxTrees(),in:Math.ceil(state.saplings/2),sup:state.autoPlant?state.foresters*robotMult():0,use:chop,sub:'🌱 '+fmtN(state.saplings)+' Setzlinge'},
        prod:{i:'🪓',n:'Holzfällerinnen',cnt:state.workers-1},res:{i:'🪵',n:'Holz',stock:state.wood,cap:capacity(),in:chop*chopGain(),out:cut*10},sell:{i:'🚛',n:'Holzhandel',amt:mill,price:millPrice()}},
       {box:'planksBox',raw:{i:'🪵',n:'Holz',use:cut*10},
        prod:{i:'🏭',n:'Sägewerk',cnt:state.carpentry},res:{i:'🪚',n:'Bretter',stock:state.planks,in:cut*procOut('cut'),out:craft*4},sell:{i:'🏬',n:'Baumarkt',amt:pl,price:pPlank}},
@@ -49,14 +49,16 @@
     ];
   }
   function corpRows(){
-    const meet=state.autoIntern?state.interns:0,slide=state.autoSlide?state.slideStaff:0,strat=state.autoStrat?state.stratStaff:0;
+    const meet=state.autoIntern?state.interns:0,slide=state.autoSlide?state.slideStaff:0,strat=state.autoStrat?state.stratStaff:0,found=state.autoFound?state.founders:0;
     const rows=[
       {box:'csynBox',raw:{i:'🗓️',n:'Meetings',use:meet,sub:'+'+fmtN(meetGain())+' je Meeting · '+fmtN(meetCost())+' Taler'},
-       prod:{i:'🧑‍💼',n:'Praktikantinnen',cnt:state.interns},res:{i:'🤝',n:'Synergien',stock:state.syn,in:meet*meetGain(),out:slide*5},sell:{i:'👩‍💼',n:'Sekretärin',amt:state.autoSec?secCap():0,price:pSyn()}},
-      {box:'cfolBox',raw:{i:'🤝',n:'Synergien',use:slide*5},
-       prod:{i:'📑',n:'Folien-Praktikantinnen',cnt:state.slideStaff},res:{i:'📑',n:'Folien',stock:state.folien,in:slide*procOut('cSlide'),out:strat*4},sell:{i:'🧮',n:'Controllerin',amt:state.autoCtrl?10*state.controller:0,price:pFolie()}},
-      {box:'cstratBox',raw:{i:'📑',n:'Folien',use:strat*4},
-       prod:{i:'📈',n:'Strategieberaterinnen',cnt:state.stratStaff},res:{i:'📈',n:'Strategien',stock:state.strat,in:strat*procOut('cStrat'),out:0},sell:{i:'🧮',n:'Controllerin',amt:state.autoCtrlS?5*state.controller:0,price:pStrat()}}
+       prod:{i:'🧑‍💼',n:'Praktikantinnen',cnt:state.interns},res:{i:'💡',n:'Ideen',stock:state.syn,in:meet*meetGain(),out:slide*5},sell:{i:'👩‍💼',n:'Sekretärin',amt:state.autoSec?secCap():0,price:pSyn()}},
+      {box:'cfolBox',raw:{i:'💡',n:'Ideen',use:slide*5},
+       prod:{i:'📑',n:'Pitch-Praktikantinnen',cnt:state.slideStaff},res:{i:'📑',n:'Pitch-Decks',stock:state.folien,in:slide*procOut('cSlide'),out:strat*4},sell:{i:'🧮',n:'Investoren',amt:state.autoCtrl?10*state.controller:0,price:pFolie()}},
+      {box:'cstratBox',raw:{i:'📑',n:'Pitch-Decks',use:strat*4},
+       prod:{i:'📘',n:'Strategieberaterinnen',cnt:state.stratStaff},res:{i:'📘',n:'Businesspläne',stock:state.strat,in:strat*procOut('cStrat'),out:found*3},sell:{i:'🧮',n:'Franchise',amt:state.autoCtrlS?5*state.controller:0,price:pStrat()}},
+      {box:'cstartBox',raw:{i:'📘',n:'Businesspläne',use:found*3,sub:'+ 🪑 Möbel, 🧥 Pullover, 🫙 Honig'},
+       prod:{i:'🚀',n:'Gründerinnen',cnt:state.founders},res:{i:'🚀',n:'Startups',stock:state.startups,in:found*procOut('cFound'),out:0},sell:{i:'🔔',n:'Exit',amt:state.autoBank?2*state.bankers:0,price:pExit()}}
     ];
     // branches sell the goods of the other worlds under the corporate brand (the goods come from there, so no stock flow here)
     const HOME={furn:['🌲','Wald','🪑'],sweater:['🐑','Feld','🧥'],jars:['🐝','Imkerei','🫙']},SHOP={brM:['🏬','Möbelhäuser'],brF:['🛍️','Modehäuser'],brC:['☕','Cafés']};
@@ -67,6 +69,8 @@
     return rows;
   }
   const CHAINS={forest:[forestRows,'forestWorld'],field:[fieldRows,'fieldWorld'],bees:[beesRows,'beesWorld'],corp:[corpRows,'corpWorld']};
+  // used by the Vorstandsrunde (assets/corp.js) to rate upgrades
+  window.flowRows=w=>CHAINS[w][0]();window.flowBought=(u,f)=>bought(u,f);
   function status(n){
     const demand=n.out+(n.sell||0);
     if(demand>0&&n.in<demand*0.8&&n.stock<demand*2)return 'short';

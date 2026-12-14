@@ -136,3 +136,8 @@
 /* Own tooltips (assets/tips.js): larger and easier to read than the native title box */
 .tip{position:fixed;z-index:200;max-width:min(360px,90vw);padding:8px 10px;background:#26372b;color:#f8f3d9;border:2px solid #a6c88d;box-shadow:3px 3px 0 #101a13;font:13px/1.45 monospace;white-space:pre-line;pointer-events:none}
 [data-tip]{cursor:help}button[data-tip],.upgrade[data-tip],.chk[data-tip]{cursor:pointer}
+/* Equipment bar: facilities left to right, the Bilanz always last on the right */
+.page>.production>div{flex:1 1 84px}.page>.production>div:has(#wageNow,#fNet,#bNet,#cNet){flex:0 1 150px;margin-left:auto;order:98;background:#efe5c4;border-color:#b8ad86}.page>.production>.attn{order:99}
+/* Konzern: Geschäftsführung (department heads in the Vorstandsrunde) */
+.board .depts>span{border:2px solid #c6bd9e;background:#e3dac0;padding:5px 8px;gap:8px}.board .depts b{font-size:11px}.board .depts em{font-style:normal;color:#526346}
+.boardlog{font-size:10px;line-height:1.6;color:#26372b}.boardlog small{color:#78806b}

@@ -100,14 +100,19 @@ const PROC={
   fKnit:{build:'knitters',edu:'knitEdu',in:'yarn',out:'sweater',batch:4,base:1,inN:'Garn',outN:'Pullover',bN:'Strickereien',btn:'Pullover stricken'},
   bSpin:{build:'centrifuges',edu:'schlEdu',in:'nectar',out:'honey',batch:5,base:1,mult:()=>spinBonus(),inN:'Nektar',outN:'Honig',bN:'Schleudereien',btn:'Honig schleudern'},
   bFill:{build:'fillers',edu:'fillEdu',in:'honey',out:'jars',batch:4,base:1,inN:'Honig',outN:'Gläser',bN:'Abfüllerinnen',btn:'Gläser abfüllen'},
-  cSlide:{build:'slideStaff',edu:'slideEdu',in:'syn',out:'folien',batch:5,base:1,inN:'Synergien',outN:'Folien',bN:'Folien-Praktikantinnen',btn:'Folien erstellen'},
-  cStrat:{build:'stratStaff',edu:'stratEdu',in:'folien',out:'strat',batch:4,base:1,inN:'Folien',outN:'Strategien',bN:'Strategieberaterinnen',btn:'Strategie entwickeln'}
+  cSlide:{build:'slideStaff',edu:'slideEdu',in:'syn',out:'folien',batch:5,base:1,inN:'Ideen',outN:'Pitch-Decks',bN:'Pitch-Praktikantinnen',btn:'Pitch-Deck bauen'},
+  cStrat:{build:'stratStaff',edu:'stratEdu',in:'folien',out:'strat',batch:4,base:1,inN:'Pitch-Decks',outN:'Businesspläne',bN:'Strategieberaterinnen',btn:'Businessplan schreiben'},
+  // founding also needs goods of the other worlds per batch (office furniture, team hoodies, honey for the coffee kitchen)
+  cFound:{build:'founders',edu:'foundEdu',in:'strat',out:'startups',batch:3,base:1,extra:{furn:10,sweater:5,jars:5},inN:'Businesspläne',outN:'Startups',bN:'Gründerinnen',btn:'Startup gründen'}
 };
+const EXTRA_N={furn:'Möbel',sweater:'Pullover',jars:'Gläser'};
 const fmtD=n=>n<1e4?(Math.round(n*10)/10).toLocaleString('de-DE'):fmtN(n);
 const procOut=(k,edu)=>{const p=PROC[k];return p.base*(1+0.5*(edu===undefined?state[p.edu]:edu))*(p.mult?p.mult():1)};
 const procBatches=k=>Math.max(1,state[PROC[k].build]||0);
 const procPair=k=>{const n=procBatches(k);return [fmtD(n*PROC[k].batch),fmtD(n*procOut(k))]};
-function procClick(k){const p=PROC[k],b=Math.min(procBatches(k),Math.floor(state[p.in]/p.batch));if(b<1){sfx.error();toast('Zu wenig '+p.inN+': '+p.batch+' nötig.');return false}state[p.in]-=b*p.batch;state[p.out]+=b*procOut(k);return true}
+const procFit=(k,max)=>{const p=PROC[k];let b=Math.min(max,Math.floor(state[p.in]/p.batch));for(const r in p.extra||{})b=Math.min(b,Math.floor(state[r]/p.extra[r]));return Math.max(0,b)};
+const procRun=(k,b)=>{const p=PROC[k];state[p.in]-=b*p.batch;for(const r in p.extra||{})state[r]-=b*p.extra[r];state[p.out]+=b*procOut(k)};
+function procClick(k){const p=PROC[k],b=procFit(k,procBatches(k));if(b<1){sfx.error();toast('Zu wenig '+p.inN+': '+p.batch+' '+p.inN+Object.keys(p.extra||{}).map(r=>', '+p.extra[r]+' '+EXTRA_N[r]).join('')+' nötig.');return false}procRun(k,b);return true}
 // Card stat ("icon now → after unit"): EFFECTS[id]=[stateKey?, fn], fn returns rows [icon, value, unit]. The "after" value comes from
 // raising the state key by one for a moment, so the numbers use the game's own formulas (full attention, no randomness: a worker that
 // acts with probability x counts as x actions per tick). Unlocks, protection and other one-time cards have no stat (the text says it).
@@ -181,19 +186,20 @@ const EFFECTS={
   bmarket:[,()=>[['🍯',avgHoney(),'Ø Preis']]],
   btrader:[,()=>[['🍯',HONEY_N[state.btrader],'/Klick']]],
   // corp
-  interns:[,()=>[['🤝',state.interns*meetGain(),'/Takt']]],
+  interns:[,()=>[['💡',state.interns*meetGain(),'/Takt']]],
   secretary:[,()=>[['🪙',secCap()*pSyn(),'/Takt']]],
-  meetRoom:[,()=>[['🤝',meetGain(),'/Meeting']]],
-  supply:[,()=>[['🤝',meetGain(),'/Meeting']]],
-  consult:[,()=>[['🪙',pSyn(),'/Synergie']]],
-  regions:[,()=>[['🪙',pSyn(),'/Synergie']]],
+  meetRoom:[,()=>[['💡',meetGain(),'/Meeting']]],
+  supply:[,()=>[['💡',meetGain(),'/Meeting']]],
+  consult:[,()=>[['🪙',pSyn(),'/Idee']]],
+  regions:[,()=>[['🪙',pSyn(),'/Idee']]],
+  bankers:[,()=>[['🪙',2*state.bankers*pExit(),'/Takt']]],
   controller:[,()=>{const n=state.controller;return [['🪙',10*n*pFolie()+5*n*pStrat(),'/Takt']]}]
 };
 for(const [k,a,stock,bk,per,price,label] of BRANCHES){const m=()=>BR_MULT[Math.min(state[bk],6)];
   EFFECTS[k]=[,()=>[['🪙',per*state[k]*price*m(),'/Takt']]];
   EFFECTS[bk]=[,()=>[['🪙',price*m(),label==='Gläser'?'/Glas':label==='Möbel'?'/Stück':'/Pullover']]]}
 // Processing: the building gives batches per tick, the training more output per batch (manual button: one batch per building, at least one)
-const OUT_IC={planks:'🪚',furn:'🪑',yarn:'🪢',sweater:'🧥',honey:'🍯',jars:'🫙',folien:'📑',strat:'📈'};
+const OUT_IC={planks:'🪚',furn:'🪑',yarn:'🪢',sweater:'🧥',honey:'🍯',jars:'🫙',folien:'📑',strat:'📘',startups:'🚀'};
 for(const k in PROC){const p=PROC[k],rm=()=>k==='cut'||k==='craft'?robotMult():1,ic=OUT_IC[p.out];
   EFFECTS[p.build]=[,()=>[[ic,state[p.build]*rm()*procOut(k),'/Takt']]];
   EFFECTS[p.edu]=[,()=>[[ic,!state[p.edu]&&!state[p.build]?'–':procBatches(k)*procOut(k),'/Klick']]]}
@@ -516,7 +522,7 @@ const UGROUPS={
   forest:[['🌲 Wald & Lager',['workers','foresters','land','axe','planter','oak','storage']],['🏭 Sägewerk & Tischlerei',['carpentry','tischler','carpenters','moebel']],['🏪 Handel',['mills','belt','saw','dealers','furnShop','stall','trader','woodseal']],['📢 Werbung',['ads','adPlanks','adFurn']],['🛡️ Schutz',['windbreak','watchtower','cats','fence']],['🌍 Neue Welten',NEWW],['🤖 Technik',['robots','firmware']]],
   field:[['🐑 Herde & Weide',['pasture','sheepBought','merino','sowers','seeder']],['✂️ Schur',['shepherds','shearer']],['🧵 Spinnerei',['spinneries','spinEdu','press']],['🧶 Strickerei',['knitters','knitEdu']],['🏪 Handel',['halls','fdealers','fmarket','ftrader','adField']],['🍽️ Gastronomie',['restaurant','vegan']],['🛡️ Schutz',['dog','well','vet','ffence']],['🌍 Neue Welten',NEWW]],
   bees:[['🌼 Wiese & Völker',['hiveBought','meadow','gardeners','bsower','brace','bmix']],['🍯 Schleuderei',['beekeepers','bgather','schlEdu','centrifuges','centTool']],['🫙 Abfüllerei',['fillers','fillEdu','bsort','blabel']],['🏪 Handel',['nhalls','bpress','bdealers','bmarket','btrader','luxus','adBees']],['🛡️ Schutz',['bear','smoker','wasp','union','prdept']],['🤖 Technik',['drones','swarm']],['🌍 Neue Welten',NEWW]],
-  corp:[['👥 Personal',['interns','secretary','slideStaff','stratStaff','controller','deptF','deptFi','deptB']],['📚 Weiterbildung',['slideEdu','stratEdu']],['🪑 Möbelkonzern',['brM','brandM']],['🧥 Modekonzern',['brF','brandF']],['☕ Café-Kette',['brC','brandC']],['🏛️ Strategie',['meetRoom','consult']],['🌍 Expansion',['regions','supply','moon']],['🛡️ Schutz',['taxadv','comms']],['🌍 Neue Welten',NEWW]]
+  corp:[['👔 Geschäftsführung',['deptF','deptFi','deptB']],['👥 Personal',['interns','secretary','slideStaff','stratStaff','controller','founders','bankers']],['📚 Weiterbildung',['slideEdu','stratEdu','foundEdu']],['🪑 Möbelkonzern',['brM','brandM']],['🧥 Modekonzern',['brF','brandF']],['☕ Café-Kette',['brC','brandC']],['🪑 Konferenzraum & Beratung',['meetRoom','consult']],['🌍 Expansion',['regions','supply','moon']],['🛡️ Schutz',['taxadv','comms']],['🌍 Neue Welten',NEWW]]
 };
 const upgradeGroups=[];
 // Card: [icon title … ⭐ +10][24/30 | ✓] / short text / cost stack (red = missing) | stat "icon now → after unit"
@@ -537,7 +543,7 @@ function renderProgress(){let got=0,all=0;for(const u of upgrades){const t=u.tie
 // Main building: redrawn only when the stage changes
 function setHouse(){const st=houseStage(level()),c=$('cabin');if(c.dataset.st!==String(st)){c.dataset.st=st;c.innerHTML=houseSvg(st);c.title=HOUSE_NAMES[st]}}
 function renderCoinTip(){const d1=x=>(x<0?'−':'+')+(Math.abs(x)<1e4?Math.abs(x).toLocaleString('de-DE',{maximumFractionDigits:1}):fmtN(Math.abs(x)))+' Taler/Takt',on=id=>$(id).parentElement.style.display!=='none';const rows=[['🌲 Wald',on('wageNow'),lastNet],['🌾 Feld',on('fNet'),fLastNet],['🐝 Imkerei',on('bNet'),bLastNet],['🏢 Konzern',worldOpen('corp'),cLastNet]];let sum=0;const t=rows.map(r=>{if(!r[1])return r[0]+': —';sum+=r[2];return r[0]+': '+d1(r[2])});$('coins').parentElement.title='Bilanz pro Takt\n'+t.join('\n')+'\nGesamt: '+d1(sum)}
-function render(){setTb();renderProgress();$('wood').textContent=fmtN(state.wood);{const cp=capacity(),pc=Math.min(100,state.wood/cp*100);setCap('cap',state.wood,cp)}$('trees').textContent=fmtN(state.trees);$('saplings').textContent=fmtN(state.saplings);$('saplingsBox').hidden=!(state.saplings>0||state.planted>0);$('coins').textContent=fmtN(state.coins);$('workerCount').textContent=state.workers-1;$('foresterCount').textContent=state.foresters;$('millCount').textContent=state.mills;$('capacity').textContent=fmtN(capacity());$('chopGain').textContent=chopGain();$('day').textContent='TAG '+state.day;$('mute').textContent=state.muted?'🔇 Ton aus':'🔊 Ton an';$('planks').textContent=fmtN(state.planks);$('planksBox').hidden=!(state.carpentry>0||state.planks>0);$('furn').textContent=fmtN(state.furn);$('furnBox').hidden=!(state.furn>0||state.carpenters>0||state.moebel>0||state.corp>0);renderFences();renderBadges();renderCrew();setHouse();$('sellWoodInfo').textContent=SELL_WOOD[state.trader]+' à '+pWood.toFixed(1).replace('.',',')+' · '+adSales('forest','wood')+'×/Takt';$('sellWood').title='Holz verkaufen (Taste D): bis '+SELL_WOOD[state.trader]+' Holz à '+pWood.toFixed(1).replace('.',',')+' Taler · '+adSales('forest','wood')+' Verkauf/Takt';renderRates();renderToggles();renderLocks();renderUpgrades();renderField();renderBees();renderCorp();renderCoinTip();renderXp();renderBrand();renderScene();setCap('tree',state.trees+state.saplings,maxTrees());sfx.amb()}
+function render(){setTb();renderProgress();$('wood').textContent=fmtN(state.wood);{const cp=capacity(),pc=Math.min(100,state.wood/cp*100);setCap('cap',state.wood,cp)}$('trees').textContent=fmtN(state.trees);$('saplings').textContent=fmtN(state.saplings);$('saplingsBox').hidden=!(state.saplings>0||state.planted>0);$('coins').textContent=fmtN(state.coins);$('workerCount').textContent=state.workers-1;$('foresterCount').textContent=state.foresters;$('millCount').textContent=state.mills;$('capacity').textContent=fmtN(capacity());$('chopGain').textContent=chopGain();$('day').textContent='TAG '+state.day;$('mute').textContent=state.muted?'🔇 Ton aus':'🔊 Ton an';$('planks').textContent=fmtN(state.planks);$('planksBox').hidden=!(state.carpentry>0||state.planks>0);$('furn').textContent=fmtN(state.furn);$('furnBox').hidden=!(state.furn>0||state.carpenters>0||state.moebel>0||state.corp>0);renderFences();renderBadges();renderCrew();setHouse();$('sellWoodInfo').textContent=SELL_WOOD[state.trader]+' à '+pWood.toFixed(1).replace('.',',')+' · '+adSales('forest','wood')+'×/Takt';$('sellWood').title='Holz verkaufen (Taste D): bis '+SELL_WOOD[state.trader]+' Holz à '+pWood.toFixed(1).replace('.',',')+' Taler · '+adSales('forest','wood')+' Verkauf/Takt';renderRates();renderToggles();renderEquip();renderLocks();renderUpgrades();renderField();renderBees();renderCorp();renderCoinTip();renderXp();renderBrand();renderScene();setCap('tree',state.trees+state.saplings,maxTrees());sfx.amb()}
 // Crew cards appear only once the thing exists, so the bar grows with the game
 const showCard=(id,on)=>{const c=$(id).parentElement;c.style.display=on?'':'none'};
 function renderRates(){
@@ -551,6 +557,48 @@ function renderRates(){
   const d1=n=>n<1e4?n.toLocaleString('de-DE',{maximumFractionDigits:1}):fmtN(n);
   $('wageNow').textContent=(lastNet>=0?'+':'−')+d1(Math.abs(lastNet))+'/Takt';$('wageNow').classList.toggle('pos',lastNet>0);$('wageNow').classList.toggle('neg',lastNet<0);
   $('wageDetail').textContent='+'+d1(lastNet+lastWage)+' Einnahmen − '+d1(lastWage)+' Löhne';
+}
+// Equipment bar: every facility that adds value gets its own card (count + output per tick), the Bilanz card stays last on the right.
+// [key, label, count, info, automation on]; a card shows once the facility exists.
+const eqN=x=>x<1e4?x.toLocaleString('de-DE',{maximumFractionDigits:1}):fmtN(x);
+const EQUIP={
+  forest:['wageNow',[
+    ['carpentry','🏭 Sägewerk',()=>state.carpentry,()=>'+'+eqN(state.carpentry*procOut('cut'))+' Bretter/Takt',()=>state.autoSaw],
+    ['dealers','🧱 Baumarkt',()=>state.dealers,()=>eqN(state.dealers*10*adAuto('forest','planks'))+' Bretter à '+eqN(pPlank),()=>state.autoPlanks],
+    ['carpenters','🪚 Tischlerei',()=>state.carpenters,()=>'+'+eqN(state.carpenters*procOut('craft'))+' Möbel/Takt',()=>state.autoCraft],
+    ['furnShop','🛋️ Möbelhaus',()=>state.furnShop,()=>eqN(state.furnShop*3*adAuto('forest','furn'))+' Möbel à '+eqN(pFurn),()=>state.autoFurn]]],
+  field:['fNet',[
+    ['sowers','🌾 Säerinnen',()=>state.sowers,()=>'+'+eqN(state.sowers*5*sowN())+' Gras/Takt',()=>state.autoSow],
+    ['halls','🏠 Wollhalle',()=>state.halls,()=>eqN(state.halls*hallRate()*adAuto('field'))+' Wolle à '+eqN(hallPrice()),()=>state.autoWool],
+    ['spinneries','🧵 Spinnerei',()=>state.spinneries,()=>'+'+eqN(state.spinneries*procOut('fSpin'))+' Garn/Takt',()=>state.autoSpin],
+    ['knitters','🧶 Strickerei',()=>state.knitters,()=>'+'+eqN(state.knitters*procOut('fKnit'))+' Pullover/Takt',()=>state.autoKnit],
+    ['fdealers','🧑‍💼 Wollhändlerin',()=>state.fdealers,()=>eqN(state.fdealers*8*adAuto('field'))+' Garn + '+eqN(state.fdealers*2*adAuto('field'))+' Pullover/Takt',()=>state.autoDeal||state.autoDealS]]],
+  bees:['bNet',[
+    ['gardeners','🌻 Gärtnerinnen',()=>state.gardeners,()=>'+'+eqN(state.gardeners*5*bSowN())+' Blumen/Takt',()=>state.autoBSow],
+    ['nhalls','🏠 Nektarhalle',()=>state.nhalls,()=>eqN(state.nhalls*nhRate()*adAuto('bees'))+' Nektar à '+eqN(pNectar),()=>state.autoNectar],
+    ['centrifuges','🌀 Schleuderei',()=>state.centrifuges,()=>'+'+eqN(state.centrifuges*procOut('bSpin'))+' Honig/Takt',()=>state.autoBSpin],
+    ['fillers','🫙 Abfüllerei',()=>state.fillers,()=>'+'+eqN(state.fillers*procOut('bFill'))+' Gläser/Takt',()=>state.autoBFill],
+    ['bdealers','🧑‍💼 Honig-Händlerin',()=>state.bdealers,()=>eqN(state.bdealers*8*adAuto('bees'))+' Honig + '+eqN(state.bdealers*2*adAuto('bees'))+' Gläser/Takt',()=>state.autoBDeal||state.autoBDealJ]]],
+  corp:['cNet',[
+    ['secretary','👩‍💼 Sekretärin',()=>state.secretary,()=>'verkauft bis '+eqN(secCap())+' Ideen/Takt',()=>state.autoSec],
+    ['slideStaff','📑 Pitch-Praktikantinnen',()=>state.slideStaff,()=>'+'+eqN(state.slideStaff*procOut('cSlide'))+' Decks/Takt',()=>state.autoSlide],
+    ['stratStaff','📘 Strategieberaterinnen',()=>state.stratStaff,()=>'+'+eqN(state.stratStaff*procOut('cStrat'))+' Pläne/Takt',()=>state.autoStrat],
+    ['founders','🚀 Gründerinnen',()=>state.founders,()=>'+'+eqN(state.founders*procOut('cFound'))+' Startups/Takt',()=>state.autoFound],
+    ['controller','🧮 Controllerin',()=>state.controller,()=>eqN(10*state.controller)+' Decks + '+eqN(5*state.controller)+' Lizenzen/Takt',()=>state.autoCtrl||state.autoCtrlS],
+    ['bankers','🔔 Investmentbankerin',()=>state.bankers,()=>eqN(2*state.bankers)+' Exits/Takt à '+eqN(pExit()),()=>state.autoBank],
+    ...BRANCHES.map(([k,a,stock,bk,per,price,label])=>[k,{brM:'🏬 Möbelhäuser',brF:'🛍️ Modehäuser',brC:'☕ Cafés'}[k],()=>state[k],()=>eqN(per*state[k])+' '+label+' à '+eqN(price*BR_MULT[Math.min(state[bk],6)]),()=>state[a]])]]
+};
+function renderEquip(){
+  for(const w in EQUIP){
+    const [netId,list]=EQUIP[w],net=$(netId);if(!net)continue;const bar=net.parentElement.parentElement,last=net.parentElement;
+    for(const [k,label,count,info,on] of list){
+      let c=bar.querySelector('[data-eq="'+k+'"]');
+      if(!c){c=document.createElement('div');c.dataset.eq=k;c.innerHTML='<span>'+label+'</span><strong></strong><small></small>';bar.insertBefore(c,last)}
+      const n=count();c.style.display=n>0?'':'none';if(!n)continue;
+      c.querySelector('strong').textContent=fmtN(n);c.querySelector('small').textContent=on()?info():'Automatik aus';
+    }
+    if(last.nextElementSibling&&!last.nextElementSibling.classList.contains('attn'))bar.insertBefore(last,bar.querySelector('.attn'));
+  }
 }
 const TOGGLES=[['autoWood','🪵','1','Holzhandel verkauft Holz',()=>state.mills>0],['autoPlanks','🧱','2','Baumarkt verkauft Bretter',()=>state.dealers>0],['autoFurn','🛋️','3','Möbelhaus verkauft Möbel',()=>state.furnShop>0],['autoCraft','🪚','4','Tischlerei baut Möbel',()=>state.carpenters>0],['autoPlant','🌲','','Försterinnen pflanzen',()=>state.foresters>0],['autoChop','🪓','','Holzfällerinnen fällen',()=>state.workers>1],['autoSaw','🏭','','Sägewerk sägt',()=>state.carpentry>0]];
 const TMAP={autoWood:'sellWood',autoPlanks:'sell',autoFurn:'sellFurn',autoCraft:'craft',autoPlant:'plant',autoChop:'chop',autoSaw:'cut'};
