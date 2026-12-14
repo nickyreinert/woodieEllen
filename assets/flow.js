@@ -78,7 +78,7 @@
       {box:'cstartBox',raw:{i:'📘',n:'Businesspläne',use:found*3,sub:'+ 🪑 Möbel, 🧥 Pullover, 🫙 Honig'},
        prod:{i:'🚀',n:'Gründerinnen',cnt:state.founders},res:{i:'🚀',n:'Startups',stock:state.startups,in:found*procOut('cFound'),out:0},sell:{i:'🔔',n:'Exit',amt:state.autoBank?2*state.bankers:0,price:pExit()}}
     ];
-    rows[0].pre=[{t:'n',i:'🪙',n:'Taler',l:[['',meetCost(),fmtN,' je Meeting']]}];
+    rows[0].pre=[{t:'n',i:'🗓️',n:'Meeting',l:[['Kosten ',meetCost(),fmtN,' Taler/Meeting']]}];
     // branches sell the goods of the other worlds under the corporate brand (the goods come from there, so no stock flow here)
     const HOME={furn:['🌲','Wald','🪑'],sweater:['🐑','Feld','🧥'],jars:['🐝','Imkerei','🫙']},SHOP={brM:['🏬','Möbelhäuser'],brF:['🛍️','Modehäuser'],brC:['☕','Cafés']};
     for(const [k,a,stock,bk,per,price,label] of BRANCHES){

@@ -154,3 +154,17 @@
 .flowview .fprev{position:absolute;top:8px;left:8px;right:40px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#d6e8f7;border:2px solid #1f5f8b;padding:2px 6px}
 .world.flowon{height:clamp(260px,44dvh,420px)}
 .fc,.fc b,.fc small{white-space:normal;overflow-wrap:anywhere;text-overflow:clip}
+/* Layout: wider page; every card has the title on top (one line), the value in the middle and notes/XP/warnings at the bottom */
+.game{width:min(1180px,100%)}
+.page>.production>div{flex:1 1 112px}
+.production>div>span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.production>div>strong{flex:1;display:flex;align-items:center}
+.production>div>small{min-height:2.5em}
+.actions button{justify-content:flex-start;gap:4px}
+.actions button span{font-size:26px;line-height:1.1}
+.actions button strong{min-height:2.4em;display:flex;align-items:center;justify-content:center}
+.actions button[data-xp]::after{margin-top:auto;padding-top:2px}
+.fe{justify-content:flex-start}
+.fc u{margin-top:auto;padding-top:2px}
+@media(max-width:640px){.production>div>span{white-space:normal}
+.actions button span{font-size:20px}}
