@@ -8,9 +8,18 @@ const SUPPLY_MULT=[1,1.3,1.7,2.3,3.2,4.5,6.5];
 const meetGain=()=>MEET_MULT[Math.min(state.meetRoom,7)]*SUPPLY_MULT[Math.min(state.supply,6)];
 // Secretary: each level turns the yield of 10 meetings into coins per tick, so better meeting places do not pile up synergies
 const secCap=()=>Math.floor(10*meetGain())*state.secretary;
+// Meetings cost money like seed (forest) and grass seed (field): MEET_PRICE Taler per synergy they yield (room, coffee, catering);
+// Praktikantinnen pay it too and skip the meeting when the money is missing
+const MEET_PRICE=4e3;
+const meetCost=()=>Math.ceil(MEET_PRICE*meetGain());
 const pSyn=()=>4e4*CONS_MULT[Math.min(state.consult,5)]*(1+0.1*state.regions);
 // Slides and strategies: second and third product of the office chain; branches sell the goods of the other worlds under their own brand
 const pFolie=()=>pSyn()*7,pStrat=()=>pFolie()*5;
+// Selling by hand sells a fixed amount per click like the traders of the other worlds: the yield of two manual actions
+// (meeting room and Lieferkette raise it for synergies, staff and training for slides and strategies)
+const synSellN=()=>Math.max(2,Math.ceil(2*meetGain()));
+const folSellN=()=>Math.max(2,Math.ceil(2*procBatches('cSlide')*procOut('cSlide')));
+const stratSellN=()=>Math.max(2,Math.ceil(2*procBatches('cStrat')*procOut('cStrat')));
 const BR_MULT=[1,1.2,1.5,2,2.8,4,6];
 const BRANCHES=[['brM','autoBrM','furn','brandM',20,4e3,'Möbel'],['brF','autoBrF','sweater','brandF',10,1e4,'Pullover'],['brC','autoBrC','jars','brandC',8,2e4,'Gläser']];
 const CORP_NO_AUTOBUY=['studium','apid','corp','robots'];
@@ -48,9 +57,9 @@ const CORP_UPGRADES=[
   {lvl:5,c:4e7,desc:'Schaltet „Strategie entwickeln“ frei'},
   {lvl:11,c:2e8,desc:'Buzzword-Seminar: mehr Strategien je Folie'},
   {lvl:18,c:1e9,desc:'Strategie-Meisterkurs'}]},
-{world:'corp',id:'slideStaff',name:'Folien-Praktikantin',desc:'Macht aus Synergien Folien. Layout ist alles',base:3e7,scale:1.6,max:20,icon:'📑',res:'coins',x:()=>({furn:5+2*state.slideStaff}),count:()=>state.slideStaff},
-{world:'corp',id:'stratStaff',name:'Strategieberaterin',desc:'Macht aus Folien Strategien. Die Strategie ist die Folie',base:8e7,scale:1.7,max:20,icon:'📈',res:'coins',x:()=>({furn:8+3*state.stratStaff}),count:()=>state.stratStaff},
-{world:'corp',id:'controller',name:'Controllerin',desc:'Macht aus Folien und Strategien Geld',base:6e7,scale:1.7,max:20,icon:'🧮',res:'coins',x:()=>({furn:8+3*state.controller}),count:()=>state.controller},
+{world:'corp',id:'slideStaff',name:'Folien-Praktikantin',desc:'Macht aus Synergien Folien. Layout ist alles',base:3e7,scale:1.6,max:20,icon:'📑',res:'coins',req:()=>state.slideEdu>0,x:()=>({furn:5+2*state.slideStaff}),count:()=>state.slideStaff},
+{world:'corp',id:'stratStaff',name:'Strategieberaterin',desc:'Macht aus Folien Strategien. Die Strategie ist die Folie',base:8e7,scale:1.7,max:20,icon:'📈',res:'coins',req:()=>state.stratEdu>0,x:()=>({furn:8+3*state.stratStaff}),count:()=>state.stratStaff},
+{world:'corp',id:'controller',name:'Controllerin',desc:'Macht aus Folien und Strategien Geld',base:6e7,scale:1.7,max:20,icon:'🧮',res:'coins',req:()=>state.slideEdu>0,x:()=>({furn:8+3*state.controller}),count:()=>state.controller},
 {world:'corp',id:'brM',name:'Möbelhaus eröffnen',desc:'Verkauft Möbel zum Markenpreis. Anleitung ohne Worte',base:3e7,scale:1.5,max:25,icon:'🏬',res:'coins',count:()=>state.brM,minLevel:6},
 {world:'corp',id:'brF',name:'Modehaus eröffnen',desc:'Verkauft Pullover zum Markenpreis. Ständig neue Kollektion',base:6e7,scale:1.5,max:25,icon:'🏬',res:'coins',count:()=>state.brF,minLevel:8},
 {world:'corp',id:'brC',name:'Veganes Café eröffnen',desc:'Verkauft Honiggläser zum Markenpreis. Mit WLAN',base:1.2e8,scale:1.5,max:25,icon:'☕',res:'coins',count:()=>state.brC,minLevel:10},
@@ -122,14 +131,14 @@ function corpStep(){
   if(!state.corp)return{};
   const c0=state.coins;
   const am=attEff(),cnt=n=>Math.floor(n*am+Math.random());
-  let meet=0,sold=0,bought=0;
-  if(state.autoIntern&&state.interns>0){const n=cnt(state.interns);state.syn+=n*meetGain();meet=n}
+  let meet=0,sold=0,bought=0,paid=0;
+  if(state.autoIntern&&state.interns>0){const mc=meetCost(),n=Math.min(cnt(state.interns),Math.floor(state.coins/mc));if(n>0){state.syn+=n*meetGain();state.coins-=n*mc;paid+=n*mc;meet=n}}
   if(state.autoSec&&state.secretary>0){const n=Math.min(Math.floor(state.syn),secCap());if(n>0){state.syn-=n;state.coins+=n*pSyn();sold=n}}
   if(state.autoSlide&&state.slideStaff>0){for(let i=0,n=cnt(state.slideStaff);i<n;i++){if(state.syn>=5){state.syn-=5;state.folien+=procOut('cSlide')}}}
   if(state.autoStrat&&state.stratStaff>0){for(let i=0,n=cnt(state.stratStaff);i<n;i++){if(state.folien>=4){state.folien-=4;state.strat+=procOut('cStrat')}}}
   if((state.autoCtrl||state.autoCtrlS)&&state.controller>0){const f=Math.min(Math.floor(state.folien),10*state.controller),t=Math.min(Math.floor(state.strat),5*state.controller);if(state.autoCtrl&&f>0){state.folien-=f;state.coins+=f*pFolie();sold+=f}if(state.autoCtrlS&&t>0){state.strat-=t;state.coins+=t*pStrat();sold+=t}}
   for(const [k,a,stock,bk,per,price] of BRANCHES){if(!state[a]||!state[k])continue;const n=Math.min(Math.floor(state[stock])-(stock==='furn'?furnNeed():0),per*state[k]);if(n>0){state[stock]-=n;state.coins+=n*price*BR_MULT[Math.min(state[bk],6)];sold++}}
-  const cIn=state.coins-c0;
+  const cIn=state.coins-c0+paid;
   for(const [k,w,a] of [['deptF','forest','autoDeptF'],['deptFi','field','autoDeptFi'],['deptB','bees','autoDeptB']]){
     if(!state[a]||!state[k])continue;
     for(let i=0;i<state[k];i++){const u=cheapest(w);if(!u)break;const c0=u.count();buy(u,true);if(u.count()>c0&&givesEp(u))state[XPW[w][0]]-=EP_BUY;bought++}  // automatic purchases give no EP
@@ -142,7 +151,7 @@ const CLOCKS={cSlide:()=>!(state.slideEdu||state.slideStaff),cSellSlide:()=>!(st
 const cgate=id=>CLOCKS[id]&&CLOCKS[id]();
 const CKEYMAP={a:'cMeet',s:'cSell',d:'cSlide',f:'cSellSlide',g:'cStrat',h:'cSellStrat',1:'autoIntern',2:'autoSec',3:'autoDeptF'};
 const CHOLDABLE=['cMeet','cSell','cSlide','cSellSlide','cStrat','cSellStrat'];
-const CTOGGLES=[['autoIntern','🧑‍💼','1','Praktikantinnen halten Meetings',()=>state.interns>0],['autoSec','👩‍💼','2','Sekretärin verwertet Synergien',()=>state.secretary>0],['autoDeptF','🌲','3','Abteilung Wald kauft ein',()=>state.deptF>0],['autoDeptFi','🐑','','Abteilung Feld kauft ein',()=>state.deptFi>0],['autoDeptB','🐝','','Abteilung Imkerei kauft ein',()=>state.deptB>0],['autoSlide','📑','','Folien-Praktikantinnen erstellen Folien',()=>state.slideStaff>0],['autoStrat','📈','','Strategieberaterinnen entwickeln Strategien',()=>state.stratStaff>0],['autoCtrl','🧮','','Controllerinnen verwerten Folien',()=>state.controller>0],['autoCtrlS','🧮','','Controllerinnen verwerten Strategien',()=>state.controller>0],['autoBrM','🏬','','Möbelhäuser verkaufen',()=>state.brM>0],['autoBrF','🏬','','Modehäuser verkaufen',()=>state.brF>0],['autoBrC','☕','','Cafés verkaufen',()=>state.brC>0]];
+const CTOGGLES=[['autoIntern','🧑‍💼','1','Praktikantinnen halten Meetings',()=>state.interns>0],['autoSec','👩‍💼','2','Sekretärin verwertet Synergien',()=>state.secretary>0],['autoDeptF','🌲','3','Abteilung Wald kauft ein',()=>state.deptF>0],['autoDeptFi','🐑','','Abteilung Feld kauft ein',()=>state.deptFi>0],['autoDeptB','🐝','','Abteilung Imkerei kauft ein',()=>state.deptB>0],['autoSlide','📑','','Folien-Praktikantinnen erstellen Folien',()=>state.slideStaff>0],['autoStrat','📈','','Strategieberaterinnen entwickeln Strategien',()=>state.stratStaff>0],['autoCtrl','🧮','','Controllerinnen verwerten Folien',()=>state.controller>0&&!cgate('cSellSlide')],['autoCtrlS','🧮','','Controllerinnen verwerten Strategien',()=>state.controller>0&&!cgate('cSellStrat')],['autoBrM','🏬','','Möbelhäuser verkaufen',()=>state.brM>0],['autoBrF','🏬','','Modehäuser verkaufen',()=>state.brF>0],['autoBrC','☕','','Cafés verkaufen',()=>state.brC>0]];
 const CORP_HTML=`
 <div class="production">
     <div id="cSynCard"><span>🤝 Think Tank</span><strong id="cSyn">0</strong><small id="cSynInfo"></small></div>
@@ -185,13 +194,13 @@ const CORP_HTML=`
 function corpInit(){
   $('pageCorp').innerHTML=CORP_HTML;
   const on=(id,fn)=>$(id).addEventListener('click',fn);
-  on('cMeet',()=>{state.syn+=meetGain();sfx.meeting();const L=['Meeting ohne Ergebnis.','Man müsste mal darüber reden.','Das nehmen wir mit in den Folgetermin.','Alle sind sich einig, dass man sich einig ist.','Es gab Kaffee.'];if(Math.random()<0.15)toast('🗓️ '+L[Math.floor(Math.random()*L.length)]+' Synergien +'+fmtN(meetGain()),2500);cool('cMeet',2000);render();save()});
-  on('cSell',()=>{const n=Math.floor(state.syn);if(n<1){sfx.error();toast('Keine Synergien zum Verwerten.');return}state.syn-=n;state.coins+=n*pSyn();sfx.stamp();toast(fmtN(n)+' Synergien verwertet: +'+fmtN(n*pSyn())+' Taler');cool('cSell',2000);render();save()});
+  on('cMeet',()=>{const mc=meetCost();if(state.coins<mc){sfx.error();toast('Zu wenig Taler: ein Meeting kostet '+fmtN(mc)+' Taler.');return}state.coins-=mc;state.syn+=meetGain();sfx.meeting();const L=['Meeting ohne Ergebnis.','Man müsste mal darüber reden.','Das nehmen wir mit in den Folgetermin.','Alle sind sich einig, dass man sich einig ist.','Es gab Kaffee.'];if(Math.random()<0.15)toast('🗓️ '+L[Math.floor(Math.random()*L.length)]+' Synergien +'+fmtN(meetGain()),2500);cool('cMeet',2000);render();save()});
+  on('cSell',()=>{const n=Math.min(Math.floor(state.syn),synSellN());if(n<1){sfx.error();toast('Keine Synergien zum Verwerten.');return}state.syn-=n;state.coins+=n*pSyn();sfx.stamp();toast(fmtN(n)+' Synergien verwertet: +'+fmtN(n*pSyn())+' Taler');cool('cSell',2000);render();save()});
   const cool=(id,ms)=>{$(id).disabled=true;setTimeout(()=>{$(id).disabled=false},ms)};
   on('cSlide',()=>{if(cgate('cSlide'))return;if(!procClick('cSlide'))return;sfx.corpSlide();cool('cSlide',1000);render();save()});
-  on('cSellSlide',()=>{if(cgate('cSellSlide'))return;const n=Math.floor(state.folien);if(n<1){sfx.error();toast('Keine Folien zum Verwerten.');return}state.folien-=n;state.coins+=n*pFolie();sfx.stamp();toast(fmtN(n)+' Folien verwertet: +'+fmtN(n*pFolie())+' Taler');cool('cSellSlide',1000);render();save()});
+  on('cSellSlide',()=>{if(cgate('cSellSlide'))return;const n=Math.min(Math.floor(state.folien),folSellN());if(n<1){sfx.error();toast('Keine Folien zum Verwerten.');return}state.folien-=n;state.coins+=n*pFolie();sfx.stamp();toast(fmtN(n)+' Folien verwertet: +'+fmtN(n*pFolie())+' Taler');cool('cSellSlide',1000);render();save()});
   on('cStrat',()=>{if(cgate('cStrat'))return;if(!procClick('cStrat'))return;sfx.corpStrategy();cool('cStrat',1000);render();save()});
-  on('cSellStrat',()=>{if(cgate('cSellStrat'))return;const n=Math.floor(state.strat);if(n<1){sfx.error();toast('Keine Strategien zum Verwerten.');return}state.strat-=n;state.coins+=n*pStrat();sfx.stamp();toast(fmtN(n)+' Strategien verwertet: +'+fmtN(n*pStrat())+' Taler');cool('cSellStrat',1000);render();save()});
+  on('cSellStrat',()=>{if(cgate('cSellStrat'))return;const n=Math.min(Math.floor(state.strat),stratSellN());if(n<1){sfx.error();toast('Keine Strategien zum Verwerten.');return}state.strat-=n;state.coins+=n*pStrat();sfx.stamp();toast(fmtN(n)+' Strategien verwertet: +'+fmtN(n*pStrat())+' Taler');cool('cSellStrat',1000);render();save()});
   on('tabCorp',()=>setWorld('corp'));
 }
 
@@ -209,12 +218,12 @@ function renderCorp(){
   for(const [card,n,a,k] of [['cDF','cDFn','cDFinfo','deptF'],['cDFi','cDFin','cDFiinfo','deptFi'],['cDB','cDBn','cDBinfo','deptB']]){$(card).style.display=state[k]>0?'':'none';$(n).textContent=state[k];$(a).textContent='kauft '+state[k]+' Upgrade'+(state[k]>1?'s':'')+'/Takt'}
   {let n=2;for(const id in CLOCKS){const hide=CLOCKS[id]();$(id).style.display=hide?'none':'';if(!hide)n++}$('cactions').dataset.n=n}
   if(!cgate('cSlide'))$('cSlideInfo').textContent=procPair('cSlide')[0]+' → '+procPair('cSlide')[1];
-  if(!cgate('cSellSlide'))$('cSellSlideInfo').textContent=fmtN(Math.floor(state.folien))+' à '+fmtN(pFolie());
+  if(!cgate('cSellSlide'))$('cSellSlideInfo').textContent=fmtN(folSellN())+' à '+fmtN(pFolie());
   if(!cgate('cStrat'))$('cStratInfo').textContent=procPair('cStrat')[0]+' → '+procPair('cStrat')[1];
-  if(!cgate('cSellStrat'))$('cSellStratInfo').textContent=fmtN(Math.floor(state.strat))+' à '+fmtN(pStrat());
+  if(!cgate('cSellStrat'))$('cSellStratInfo').textContent=fmtN(stratSellN())+' à '+fmtN(pStrat());
   for(const [k,a,stock,bk,per,price,label] of BRANCHES){const card={brM:'cBrM',brF:'cBrF',brC:'cBrC'}[k];$(card).style.display=state[k]>0?'':'none';$(card+'n').textContent=state[k];$(card+'info').textContent=fmtN(per*state[k])+' '+label+'/Takt zu '+fmtN(price*BR_MULT[Math.min(state[bk],6)])}
-  $('cMeetInfo').textContent='+'+fmtN(meetGain())+' Synergien';
-  $('cSellInfo').textContent=fmtN(Math.floor(state.syn))+' à '+fmtN(pSyn());
+  $('cMeetInfo').textContent='+'+fmtN(meetGain())+' Synergien · '+fmtN(meetCost())+' Taler';
+  $('cSellInfo').textContent=fmtN(synSellN())+' à '+fmtN(pSyn());
   chkSync(CTOGGLES,{autoIntern:'cMeet',autoSec:'cSell',autoDeptF:'cAuDF',autoDeptFi:'cAuDFi',autoDeptB:'cAuDB',autoSlide:'cSlide',autoStrat:'cStrat',autoCtrl:'cSellSlide',autoCtrlS:'cSellStrat',autoBrM:'cAuBrM',autoBrF:'cAuBrF',autoBrC:'cAuBrC'});
   for(const id of ['cAuDF','cAuDFi','cAuDB','cAuBrM','cAuBrF','cAuBrC'])$(id).style.display=$(id).querySelector('.chk')?'':'none';
   {const d1=x=>x<1e4?x.toLocaleString('de-DE',{maximumFractionDigits:1}):fmtN(x),net=cLastNet,nb=$('cNet');nb.textContent=(net>=0?'+':'−')+d1(Math.abs(net))+'/Takt';nb.classList.toggle('pos',net>0);nb.classList.toggle('neg',net<0);$('cNetInfo').textContent='+'+d1(cLastIn)+' Einnahmen − '+d1(cLastOut)+' Ausgaben'}

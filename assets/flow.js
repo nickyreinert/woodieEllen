@@ -49,7 +49,7 @@
   function corpRows(){
     const meet=state.autoIntern?state.interns:0,slide=state.autoSlide?state.slideStaff:0,strat=state.autoStrat?state.stratStaff:0;
     const rows=[
-      {box:'csynBox',raw:{i:'🗓️',n:'Meetings',use:meet,sub:'+'+fmtN(meetGain())+' je Meeting'},
+      {box:'csynBox',raw:{i:'🗓️',n:'Meetings',use:meet,sub:'+'+fmtN(meetGain())+' je Meeting · '+fmtN(meetCost())+' Taler'},
        prod:{i:'🧑‍💼',n:'Praktikantinnen',cnt:state.interns},res:{i:'🤝',n:'Synergien',stock:state.syn,in:meet*meetGain(),out:slide*5},sell:{i:'👩‍💼',n:'Sekretärin',amt:state.autoSec?secCap():0,price:pSyn()}},
       {box:'cfolBox',raw:{i:'🤝',n:'Synergien',use:slide*5},
        prod:{i:'📑',n:'Folien-Praktikantinnen',cnt:state.slideStaff},res:{i:'📑',n:'Folien',stock:state.folien,in:slide*procOut('cSlide'),out:strat*4},sell:{i:'🧮',n:'Controllerin',amt:state.autoCtrl?10*state.controller:0,price:pFolie()}},
