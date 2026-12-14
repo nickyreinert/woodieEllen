@@ -45,8 +45,8 @@ const FIELD_UPGRADES=[
 {world:'field',id:'shepherds',name:'Schäferin einstellen',desc:'Schert automatisch Wolle, gegen Lohn',base:2400,scale:1.5,max:30,icon:'🧑‍🌾',res:'coins',count:()=>state.shepherds},
 {world:'field',id:'sowers',name:'Säerin einstellen',desc:'Sät automatisch Gras, gegen Lohn',base:1800,scale:1.5,max:30,icon:'🌾',res:'coins',count:()=>state.sowers},
 {world:'field',id:'halls',name:'Wollhalle',desc:'Verkauft automatisch Wolle zum Festpreis, abschaltbar',base:1800,scale:1.55,max:30,icon:'🏠',res:'coins',x:()=>({planks:5+3*state.halls}),count:()=>state.halls},
-{world:'field',id:'pasture',name:'Weide erweitern',desc:'Mehr Weide: mehr Gras, mehr Platz für die Herde',base:3600,scale:1.55,max:30,icon:'🏞️',res:'coins',count:()=>state.pasture,minLevel:2},
-{world:'field',id:'sheepBought',name:'Schaf kaufen',desc:'Die Herde vermehrt sich bei genug Gras von selbst',base:900,scale:1.12,max:30,icon:'🐑',res:'coins',count:()=>state.sheepBought,can:()=>state.sheep<sheepCap(),onBuy:()=>{state.sheep=Math.min(sheepCap(),state.sheep+1)}},
+{world:'field',id:'pasture',name:'Weide erweitern',desc:'Mehr Weide: mehr Gras, mehr Platz für die Herde',base:3600,scale:1.55,max:30,icon:'🏞️',res:'coins',x:()=>({wood:Math.min(capacity(),40+20*state.pasture)}),count:()=>state.pasture,minLevel:2},
+{world:'field',id:'sheepBought',name:'Schaf kaufen',desc:'Die Herde vermehrt sich bei genug Gras von selbst',base:900,scale:1.12,max:30,icon:'🐑',res:'coins',x:()=>({wood:Math.min(capacity(),15+5*state.sheepBought)}),count:()=>state.sheepBought,can:()=>state.sheep<sheepCap(),onBuy:()=>{state.sheep=Math.min(sheepCap(),state.sheep+1)}},
 {world:'field',id:'seeder',name:'Sämaschine',icon:'🚜',count:()=>state.seeder,tiers:[
   {lvl:4,c:3000,desc:'Ein Klick auf „Gras säen“ sät mehrere Portionen auf einmal'},
   {lvl:12,c:30000,desc:'Größere Sämaschine: noch mehr Portionen pro Klick'},

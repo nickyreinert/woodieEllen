@@ -19,11 +19,11 @@ const cheapest=w=>{let best=null,bp=Infinity;for(const u of upgrades){if((u.worl
 
 const CORP_FOUND={id:'corp',name:'Konzernzentrale gründen',icon:'🏢',alt:[['field',40],['bees',20]],req:()=>state.apid>0,count:()=>state.corp,msg:'Konzern gegründet! Frau Honigmann bringt den ersten Kaffee. Neuer Reiter „🏢 Konzern“.',onBuy:()=>{sfx.corpFound();setTimeout(()=>setWorld('corp'),500)},tiers:[{lvl:60,c:4e7,desc:'Aus dem Familienbetrieb wird ein Konzern, der für dich einkauft'}]};
 const CORP_UPGRADES=[
-{world:'corp',id:'interns',name:'Praktikantin einstellen',desc:'Hält automatisch Meetings, Ergebnis: Synergien',base:1e7,scale:1.5,max:30,icon:'🧑‍💼',res:'coins',count:()=>state.interns},
-{world:'corp',id:'secretary',name:'Sekretärin einstellen',desc:'Frau Honigmann macht automatisch Synergien zu Geld',base:2e7,scale:1.7,max:20,icon:'👩‍💼',res:'coins',count:()=>state.secretary},
-{world:'corp',id:'deptF',name:'Abteilungsleiterin Wald',desc:'Kauft pro Takt das billigste Wald-Upgrade',base:4e7,scale:1.8,max:20,icon:'🌲',res:'coins',count:()=>state.deptF},
-{world:'corp',id:'deptFi',name:'Abteilungsleiterin Feld',desc:'Kauft pro Takt das billigste Feld-Upgrade',base:4e7,scale:1.8,max:20,icon:'🐑',res:'coins',count:()=>state.deptFi},
-{world:'corp',id:'deptB',name:'Abteilungsleiterin Imkerei',desc:'Kauft pro Takt das billigste Imkerei-Upgrade',base:4e7,scale:1.8,max:20,icon:'🐝',res:'coins',count:()=>state.deptB},
+{world:'corp',id:'interns',name:'Praktikantin einstellen',desc:'Hält automatisch Meetings, Ergebnis: Synergien',base:1e7,scale:1.5,max:30,icon:'🧑‍💼',res:'coins',x:()=>({furn:5+2*state.interns}),count:()=>state.interns},
+{world:'corp',id:'secretary',name:'Sekretärin einstellen',desc:'Frau Honigmann macht automatisch Synergien zu Geld',base:2e7,scale:1.7,max:20,icon:'👩‍💼',res:'coins',x:()=>({furn:10+5*state.secretary}),count:()=>state.secretary},
+{world:'corp',id:'deptF',name:'Abteilungsleiterin Wald',desc:'Kauft pro Takt das billigste Wald-Upgrade',base:4e7,scale:1.8,max:20,icon:'🌲',res:'coins',x:()=>({furn:15+5*state.deptF}),count:()=>state.deptF},
+{world:'corp',id:'deptFi',name:'Abteilungsleiterin Feld',desc:'Kauft pro Takt das billigste Feld-Upgrade',base:4e7,scale:1.8,max:20,icon:'🐑',res:'coins',x:()=>({furn:15+5*state.deptFi}),count:()=>state.deptFi},
+{world:'corp',id:'deptB',name:'Abteilungsleiterin Imkerei',desc:'Kauft pro Takt das billigste Imkerei-Upgrade',base:4e7,scale:1.8,max:20,icon:'🐝',res:'coins',x:()=>({furn:15+5*state.deptB}),count:()=>state.deptB},
 {world:'corp',id:'meetRoom',name:'Meeting-Ort',names:['Besprechungsecke','Konferenzraum','Tagungszentrum','Villa am See','Wolkenkratzer-Etage','Raumstation','Mondbasis'],icon:'🪑',count:()=>state.meetRoom,tiers:[
   {lvl:5,c:2e7,desc:'Schönerer Ort: mehr Synergien pro Meeting'},
   {lvl:10,c:1e8,desc:'Schönerer Ort: mehr Synergien pro Meeting'},
@@ -48,9 +48,9 @@ const CORP_UPGRADES=[
   {lvl:5,c:4e7,desc:'Schaltet „Strategie entwickeln“ frei'},
   {lvl:11,c:2e8,desc:'Buzzword-Seminar: mehr Strategien je Folie'},
   {lvl:18,c:1e9,desc:'Strategie-Meisterkurs'}]},
-{world:'corp',id:'slideStaff',name:'Folien-Praktikantin',desc:'Macht aus Synergien Folien. Layout ist alles',base:3e7,scale:1.6,max:20,icon:'📑',res:'coins',count:()=>state.slideStaff},
-{world:'corp',id:'stratStaff',name:'Strategieberaterin',desc:'Macht aus Folien Strategien. Die Strategie ist die Folie',base:8e7,scale:1.7,max:20,icon:'📈',res:'coins',count:()=>state.stratStaff},
-{world:'corp',id:'controller',name:'Controllerin',desc:'Macht aus Folien und Strategien Geld',base:6e7,scale:1.7,max:20,icon:'🧮',res:'coins',count:()=>state.controller},
+{world:'corp',id:'slideStaff',name:'Folien-Praktikantin',desc:'Macht aus Synergien Folien. Layout ist alles',base:3e7,scale:1.6,max:20,icon:'📑',res:'coins',x:()=>({furn:5+2*state.slideStaff}),count:()=>state.slideStaff},
+{world:'corp',id:'stratStaff',name:'Strategieberaterin',desc:'Macht aus Folien Strategien. Die Strategie ist die Folie',base:8e7,scale:1.7,max:20,icon:'📈',res:'coins',x:()=>({furn:8+3*state.stratStaff}),count:()=>state.stratStaff},
+{world:'corp',id:'controller',name:'Controllerin',desc:'Macht aus Folien und Strategien Geld',base:6e7,scale:1.7,max:20,icon:'🧮',res:'coins',x:()=>({furn:8+3*state.controller}),count:()=>state.controller},
 {world:'corp',id:'brM',name:'Möbelhaus eröffnen',desc:'Verkauft Möbel zum Markenpreis. Anleitung ohne Worte',base:3e7,scale:1.5,max:25,icon:'🏬',res:'coins',count:()=>state.brM,minLevel:6},
 {world:'corp',id:'brF',name:'Modehaus eröffnen',desc:'Verkauft Pullover zum Markenpreis. Ständig neue Kollektion',base:6e7,scale:1.5,max:25,icon:'🏬',res:'coins',count:()=>state.brF,minLevel:8},
 {world:'corp',id:'brC',name:'Veganes Café eröffnen',desc:'Verkauft Honiggläser zum Markenpreis. Mit WLAN',base:1.2e8,scale:1.5,max:25,icon:'☕',res:'coins',count:()=>state.brC,minLevel:10},
@@ -128,7 +128,7 @@ function corpStep(){
   if(state.autoSlide&&state.slideStaff>0){for(let i=0,n=cnt(state.slideStaff);i<n;i++){if(state.syn>=5){state.syn-=5;state.folien+=procOut('cSlide')}}}
   if(state.autoStrat&&state.stratStaff>0){for(let i=0,n=cnt(state.stratStaff);i<n;i++){if(state.folien>=4){state.folien-=4;state.strat+=procOut('cStrat')}}}
   if((state.autoCtrl||state.autoCtrlS)&&state.controller>0){const f=Math.min(Math.floor(state.folien),10*state.controller),t=Math.min(Math.floor(state.strat),5*state.controller);if(state.autoCtrl&&f>0){state.folien-=f;state.coins+=f*pFolie();sold+=f}if(state.autoCtrlS&&t>0){state.strat-=t;state.coins+=t*pStrat();sold+=t}}
-  for(const [k,a,stock,bk,per,price] of BRANCHES){if(!state[a]||!state[k])continue;const n=Math.min(Math.floor(state[stock]),per*state[k]);if(n>0){state[stock]-=n;state.coins+=n*price*BR_MULT[Math.min(state[bk],6)];sold++}}
+  for(const [k,a,stock,bk,per,price] of BRANCHES){if(!state[a]||!state[k])continue;const n=Math.min(Math.floor(state[stock])-(stock==='furn'?furnNeed():0),per*state[k]);if(n>0){state[stock]-=n;state.coins+=n*price*BR_MULT[Math.min(state[bk],6)];sold++}}
   const cIn=state.coins-c0;
   for(const [k,w,a] of [['deptF','forest','autoDeptF'],['deptFi','field','autoDeptFi'],['deptB','bees','autoDeptB']]){
     if(!state[a]||!state[k])continue;

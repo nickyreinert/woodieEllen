@@ -25,8 +25,8 @@ const honeyNeed=()=>{let n=Infinity;for(const u of upgrades){if(u.world!=='bees'
 const centNames=['Löffel','Kelle','Handkurbel','Tangential','Radial','Dampf','Elektro','Turbo','Hyper','Quanten','Plasma','Fusions','Antimaterie','Dunkelmaterie','Warp','Schwarzes-Loch','Zeitschleifen','Multiversum','Wurmloch','Singularitäts','Lichtgeschwindigkeits','Urknall','Nirvana','Allmachts','Unendlichkeits','Götter','Ewigkeits','Weltraum','Königinnen','Gott'].map(n=>n+'-Schleuder');
 const BEES_UPGRADES=[
 // Wiese & Völker
-{world:'bees',id:'hiveBought',name:'Bienenvolk kaufen',desc:'Völker vermehren sich bei genug Blumen von selbst',base:90000,scale:1.12,max:30,icon:'🐝',res:'coins',count:()=>state.hiveBought,can:()=>state.hives<hiveCap(),onBuy:()=>{state.hives=Math.min(hiveCap(),state.hives+1)}},
-{world:'bees',id:'meadow',name:'Blumenwiese erweitern',desc:'Mehr Wiese: mehr Blumen, mehr Platz für Völker',base:360000,scale:1.55,max:30,icon:'🌼',res:'coins',count:()=>state.meadow,minLevel:2},
+{world:'bees',id:'hiveBought',name:'Bienenvolk kaufen',desc:'Völker vermehren sich bei genug Blumen von selbst',base:90000,scale:1.12,max:30,icon:'🐝',res:'coins',x:()=>({planks:15+5*state.hiveBought}),count:()=>state.hiveBought,can:()=>state.hives<hiveCap(),onBuy:()=>{state.hives=Math.min(hiveCap(),state.hives+1)}},
+{world:'bees',id:'meadow',name:'Blumenwiese erweitern',desc:'Mehr Wiese: mehr Blumen, mehr Platz für Völker',base:360000,scale:1.55,max:30,icon:'🌼',res:'coins',x:()=>({planks:30+15*state.meadow}),count:()=>state.meadow,minLevel:2},
 {world:'bees',id:'gardeners',name:'Gärtnerin einstellen',desc:'Sät automatisch Blumen, gegen Lohn',base:180000,scale:1.5,max:30,icon:'🌻',res:'coins',count:()=>state.gardeners},
 {world:'bees',id:'bsower',name:'Blumensämaschine',icon:'🚜',count:()=>state.bsower,tiers:[
   {lvl:4,c:300000,desc:'Ein Klick auf „Blumen säen“ sät mehrere Portionen auf einmal'},

@@ -32,4 +32,11 @@ Zusätzlich zu Abschnitt 4: Aktionsmengen, Upgrade-Stufen und Geschwindigkeiten 
 ## Umgesetzt (Stand dieser Runde)
 
 - Weltübergreifende Kosten: Wollhalle/Spinnerei (Feld) und Nektarhalle/Schleuderei (Imkerei) kosten zusätzlich Bretter, die Schleuderei auch Wolle (`x:()=>({…})` an der Upgrade-Definition). Bretter/Wolle werden dazu in anderen Welten in der Kopfleiste eingeblendet. Werte sind ein erster Wurf und noch mit dem Simulator zu prüfen.
+- Weltübergreifende Inputs (Feld braucht Holz, Imkerei braucht Bretter, Konzern braucht Möbel), als Zusatzkosten beim Kauf (`x:` an der Upgrade-Definition), n = bisherige Stufe:
+  - Feld: Weide erweitern `40+20n` Holz, Schaf kaufen `15+5n` Holz; beide höchstens so viel wie die Holz-Lagerkapazität, damit nichts dauerhaft gesperrt ist.
+  - Imkerei: Bienenvolk kaufen `15+5n` Bretter, Blumenwiese erweitern `30+15n` Bretter (zusätzlich zu Nektarhalle/Schleuderei).
+  - Konzern: Praktikantin und Folien-Praktikantin `5+2n` Möbel, Strategieberaterin und Controllerin `8+3n`, Sekretärin `10+5n`, Abteilungsleiterinnen `15+5n`.
+  - Damit die Automatik nichts wegverkauft: Holzhandel behält das Holz für das billigste sichtbare Upgrade der anderen Welten zurück, Baumarkt die Bretter (jetzt über alle offenen Welten), Möbelhaus und Konzern-Möbelhäuser die Möbel.
+  - Karte zeigt den Input im Kostenblock (rot, wenn er fehlt) und als Sperrgrund „🔒 Holz/Bretter/Möbel aus Wald“, der Tooltip nennt Menge, Bestand und Herkunft. Holz steht im Feld, Möbel im Konzern in der Kopfleiste.
+  - Erster Wurf, noch nicht mit dem Simulator geprüft.
 - Prozesskarte (ⓘ im Feld- und Imkerei-Bild): Vorrat, Zufluss, Abnahme und Verkauf pro Takt, Engpass rot, Überschuss orange. Wald und Konzern haben noch keine Karte.
