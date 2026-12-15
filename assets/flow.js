@@ -9,7 +9,7 @@
     const mill=state.autoWood?state.mills*millRate()*adAuto('forest','wood'):0,pl=state.autoPlanks?state.dealers*10*adAuto('forest','planks'):0,fu=state.autoFurn?state.furnShop*3*adAuto('forest','furn'):0;
     const R=[
       {raw:{i:'🌲',n:'Bäume',stock:state.trees,cap:maxTrees(),in:Math.ceil(state.saplings/2),sup:state.autoPlant?state.foresters*robotMult():0,use:chop,sub:'🌱 '+fmtN(state.saplings)+' Setzlinge'},
-       prod:{i:'🪓',n:'Holzfällerinnen',cnt:state.workers-1},res:{i:'🪵',n:'Holz',stock:state.wood,cap:capacity(),in:chop*chopGain(),out:cut*10},sell:{i:'🚛',n:'Holzhandel',amt:mill,price:millPrice()}},
+       prod:{i:'🪓',n:'Holzfällerinnen',cnt:state.workers-1},res:{i:'🪵',n:'Holz',stock:state.wood,cap:capacity(),in:chop*chopGain(),out:cut*10},sell:{i:'🚛',n:'Holzhandel',amt:mill,price:millPrice(),first:true}},
       {box:'planksBox',raw:{i:'🪵',n:'Holz',use:cut*10},
        prod:{i:'🏭',n:'Sägewerk',cnt:state.carpentry},res:{i:'🪚',n:'Bretter',stock:state.planks,in:cut*procOut('cut'),out:craft*4},sell:{i:'🏬',n:'Baumarkt',amt:pl,price:pPlank}},
       {box:'furnBox',raw:{i:'🪚',n:'Bretter',use:craft*4},
@@ -24,11 +24,11 @@
     return R;
   }
   function fieldRows(){
-    const sheared=state.shepherds*shearAmt(),spinCap=state.spinneries*PROC.fSpin.batch,hall=state.halls*hallRate()*adAuto('field');
+    const sheared=state.autoShear?state.shepherds*shearAmt():0,spinCap=state.autoSpin?state.spinneries*PROC.fSpin.batch:0,hall=state.autoWool?state.halls*hallRate()*adAuto('field'):0;
     const fleeceIn=state.sheep*BREED_MULT[Math.min(state.merino,7)]*Math.min(1,fFed);
     const woolIn=Math.min(sheared,state.fleece+fleeceIn),spinRun=Math.min(spinCap,woolIn+state.wool);
-    const yarnIn=Math.floor(spinRun/PROC.fSpin.batch)*procOut('fSpin'),knitCap=state.knitters*4,knitRun=Math.min(knitCap,yarnIn+state.yarn);
-    const swIn=Math.floor(knitRun/4)*procOut('fKnit'),dealY=state.fdealers*8*adAuto('field'),dealS=state.fdealers*2*adAuto('field');
+    const yarnIn=Math.floor(spinRun/PROC.fSpin.batch)*procOut('fSpin'),knitCap=state.autoKnit?state.knitters*4:0,knitRun=Math.min(knitCap,yarnIn+state.yarn);
+    const swIn=Math.floor(knitRun/4)*procOut('fKnit'),dealY=state.autoDeal?state.fdealers*8*adAuto('field'):0,dealS=state.autoDealS?state.fdealers*2*adAuto('field'):0;
     // Rohstoff is the grass: the sheep eat it and grow wool, the Schäferinnen shear it (wool still on the sheep is no stock of its own here)
     const grassIn=1+Math.floor(state.grass*0.05)+(state.autoSow?state.sowers*5*sowN():0);
     const R=[
@@ -47,10 +47,10 @@
     return R;
   }
   function beesRows(){
-    const gather=state.beekeepers*bGatherAmt(),spinCap=state.centrifuges*5,hall=state.nhalls*nhRate()*adAuto('bees');
+    const gather=state.autoBGather?state.beekeepers*bGatherAmt():0,spinCap=state.autoBSpin?state.centrifuges*5:0,hall=state.autoNectar?state.nhalls*nhRate()*adAuto('bees'):0;
     const nectarIn=Math.min(gather,state.store+state.hives*nectarMult()),spinRun=Math.min(spinCap,nectarIn+state.nectar);
-    const honeyIn=Math.floor(spinRun/5)*procOut('bSpin'),fillCap=state.fillers*4,fillRun=Math.min(fillCap,honeyIn+state.honey);
-    const jarIn=Math.floor(fillRun/4)*procOut('bFill'),dealH=state.bdealers*8*adAuto('bees'),dealJ=state.bdealers*2*adAuto('bees');
+    const honeyIn=Math.floor(spinRun/5)*procOut('bSpin'),fillCap=state.autoBFill?state.fillers*4:0,fillRun=Math.min(fillCap,honeyIn+state.honey);
+    const jarIn=Math.floor(fillRun/4)*procOut('bFill'),dealH=state.autoBDeal?state.bdealers*8*adAuto('bees'):0,dealJ=state.autoBDealJ?state.bdealers*2*adAuto('bees'):0;
     const R=[
       {box:'bnectarBox',raw:{i:'🐝',n:'Bienenstand',stock:state.store,cap:state.hives*20,in:state.hives*nectarMult(),use:nectarIn,sub:'🌼 '+fmtN(Math.floor(state.flowers))+' / '+fmtN(flowerCap())+' Blumen'},
        prod:{i:'🧑‍🌾',n:'Imkerinnen',cnt:state.beekeepers},res:{i:'💧',n:'Nektar',stock:state.nectar,in:nectarIn,out:spinCap},sell:{i:'🏚️',n:'Nektarhalle',amt:hall,price:3.9}},
@@ -90,8 +90,9 @@
   const CHAINS={forest:[forestRows,'forestWorld'],field:[fieldRows,'fieldWorld'],bees:[beesRows,'beesWorld'],corp:[corpRows,'corpWorld']};
   // used by the Vorstandsrunde (assets/corp.js) to rate upgrades
   window.flowRows=w=>CHAINS[w][0]();window.flowBought=(u,f)=>bought(u,f);
+  // a seller of a middle stage only gets what the next stage leaves (except the Holzhandel, see forestRows): its capacity is no demand
   function status(n){
-    const demand=n.out+(n.sell||0);
+    const demand=n.out+(n.first||!n.out?n.sell||0:0);
     if(demand>0&&n.in<demand*0.8&&n.stock<demand*2)return 'short';
     if(n.in>demand*1.2&&(n.cap?n.stock>=n.cap*0.9:n.stock>n.in*15))return 'full';
     return '';
@@ -116,8 +117,8 @@
       return {t:'n',i:r.raw.i,n:r.raw.n,st,l:[['',Math.floor(r.raw.stock||0),fmtN,r.raw.cap?' / '+fmtN(r.raw.cap):''],['−',r.raw.use||0,f1,' /Takt verbraucht']]}};
     const prodEdge=(r,down)=>{const p=r.prod,l=[];if(down&&r.raw.use)l.push(['−',r.raw.use,f1,' '+r.raw.n]);l.push(['+',r.res.in||0,f1,' '+r.res.n+'/Takt']);
       return {t:'e',down,i:p.i,n:p.n,cnt:p.cnt,sub:down?p.sub||r.raw.sub:p.sub,l}};
-    const resNode=r=>({t:'n',i:r.res.i,n:r.res.n,st:r.res.ext?'':status({...r.res,sell:r.sell?r.sell.amt:0}),l:[['',Math.floor(r.res.stock||0),fmtN,r.res.cap?' / '+fmtN(r.res.cap):'']]});
-    const sale=(r,row,key)=>{const s=r.sell,amt=s&&s.amt>0?Math.min(s.amt,(r.res.stock||0)+(r.res.in||0)):0;
+    const resNode=r=>({t:'n',i:r.res.i,n:r.res.n,st:r.res.ext?'':status({...r.res,sell:r.sell?r.sell.amt:0,first:r.sell&&r.sell.first}),l:[['',Math.floor(r.res.stock||0),fmtN,r.res.cap?' / '+fmtN(r.res.cap):'']]});
+    const sale=(r,row,key)=>{const s=r.sell,amt=s&&s.amt>0?Math.max(0,Math.min(s.amt,(r.res.stock||0)+(r.res.in||0)-(s.first?0:r.res.out||0))):0;
       out.push({k:key+'>e',r:row,c:mc+1,t:'e',i:s?s.i:'🪙',n:s?s.n:'Verkauf',off:!amt,l:amt?[['',amt,f1,' /Takt']]:[['nur von Hand','',String,'']]});
       out.push({k:key+'>s',r:row,c:mc+2,t:'s',i:'🪙',n:'Taler',sale:amt*(s?s.price:0),l:[['à ',s?s.price:0,f1,''],['= ',amt*(s?s.price:0),f1,' /Takt']]})};
     pre.forEach((x,c)=>{const cell=x==='raw'?rawNode(r0):x;out.push({...cell,k:'h'+c,r:1,c:c+1})});

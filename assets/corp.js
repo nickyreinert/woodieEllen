@@ -169,9 +169,23 @@ const CORP_UPGRADES=[
   {lvl:38,c:5e12,desc:'Der Weltkonzern braucht neue Märkte. Der Aufsichtsrat nickt, ohne gelesen zu haben'},
   {lvl:41,c:1.5e13,desc:'Ein großer Schritt für die Quartalszahlen'},
   {lvl:46,c:4e13,desc:'Der Konzern erobert seinen letzten Markt'}]},
-{world:'corp',id:'taxadv',name:'Steueroptimierung',desc:'Schützt vor Betriebsprüfungen. Völlig legal, versprochen',base:6e7,scale:1,icon:'🧾',res:'coins',count:()=>state.taxadv,minLevel:6,max:1,unlock:'Gefahr im Konzern! Schutzabteilungen sind verfügbar.'},
-{world:'corp',id:'comms',name:'Kommunikationsabteilung',desc:'Schützt vor Shitstorms. „Wir nehmen das sehr ernst“',base:8e7,scale:1,icon:'📱',res:'coins',count:()=>state.comms,minLevel:6,max:1}
+// Protection grows with the expansion: tier t needs expansion step t (the first one none); each tier lowers the damage, see PROT
+{world:'corp',id:'taxadv',name:'Steueroptimierung',names:['Steuerberater','Steuerkanzlei','Briefkastenfirma','Steueroase','Holding in Übersee','Steuerabkommen mit sich selbst'],icon:'🧾',count:()=>state.taxadv,can:()=>state.expand>=state.taxadv,unlock:'Gefahr im Konzern! Schutzabteilungen sind verfügbar.',tiers:[
+  {lvl:6,c:6e7,desc:'Betriebsprüfungen kosten nur noch die Hälfte. Völlig legal, versprochen'},
+  {lvl:12,c:3e8,desc:'Betriebsprüfungen kosten nur noch 35 %. Die Kanzlei hat mehr Anwälte als der Staat'},
+  {lvl:16,c:1.5e9,desc:'Betriebsprüfungen kosten nur noch 25 %. Ein Briefkasten, zwölf Firmen'},
+  {lvl:20,c:7e9,desc:'Betriebsprüfungen kosten nur noch 15 %. Palmen, Sonne, null Prozent'},
+  {lvl:25,c:3.5e10,desc:'Betriebsprüfungen kosten nur noch 10 %. Niemand weiß, wem was gehört'},
+  {lvl:30,c:1.8e11,desc:'Betriebsprüfungen kosten nur noch 5 %. Der Prüfer ist jetzt Berater'}]},
+{world:'corp',id:'comms',name:'Kommunikationsabteilung',names:['Pressesprecherin','Kommunikationsabteilung','PR-Agentur','Krisenstab','Lobbybüro bei der Union','Eigener Nachrichtensender'],icon:'📱',count:()=>state.comms,can:()=>state.expand>=state.comms,tiers:[
+  {lvl:6,c:8e7,desc:'Shitstorms verbrennen nur noch die Hälfte. „Wir nehmen das sehr ernst“'},
+  {lvl:12,c:4e8,desc:'Shitstorms verbrennen nur noch 35 %. Jetzt mit Hashtag'},
+  {lvl:16,c:2e9,desc:'Shitstorms verbrennen nur noch 25 %. Die Agentur antwortet mit Emojis'},
+  {lvl:20,c:1e10,desc:'Shitstorms verbrennen nur noch 15 %. Rund um die Uhr betroffen'},
+  {lvl:25,c:5e10,desc:'Shitstorms verbrennen nur noch 10 %. Die Gesetze schreiben sich fast von selbst'},
+  {lvl:30,c:2.4e11,desc:'Shitstorms verbrennen nur noch 5 %. Was nicht gesendet wird, ist nicht passiert'}]}
 ];
+const PROT=[1,0.5,0.35,0.25,0.15,0.1,0.05];
 
 const CORP_TITLES=['Praktikantin','Sachbearbeiterin','Teamleiterin','Abteilungsleiterin','Bereichsleiterin','Direktorin','Vorständin','CEO','Aufsichtsrätin','Weltkonzern-Chefin','Mondbasis-Kommandantin'];
 const CEVENTS=[
@@ -180,7 +194,7 @@ const CEVENTS=[
 ];
 function corpFire(e){
   const shielded=state[e.key]>0;
-  const msg=e.hit(shielded?0.3:1);
+  const msg=e.hit(PROT[Math.min(state[e.key],6)]);
   (e.key==='taxadv'?sfx.taxAudit:sfx.shitstorm)();if(shielded)setTimeout(sfx.shield,500);
   const w=$('corpWorld');w.classList.add('hit');setTimeout(()=>w.classList.remove('hit'),600);
   flagDot('corp','red','🏢 '+msg);

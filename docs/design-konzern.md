@@ -32,6 +32,8 @@ Strategie (Leitern):
 
 **Expansion (Leiter):** Regionalbüro, Landesweite Niederlassungen, Filialen in den Nachbarländern, Unionsweite Präsenz, Kontinentalkonzern, Weltkonzern. Ideen bringen mehr. Jede Stufe der Lieferkette (regional bis global) braucht die passende Expansionsstufe, die interplanetare die Mondlandung. Das Mond-Projekt startet erst als Weltkonzern.
 
+**Schutz (Leitern, wachsen mit der Expansion):** Steueroptimierung (Steuerberater bis Steuerabkommen mit sich selbst) gegen Betriebsprüfungen, Kommunikationsabteilung (Pressesprecherin bis eigener Nachrichtensender) gegen Shitstorms. Je 6 Stufen, ab der zweiten braucht jede Stufe die passende Expansionsstufe. Schaden: ohne Schutz 100 %, dann 50, 35, 25, 15, 10, 5 %.
+
 Gebäude (Firmensitz, 6 Stufen): Büro-Container, Büro, Bürogebäude, Glas-Hochhaus, Konzernzentrale, Mondbasis.
 
 ## Später

@@ -101,7 +101,7 @@ const PROC={
   fKnit:{build:'knitters',edu:'knitEdu',in:'yarn',out:'sweater',batch:4,base:1,inN:'Garn',outN:'Pullover',bN:'Strickereien',btn:'Pullover stricken'},
   bSpin:{build:'centrifuges',edu:'schlEdu',in:'nectar',out:'honey',batch:5,base:1,mult:()=>spinBonus(),inN:'Nektar',outN:'Honig',bN:'Schleudereien',btn:'Honig schleudern'},
   bFill:{build:'fillers',edu:'fillEdu',in:'honey',out:'jars',batch:4,base:1,inN:'Honig',outN:'Gläser',bN:'Abfüllerinnen',btn:'Gläser abfüllen'},
-  cSlide:{build:'slideStaff',edu:'slideEdu',in:'syn',out:'folien',batch:10,base:2,inN:'Ideen',outN:'Pitch-Decks',bN:'Pitch-Praktikantinnen',btn:'Pitch-Deck bauen'},
+  cSlide:{build:'slideStaff',edu:'slideEdu',in:'syn',out:'folien',batch:10,base:3,inN:'Ideen',outN:'Pitch-Decks',bN:'Pitch-Praktikantinnen',btn:'Pitch-Deck bauen'},
   cStrat:{build:'stratStaff',edu:'stratEdu',in:'folien',out:'strat',batch:4,base:1,inN:'Pitch-Decks',outN:'Businesspläne',bN:'Strategieberaterinnen',btn:'Businessplan schreiben'},
   // founding also needs goods of the other worlds per batch (office furniture, team hoodies, honey for the coffee kitchen)
   cFound:{build:'founders',edu:'foundEdu',in:'strat',out:'startups',batch:2,base:1,extra:{furn:2,sweater:2,jars:2},inN:'Businesspläne',outN:'Startups',bN:'Gründerinnen',btn:'Startup gründen'}
@@ -241,7 +241,7 @@ const lockReason=u=>{
   return '';
 };
 // Short lock line for the cost stack (only for visible cards that still cannot be bought, e.g. full pasture); the long text stays in the tooltip
-const CAN_HINTS={sheepBought:'Weide voll',hiveBought:'Wiese voll',get supply(){return state.supply<6?'erst '+EXP_NAMES[state.supply]:'erst Mondlandung'}};
+const CAN_HINTS={sheepBought:'Weide voll',hiveBought:'Wiese voll',get supply(){return state.supply<6?'erst '+EXP_NAMES[state.supply]:'erst Mondlandung'},get taxadv(){return 'erst '+EXP_NAMES[state.taxadv-1]},get comms(){return 'erst '+EXP_NAMES[state.comms-1]}};
 const lockShort=u=>{if(isMaxed(u)||busy(u))return '';if(u.can&&!u.can())return '🔒 '+(CAN_HINTS[u.id]||'gesperrt');const x=crossMissing(u);return x?'🔒 '+UNITS[x[0]][1]+' aus '+WORLD_LABEL[RES_HOME[x[0]]]:''};
 // Cross-world inputs (Feld: Holz, Imkerei: Bretter, Konzern: Möbel; older ones: Bretter/Wolle): the first one that is short, as [resource, price]
 const RES_HOME={wood:'forest',planks:'forest',furn:'forest',wool:'field'};
@@ -573,13 +573,13 @@ const EQUIP={
     ['halls','🏠 Wollhalle',()=>state.halls,()=>eqN(state.halls*hallRate()*adAuto('field'))+' Wolle à '+eqN(hallPrice()),()=>state.autoWool],
     ['spinneries','🧵 Spinnerei',()=>state.spinneries,()=>'+'+eqN(state.spinneries*procOut('fSpin'))+' Garn/Takt',()=>state.autoSpin],
     ['knitters','🧶 Strickerei',()=>state.knitters,()=>'+'+eqN(state.knitters*procOut('fKnit'))+' Pullover/Takt',()=>state.autoKnit],
-    ['fdealers','🧑‍💼 Wollhändlerin',()=>state.fdealers,()=>eqN(state.fdealers*8*adAuto('field'))+' Garn + '+eqN(state.fdealers*2*adAuto('field'))+' Pullover/Takt',()=>state.autoDeal||state.autoDealS]]],
+    ['fdealers','🧑‍💼 Wollhändlerin',()=>state.fdealers,()=>[state.autoDeal?eqN(state.fdealers*8*adAuto('field'))+' Garn':'',state.autoDealS?eqN(state.fdealers*2*adAuto('field'))+' Pullover':''].filter(Boolean).join(' + ')+'/Takt',()=>state.autoDeal||state.autoDealS]]],
   bees:['bNet',[
     ['gardeners','🌻 Gärtnerinnen',()=>state.gardeners,()=>'+'+eqN(state.gardeners*5*bSowN())+' Blumen/Takt',()=>state.autoBSow],
     ['nhalls','🏠 Nektarhalle',()=>state.nhalls,()=>eqN(state.nhalls*nhRate()*adAuto('bees'))+' Nektar à '+eqN(pNectar),()=>state.autoNectar],
     ['centrifuges','🌀 Schleuderei',()=>state.centrifuges,()=>'+'+eqN(state.centrifuges*procOut('bSpin'))+' Honig/Takt',()=>state.autoBSpin],
     ['fillers','🫙 Abfüllerei',()=>state.fillers,()=>'+'+eqN(state.fillers*procOut('bFill'))+' Gläser/Takt',()=>state.autoBFill],
-    ['bdealers','🧑‍💼 Honig-Händlerin',()=>state.bdealers,()=>eqN(state.bdealers*8*adAuto('bees'))+' Honig + '+eqN(state.bdealers*2*adAuto('bees'))+' Gläser/Takt',()=>state.autoBDeal||state.autoBDealJ]]],
+    ['bdealers','🧑‍💼 Honig-Händlerin',()=>state.bdealers,()=>[state.autoBDeal?eqN(state.bdealers*8*adAuto('bees'))+' Honig':'',state.autoBDealJ?eqN(state.bdealers*2*adAuto('bees'))+' Gläser':''].filter(Boolean).join(' + ')+'/Takt',()=>state.autoBDeal||state.autoBDealJ]]],
   corp:['cNet',[
     ['secretary','👩‍💼 Sekretärin',()=>state.secretary,()=>'verkauft bis '+eqN(secCap())+' Ideen/Takt',()=>state.autoSec],
     ['slideStaff','📑 Pitch-Praktikantinnen',()=>state.slideStaff,()=>'+'+eqN(state.slideStaff*procOut('cSlide'))+' Decks/Takt',()=>state.autoSlide],
