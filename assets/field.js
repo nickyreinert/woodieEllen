@@ -116,7 +116,7 @@ function fieldStep(){
   if(state.autoWool&&state.halls>0&&state.wool>woolBuffer()){const x=Math.floor((state.wool-woolBuffer())*0.05*am);if(x>0){state.wool-=x;state.coins+=x*hallPrice();sold++}}
   if(state.autoDeal||state.autoDealS){const dn=Math.floor(state.fdealers*adAuto('field')*am+Math.random());for(let i=0;i<dn;i++){if(state.autoDeal){const n=Math.min(Math.max(0,Math.floor(state.yarn)-yarnNeed()),8);if(n>0){state.yarn-=n;state.coins+=n*pYarn;sold++}}if(state.autoDealS){const k=Math.min(Math.floor(state.sweater),2);if(k>=1){state.sweater-=k;state.coins+=k*pSweater;sold++}}}}
   if(state.restaurant>0){const rate=REST_RATE[Math.min(state.restaurant,7)],sh=VEGAN_SHARE[Math.min(state.vegan,6)];const avail=Math.max(0,state.sheep-Math.ceil(sheepCap()*0.25));const real=Math.min(Math.round(rate*(1-sh)),avail);const dishes=real+rate*sh;if(dishes>0){state.sheep-=real;state.coins+=dishes*pDish()*(1+0.5*sh);sold++}}
-  for(const [on,n] of [[state.autoSow,state.sowers],[state.autoShear,state.shepherds],[state.autoSpin,state.spinneries],[state.autoKnit,state.knitters]])if(!on&&n>0){const d=Math.min(state.coins,n*fWage());state.coins-=d;paid+=d}fLastWage=paid;fLastNet=state.coins-c0;
+  for(const [on,n] of [[state.autoSow,state.sowers],[state.autoShear,state.shepherds],[state.autoSpin,state.spinneries],[state.autoKnit,state.knitters]])if(!on&&n>0){const d=Math.min(state.coins,n*fWage());state.coins-=d;paid+=d}state.coins+=sgBonus('field',state.coins-c0+paid);fLastWage=paid;fLastNet=state.coins-c0;
   return{ok:true,sheared,spun,knit,sold,fed:fFed,sheep:state.sheep};
 }
 

@@ -3,7 +3,7 @@
 // ideas become pitch decks (state.folien), decks become business plans (state.strat), plans plus goods of the worlds become start-ups
 // (state.startups) that end in an exit. Every stage can also be sold. The Geschäftsführung (department heads) buys upgrades in the
 // other worlds, see the Vorstandsrunde below. State keys keep their old names so saves stay valid.
-const CORP_INITIAL={corp:0,syn:0,interns:0,secretary:0,deptF:0,deptFi:0,deptB:0,meetRoom:0,consult:0,taxadv:0,comms:0,regions:0,supply:0,moon:0,folien:0,strat:0,slideEdu:0,stratEdu:0,slideStaff:0,stratStaff:0,controller:0,brM:0,brF:0,brC:0,brandM:0,brandF:0,brandC:0,autoSlide:1,autoStrat:1,autoCtrl:1,autoCtrlS:1,autoBrM:1,autoBrF:1,autoBrC:1,cEvNext:0,autoIntern:1,autoSec:1,autoDeptF:1,autoDeptFi:1,autoDeptB:1,startups:0,foundEdu:0,founders:0,bankers:0,autoFound:1,autoBank:1};
+const CORP_INITIAL={corp:0,syn:0,interns:0,secretary:0,deptF:0,deptFi:0,deptB:0,meetRoom:0,consult:0,taxadv:0,comms:0,regions:0,supply:0,moon:0,folien:0,strat:0,slideEdu:0,stratEdu:0,slideStaff:0,stratStaff:0,controller:0,brM:0,brF:0,brC:0,brandM:0,brandF:0,brandC:0,autoSlide:1,autoStrat:1,autoCtrl:1,autoCtrlS:1,autoBrM:1,autoBrF:1,autoBrC:1,cEvNext:0,autoIntern:1,autoSec:1,autoDeptF:1,autoDeptFi:1,autoDeptB:1,startups:0,foundEdu:0,founders:0,bankers:0,autoFound:1,autoBank:1,sgF:0,sgFi:0,sgB:0};
 const corpPurchases=()=>state.interns+state.secretary+state.deptF+state.deptFi+state.deptB+state.regions+state.slideStaff+state.stratStaff+state.controller+state.brM+state.brF+state.brC+state.founders+state.bankers;
 const corpLevel=()=>levelW('corp');
 const MEET_MULT=[1,1.5,2.2,3.2,4.5,6.5,9,13],CONS_MULT=[1,1.25,1.6,2.1,2.8,3.8];
@@ -32,7 +32,16 @@ const CORP_NO_AUTOBUY=['studium','apid','corp','robots'];
 // makes, so a bottleneck upgrade gains and a surplus upgrade does not), cost = coin price plus goods at their sale price.
 // Upgrades without a measurable gain (protection, unlocks, land, training) are bought only when they are cheap: protection up to 10 %,
 // anything else up to 2 % of the coins. A reserve keeps the next tick of meetings paid.
-const DEPTS=[['deptF','forest','autoDeptF','🌲','Wald'],['deptFi','field','autoDeptFi','🐑','Feld'],['deptB','bees','autoDeptB','🐝','Imkerei']];
+const DEPTS=[['deptF','forest','autoDeptF','🌲','Wald','sgF'],['deptFi','field','autoDeptFi','🐑','Feld','sgFi'],['deptB','bees','autoDeptB','🐝','Imkerei','sgB']];
+// Synergien: once a department has bought everything in its world, it invests in efficiency instead. Each level raises the
+// world's automatic income per tick by SG_GAIN (applied at the end of step, fieldStep, beesStep); the price grows by SG_SCALE.
+// The price does not depend on the world's income, so small worlds catch up. At most half of the free coins per purchase.
+const SG_GAIN=1.4,SG_BASE=1e9,SG_SCALE=1.8;
+const sgMult=w=>{const d=DEPTS.find(x=>x[1]===w);return d?SG_GAIN**state[d[5]]:1};
+const sgCost=k=>SG_BASE*SG_SCALE**state[k];
+const sgBonus=(w,income)=>income>0?income*(sgMult(w)-1):0;
+// everything bought: every upgrade the board may buy is maxed (upgrades that are locked by a condition, not by level, do not count)
+const worldDone=w=>upgrades.every(u=>(u.world||'forest')!==w||CORP_NO_AUTOBUY.includes(u.id)||u.delay||(u.req&&!u.req())||(u.can&&!u.can()&&!isMaxed(u))||isMaxed(u));
 const GOOD_VAL={wood:()=>pWood,planks:()=>pPlank,furn:()=>pFurn,wool:()=>pWool,yarn:()=>pYarn,sweater:()=>pSweater,nectar:()=>pNectar,honey:()=>pHoney,jars:()=>pJar};
 function steadyIncome(w){
   if(!window.flowRows)return 0;
@@ -65,6 +74,9 @@ function boardRound(){
   for(let i=0;i<n;i++){const pick=boardPick(worlds,reserve);if(!pick)break;const u=pick.u,c0=u.count();buy(u,true);if(u.count()<=c0)break;
     if(givesEp(u))state[XPW[pick.w][0]]-=EP_BUY;  // automatic purchases give no EP
     const d=DEPTS.find(x=>x[1]===pick.w);cBoard.unshift({icon:d[3],name:cardName(u),pay:pick.pay});bought++}
+  for(const d of on){if(!worldDone(d[1]))continue;
+    for(let i=0;i<state[d[0]];i++){const c=sgCost(d[5]);if(c>(state.coins-reserve)*0.5)break;state.coins-=c;state[d[5]]++;bought++;
+      cBoard.unshift({icon:d[3],name:'Synergien Stufe '+state[d[5]],sg:sgMult(d[1])})}}
   cBoard=cBoard.slice(0,4);return bought;
 }
 
@@ -229,7 +241,7 @@ const CORP_HTML=`
   </div>
 </section>
 <section class="controls board" id="cBoard" hidden>
-  <div class="section-heading"><div><h2>👔 Geschäftsführung</h2><p>Die Abteilungsleiterinnen beraten sich jeden Takt in der Vorstandsrunde. Sie teilen ein Budget und kaufen in ihren Welten, was sich am schnellsten bezahlt macht: zuerst, was einen Engpass löst. Schutz und Kleinkram nur, wenn er billig ist.</p></div></div>
+  <div class="section-heading"><div><h2>👔 Geschäftsführung</h2><p>Die Abteilungsleiterinnen beraten sich jeden Takt in der Vorstandsrunde. Sie teilen ein Budget und kaufen in ihren Welten, was sich am schnellsten bezahlt macht: zuerst, was einen Engpass löst. Schutz und Kleinkram nur, wenn er billig ist. Ist in einer Welt alles gekauft, nutzt die Abteilung Synergien: jede Stufe hebt den Profit pro Takt dieser Welt um 40 %.</p></div></div>
   <div class="autorow depts">
     <span id="cAuDF"><b>🌲 Abteilung Wald</b><em id="cDFn"></em></span><span id="cAuDFi"><b>🐑 Abteilung Feld</b><em id="cDFin"></em></span><span id="cAuDB"><b>🐝 Abteilung Imkerei</b><em id="cDBn"></em></span>
   </div>
@@ -282,9 +294,9 @@ function renderCorp(){
   $('cAutoRow').style.display=state.brM||state.brF||state.brC?'':'none';
   // Geschäftsführung: one row per department head, the shared budget and the last decisions of the Vorstandsrunde
   {const any=DEPTS.some(d=>state[d[0]]>0);$('cBoard').hidden=!any;
-   if(any){for(const [k,w,a] of DEPTS){const el=$({deptF:'cDFn',deptFi:'cDFin',deptB:'cDBn'}[k]);el.textContent=' ×'+state[k]+' · '+(state[a]?state[k]+' Kauf'+(state[k]>1?'e':'')+'/Takt':'pausiert')}
+   if(any){for(const [k,w,a] of DEPTS){const el=$({deptF:'cDFn',deptFi:'cDFin',deptB:'cDBn'}[k]);const sk=DEPTS.find(d=>d[0]===k)[5],done=worldDone(w);el.textContent=' ×'+state[k]+' · '+(state[a]?state[k]+' Kauf'+(state[k]>1?'e':'')+'/Takt':'pausiert')+(done?' · alles gekauft':'')+(done||state[sk]?' · Synergien Stufe '+state[sk]+': Profit ×'+fmtD(sgMult(w))+(done?', nächste '+fmtN(sgCost(sk))+' Taler':''):'')}
     const n=DEPTS.reduce((s,d)=>s+(state[d[2]]?state[d[0]]:0),0),res=state.autoIntern?state.interns*meetCost():0;
-    const log=cBoard.length?cBoard.map(b=>b.icon+' '+b.name+' <small>('+(b.pay>0?'lohnt sich nach '+fmtN(Math.ceil(b.pay))+' Takten':'günstig mitgenommen')+')</small>').join(' · '):'noch nichts';
+    const log=cBoard.length?cBoard.map(b=>b.icon+' '+b.name+' <small>('+(b.sg?'Profit ×'+fmtD(b.sg):b.pay>0?'lohnt sich nach '+fmtN(Math.ceil(b.pay))+' Takten':'günstig mitgenommen')+')</small>').join(' · '):'noch nichts';
     setHtml($('cBoardLog'),'<b>Budget:</b> '+n+' Käufe/Takt'+(res?' · Reserve für Meetings '+fmtN(res)+' Taler':'')+'<br><b>Zuletzt gekauft:</b> '+log)}}
   {const d1=x=>x<1e4?x.toLocaleString('de-DE',{maximumFractionDigits:1}):fmtN(x),net=cLastNet,nb=$('cNet');nb.textContent=(net>=0?'+':'−')+d1(Math.abs(net))+'/Takt';nb.classList.toggle('pos',net>0);nb.classList.toggle('neg',net<0);$('cNetInfo').textContent='+'+d1(cLastIn)+' Einnahmen − '+d1(cLastOut)+' Ausgaben'}
   {const st=corpStage(corpLevel()),b=$('csite');if(b.dataset.st!==String(st)){b.dataset.st=st;b.innerHTML=corpSvg(st);b.title=CORP_NAMES[st]}}

@@ -141,7 +141,7 @@ function beesStep(){
   for(let i=0;i<(state.autoBFill?cnt(state.fillers):0);i++){const w=bWage();if(state.honey>=4&&state.coins>=w){state.honey-=4;state.jars+=procOut('bFill');state.coins-=w;paid+=w;filled++}}
   for(let i=0;i<(state.autoNectar?cnt(state.nhalls*adAuto('bees')):0);i++){const n=Math.min(state.nectar,nhRate());if(n>0){state.nectar-=n;state.coins+=n*3.9;sold++}}
   if(state.autoBDeal||state.autoBDealJ){const dn=Math.floor(state.bdealers*adAuto('bees')*am+Math.random());for(let i=0;i<dn;i++){if(state.autoBDeal){const n=Math.min(Math.max(0,Math.floor(state.honey)-honeyNeed()),8);if(n>0){state.honey-=n;state.coins+=n*pHoney;sold++}}if(state.autoBDealJ){const k=Math.min(Math.floor(state.jars),2);if(k>=1){state.jars-=k;state.coins+=k*pJar;sold++}}}}
-  for(const [on,n] of [[state.autoBSow,state.gardeners],[state.autoBGather,state.beekeepers],[state.autoBSpin,state.centrifuges],[state.autoBFill,state.fillers]])if(!on&&n>0){const d=Math.min(state.coins,n*bWage());state.coins-=d;paid+=d}bLastWage=paid;bLastNet=state.coins-c0;
+  for(const [on,n] of [[state.autoBSow,state.gardeners],[state.autoBGather,state.beekeepers],[state.autoBSpin,state.centrifuges],[state.autoBFill,state.fillers]])if(!on&&n>0){const d=Math.min(state.coins,n*bWage());state.coins-=d;paid+=d}state.coins+=sgBonus('bees',state.coins-c0+paid);bLastWage=paid;bLastNet=state.coins-c0;
   return{ok:true,gathered,spun,filled,sold,fed:bFed,hives:state.hives};
 }
 

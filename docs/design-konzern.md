@@ -24,6 +24,8 @@ Die Startup-Stufe schaltet die Gründer-Weiterbildung frei. Die Spielstand-Schl�
 
 **Geschäftsführung (eigener Bereich):** Die Abteilungsleiterinnen Wald, Feld und Imkerei sitzen in der Vorstandsrunde. Jede Stufe bringt einen Kauf pro Takt, das Budget ist gemeinsam. Gekauft wird das Upgrade, das sich am schnellsten bezahlt macht (Mehr-Taler pro Takt im eingeschwungenen Prozess, also zuerst Engpässe). Schutz nur bis 10 %, sonstiges ohne messbaren Nutzen nur bis 2 % des Geldes. Reserve: die Meetings des nächsten Takts. Der Schalter je Abteilung legt fest, ob die Welt mitmacht. Ausgenommen: Studien, Konzern, Roboter.
 
+**Synergien:** Hat eine Abteilung in ihrer Welt alles gekauft, investiert sie in Synergien. Jede Stufe hebt den automatischen Profit pro Takt der Welt um 40 %. Preis 1 Mrd Taler, je Stufe ×1,8, höchstens die Hälfte des freien Geldes pro Kauf. Der Preis hängt nicht vom Einkommen der Welt ab, so holen kleine Welten auf.
+
 Strategie (Leitern):
 - **Konferenzraum:** Besprechungsecke, Großer Konferenzraum, Tagungszentrum, Villa am See, Wolkenkratzer-Etage, Raumstation, Mondbasis. Mehr Ideen pro Meeting.
 - **Unternehmensberatung:** Berater-Azubi bis Weltmarktführer-Beratung. Besserer Kurs beim Verwerten.
