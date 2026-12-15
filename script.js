@@ -24,6 +24,7 @@ const adTag=(w,p)=>adSales(w,p)>1?' · '+adSales(w,p)+'×':'';
 const robotMult=()=>Date.now()<state.robotsOff?1:1+0.5*state.robots;
 function clampState(){state.wood=Math.min(state.wood,capacity());const over=state.trees+state.saplings-maxTrees();if(over>0){const s=Math.min(over,state.saplings);state.saplings-=s;state.trees-=over-s}}
 try{const saved=localStorage.getItem('lumberjack-save-v1');if(saved){const parsed=JSON.parse(saved);for(const k of Object.keys(initial)){if(Number.isFinite(parsed[k])&&parsed[k]>=0)state[k]=parsed[k];}if(!('furnShop' in parsed)&&parsed.dealers>0&&(parsed.carpenters>0||parsed.moebel>0))state.furnShop=Math.min(24,parsed.dealers)}}catch(e){}
+try{const p=JSON.parse(localStorage.getItem('lumberjack-save-v1')||'{}');if(!('expand' in p)&&p.regions>0)state.expand=Math.min(5,Math.ceil(p.regions/4))}catch(e){}
 for(const [n,o] of Object.entries({autoDealS:'autoDeal',autoBDealJ:'autoBDeal',autoCtrlS:'autoCtrl'})){try{const p=JSON.parse(localStorage.getItem('lumberjack-save-v1')||'{}');if(!(n in p)&&o in p)state[n]=state[o]}catch(e){}}
 clampState();
 const upgrades=[
@@ -191,7 +192,7 @@ const EFFECTS={
   meetRoom:[,()=>[['💡',meetGain(),'/Meeting']]],
   supply:[,()=>[['💡',meetGain(),'/Meeting']]],
   consult:[,()=>[['🪙',pSyn(),'/Idee']]],
-  regions:[,()=>[['🪙',pSyn(),'/Idee']]],
+  expand:[,()=>[['🪙',pSyn(),'/Idee']]],
   bankers:[,()=>[['🪙',2*state.bankers*pExit(),'/Takt']]],
   controller:[,()=>{const n=state.controller;return [['🪙',10*n*pFolie()+5*n*pStrat(),'/Takt']]}]
 };
@@ -240,7 +241,7 @@ const lockReason=u=>{
   return '';
 };
 // Short lock line for the cost stack (only for visible cards that still cannot be bought, e.g. full pasture); the long text stays in the tooltip
-const CAN_HINTS={sheepBought:'Weide voll',hiveBought:'Wiese voll'};
+const CAN_HINTS={sheepBought:'Weide voll',hiveBought:'Wiese voll',get supply(){return state.supply<6?'erst '+EXP_NAMES[state.supply]:'erst Mondlandung'}};
 const lockShort=u=>{if(isMaxed(u)||busy(u))return '';if(u.can&&!u.can())return '🔒 '+(CAN_HINTS[u.id]||'gesperrt');const x=crossMissing(u);return x?'🔒 '+UNITS[x[0]][1]+' aus '+WORLD_LABEL[RES_HOME[x[0]]]:''};
 // Cross-world inputs (Feld: Holz, Imkerei: Bretter, Konzern: Möbel; older ones: Bretter/Wolle): the first one that is short, as [resource, price]
 const RES_HOME={wood:'forest',planks:'forest',furn:'forest',wool:'field'};
@@ -522,7 +523,7 @@ const UGROUPS={
   forest:[['🌲 Wald & Lager',['workers','foresters','land','axe','planter','oak','storage']],['🏭 Sägewerk & Tischlerei',['carpentry','tischler','carpenters','moebel']],['🏪 Handel',['mills','belt','saw','dealers','furnShop','stall','trader','woodseal']],['📢 Werbung',['ads','adPlanks','adFurn']],['🛡️ Schutz',['windbreak','watchtower','cats','fence']],['🌍 Neue Welten',NEWW],['🤖 Technik',['robots','firmware']]],
   field:[['🐑 Herde & Weide',['pasture','sheepBought','merino','sowers','seeder']],['✂️ Schur',['shepherds','shearer']],['🧵 Spinnerei',['spinneries','spinEdu','press']],['🧶 Strickerei',['knitters','knitEdu']],['🏪 Handel',['halls','fdealers','fmarket','ftrader','adField']],['🍽️ Gastronomie',['restaurant','vegan']],['🛡️ Schutz',['dog','well','vet','ffence']],['🌍 Neue Welten',NEWW]],
   bees:[['🌼 Wiese & Völker',['hiveBought','meadow','gardeners','bsower','brace','bmix']],['🍯 Schleuderei',['beekeepers','bgather','schlEdu','centrifuges','centTool']],['🫙 Abfüllerei',['fillers','fillEdu','bsort','blabel']],['🏪 Handel',['nhalls','bpress','bdealers','bmarket','btrader','luxus','adBees']],['🛡️ Schutz',['bear','smoker','wasp','union','prdept']],['🤖 Technik',['drones','swarm']],['🌍 Neue Welten',NEWW]],
-  corp:[['👔 Geschäftsführung',['deptF','deptFi','deptB']],['👥 Personal',['interns','secretary','slideStaff','stratStaff','controller','founders','bankers']],['📚 Weiterbildung',['slideEdu','stratEdu','foundEdu']],['🪑 Möbelkonzern',['brM','brandM']],['🧥 Modekonzern',['brF','brandF']],['☕ Café-Kette',['brC','brandC']],['🪑 Konferenzraum & Beratung',['meetRoom','consult']],['🌍 Expansion',['regions','supply','moon']],['🛡️ Schutz',['taxadv','comms']],['🌍 Neue Welten',NEWW]]
+  corp:[['👔 Geschäftsführung',['deptF','deptFi','deptB']],['👥 Personal',['interns','secretary','slideStaff','stratStaff','controller','founders','bankers']],['📚 Weiterbildung',['slideEdu','stratEdu','foundEdu']],['🪑 Möbelkonzern',['brM','brandM']],['🧥 Modekonzern',['brF','brandF']],['☕ Café-Kette',['brC','brandC']],['🪑 Konferenzraum & Beratung',['meetRoom','consult']],['🌍 Expansion',['expand','supply','moon']],['🛡️ Schutz',['taxadv','comms']],['🌍 Neue Welten',NEWW]]
 };
 const upgradeGroups=[];
 // Card: [icon title … ⭐ +10][24/30 | ✓] / short text / cost stack (red = missing) | stat "icon now → after unit"

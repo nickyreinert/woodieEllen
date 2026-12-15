@@ -30,7 +30,7 @@ const SKYLINES={
   skyline:[['carpentry','🏭','Sägewerk'],['carpenters','🛖','Tischlerei'],['mills','🚛','Holzhandel'],['dealers','🏬','Baumarkt'],['furnShop','🏢','Möbelhaus'],['stall','🏪','Marktstand'],['ads','🪧','Werbeagentur']],
   fskyline:[['halls','🏚️','Wollhalle'],['spinneries','🏭','Spinnerei'],['knitters','🧶','Strickerei'],['fdealers','🛒','Wollhändlerin'],['fmarket','🏪','Wollmarkt'],['restaurant','🍽️','Restaurant'],['adField','🪧','Werbeagentur']],
   bskyline:[['nhalls','🏚️','Nektarhalle'],['centrifuges','🏭','Schleuderei'],['fillers','🫙','Abfüllerei'],['bdealers','🛒','Honig-Händlerin'],['bmarket','🏦','Honigbörse'],['luxus','💎','Premiumlinie'],['adBees','🪧','Werbeagentur']],
-  cskyline:[['regions','🏢','Regionalbüros'],['brM','🏬','Möbelhäuser'],['brF','🛍️','Modehäuser'],['brC','☕','Cafés'],['meetRoom','🏛️','Meeting-Ort'],['moon','🚀','Mond-Projekt']]
+  cskyline:[['expand','🏢','Niederlassungen'],['brM','🏬','Möbelhäuser'],['brF','🛍️','Modehäuser'],['brC','☕','Cafés'],['meetRoom','🏛️','Meeting-Ort'],['moon','🚀','Mond-Projekt']]
 };
 function renderSkyline(){
   for(const id in SKYLINES){

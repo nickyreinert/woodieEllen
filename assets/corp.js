@@ -3,19 +3,24 @@
 // ideas become pitch decks (state.folien), decks become business plans (state.strat), plans plus goods of the worlds become start-ups
 // (state.startups) that end in an exit. Every stage can also be sold. The Geschäftsführung (department heads) buys upgrades in the
 // other worlds, see the Vorstandsrunde below. State keys keep their old names so saves stay valid.
-const CORP_INITIAL={corp:0,syn:0,interns:0,secretary:0,deptF:0,deptFi:0,deptB:0,meetRoom:0,consult:0,taxadv:0,comms:0,regions:0,supply:0,moon:0,folien:0,strat:0,slideEdu:0,stratEdu:0,slideStaff:0,stratStaff:0,controller:0,brM:0,brF:0,brC:0,brandM:0,brandF:0,brandC:0,autoSlide:1,autoStrat:1,autoCtrl:1,autoCtrlS:1,autoBrM:1,autoBrF:1,autoBrC:1,cEvNext:0,autoIntern:1,autoSec:1,autoDeptF:1,autoDeptFi:1,autoDeptB:1,startups:0,foundEdu:0,founders:0,bankers:0,autoFound:1,autoBank:1,sgF:0,sgFi:0,sgB:0};
+const CORP_INITIAL={corp:0,syn:0,interns:0,secretary:0,deptF:0,deptFi:0,deptB:0,meetRoom:0,consult:0,taxadv:0,comms:0,regions:0,supply:0,moon:0,folien:0,strat:0,slideEdu:0,stratEdu:0,slideStaff:0,stratStaff:0,controller:0,brM:0,brF:0,brC:0,brandM:0,brandF:0,brandC:0,autoSlide:1,autoStrat:1,autoCtrl:1,autoCtrlS:1,autoBrM:1,autoBrF:1,autoBrC:1,cEvNext:0,autoIntern:1,autoSec:1,autoDeptF:1,autoDeptFi:1,autoDeptB:1,startups:0,foundEdu:0,founders:0,bankers:0,autoFound:1,autoBank:1,expand:0,sgF:0,sgFi:0,sgB:0};
 const corpPurchases=()=>state.interns+state.secretary+state.deptF+state.deptFi+state.deptB+state.regions+state.slideStaff+state.stratStaff+state.controller+state.brM+state.brF+state.brC+state.founders+state.bankers;
 const corpLevel=()=>levelW('corp');
 const MEET_MULT=[1,1.5,2.2,3.2,4.5,6.5,9,13],CONS_MULT=[1,1.25,1.6,2.1,2.8,3.8];
-const SUPPLY_MULT=[1,1.3,1.7,2.3,3.2,4.5,6.5];
-const meetGain=()=>MEET_MULT[Math.min(state.meetRoom,7)]*SUPPLY_MULT[Math.min(state.supply,6)];
+const SUPPLY_MULT=[1,1.3,1.7,2.3,3.2,4.5,6.5,9];
+const meetGain=()=>MEET_MULT[Math.min(state.meetRoom,7)]*SUPPLY_MULT[Math.min(state.supply,7)];
+// Expansion goes outwards step by step: region, country, neighbours, union, continent, planet; then the Moon. Each supply chain
+// step needs the matching expansion step, the interplanetary one the Moon landing. state.regions is the old endless Regionalbüro
+// (kept for the EP of old saves, see the migration in script.js).
+const EXP_NAMES=['Regionalbüro','Landesweite Niederlassungen','Filialen in den Nachbarländern','Unionsweite Präsenz','Kontinentalkonzern','Weltkonzern'];
+const EXP_MULT=[1,1.3,1.7,2.2,2.9,3.8,5];
 // Secretary: each level sells the ideas of 10 meetings per tick, so better meeting places do not pile up ideas
 const secCap=()=>Math.floor(10*meetGain())*state.secretary;
 // Meetings cost money like seed (forest) and grass seed (field): MEET_PRICE Taler per idea they yield (room, coffee, catering);
 // Praktikantinnen pay it too and skip the meeting when the money is missing
 const MEET_PRICE=4e3;
 const meetCost=()=>Math.ceil(MEET_PRICE*meetGain());
-const pSyn=()=>4e4*CONS_MULT[Math.min(state.consult,5)]*(1+0.1*state.regions);
+const pSyn=()=>4e4*CONS_MULT[Math.min(state.consult,5)]*EXP_MULT[Math.min(state.expand,6)];
 // Pitch decks, business plans and start-ups: later stages of the chain; branches sell the goods of the other worlds under their own brand
 const pFolie=()=>pSyn()*7,pStrat=()=>pFolie()*5,pExit=()=>pStrat()*6;
 // Selling by hand sells a fixed amount per click like the traders of the other worlds: the yield of two manual actions
@@ -145,18 +150,25 @@ const CORP_UPGRADES=[
   {lvl:32,c:9.6e10,desc:'Alle arbeiten, niemand lädt'},
   {lvl:38,c:4e11,desc:'Überall derselbe Kaffee'}]},
 // Expansion: global corporation and the Moon (the ending)
-{world:'corp',id:'regions',name:'Regionalbüro eröffnen',desc:'Ideen bringen mehr. Gleicher Plan, eigene Kaffeemaschine',base:1e9,scale:1.6,max:20,icon:'🌍',res:'coins',count:()=>state.regions,minLevel:12},
-{world:'corp',id:'supply',name:'Lieferkette',names:['Lokale Lieferkette','Regionale Lieferkette','Nationale Lieferkette','Kontinentale Lieferkette','Globale Lieferkette','Interplanetare Lieferkette'],icon:'🚚',count:()=>state.supply,tiers:[
+{world:'corp',id:'expand',name:'Expansion',names:EXP_NAMES,icon:'🌍',count:()=>state.expand,tiers:[
+  {lvl:12,c:1e9,desc:'Raus aus der Region: Ideen bringen mehr. Gleicher Plan, eigene Kaffeemaschine'},
+  {lvl:16,c:5e9,desc:'Im ganzen Land: Ideen bringen mehr'},
+  {lvl:20,c:2.5e10,desc:'Über die Grenze: Ideen bringen mehr. „Wir sprechen alle Englisch“'},
+  {lvl:25,c:1.2e11,desc:'In der ganzen Union: Ideen bringen mehr. Formulare in 24 Sprachen'},
+  {lvl:30,c:6e11,desc:'Auf dem ganzen Kontinent: Ideen bringen mehr'},
+  {lvl:35,c:3e12,desc:'Auf dem ganzen Planeten. Als Nächstes: der Mond'}]},
+{world:'corp',id:'supply',name:'Lieferkette',names:['Regionale Lieferkette','Landesweite Lieferkette','Grenzüberschreitende Lieferkette','Unionsweite Lieferkette','Kontinentale Lieferkette','Globale Lieferkette','Interplanetare Lieferkette'],icon:'🚚',count:()=>state.supply,can:()=>state.supply<6?state.expand>state.supply:state.moon>=2,tiers:[
   {lvl:14,c:2e9,desc:'Mehr Ideen pro Meeting. „Man kennt sich“'},
-  {lvl:20,c:1e10,desc:'Mehr Ideen pro Meeting'},
-  {lvl:26,c:5e10,desc:'Mehr Ideen pro Meeting'},
-  {lvl:32,c:2.4e11,desc:'Mehr Ideen pro Meeting'},
-  {lvl:38,c:1.2e12,desc:'Alles kommt von überall'},
-  {lvl:42,c:6e12,desc:'Der Mond liefert nicht, hat aber Potenzial'}]},
-{world:'corp',id:'moon',name:'Mond-Projekt',names:['Raketenstart','Mondlandung','Mondbasis eröffnen'],icon:'🌕',msg:'Das Mond-Projekt kommt voran! Das Pitch-Deck dazu ist größer als die Rakete.',onBuy:()=>{if(state.moon>=3){sfx.corpFound();setTimeout(()=>toast('🌕 Der Mond gehört jetzt dem Konzern. Mondhonig wird ab sofort in Mondgläsern verkauft, Mondwolle in Mondpullovern, Mondholz gibt es nicht. SPIEL GEWONNEN (vorerst).',25000),700)}},count:()=>state.moon,tiers:[
-  {lvl:38,c:2e11,desc:'Der Aufsichtsrat nickt, ohne gelesen zu haben'},
-  {lvl:41,c:2e12,desc:'Ein großer Schritt für die Quartalszahlen'},
-  {lvl:44,c:2e13,desc:'Der Konzern erobert seinen letzten Markt'}]},
+  {lvl:18,c:8e9,desc:'Mehr Ideen pro Meeting'},
+  {lvl:22,c:3.2e10,desc:'Mehr Ideen pro Meeting. Zoll ist Verhandlungssache'},
+  {lvl:27,c:1.3e11,desc:'Mehr Ideen pro Meeting'},
+  {lvl:32,c:5e11,desc:'Mehr Ideen pro Meeting'},
+  {lvl:37,c:2e12,desc:'Alles kommt von überall'},
+  {lvl:44,c:1e13,desc:'Der Mond liefert, aber nur mittwochs'}]},
+{world:'corp',id:'moon',name:'Mond-Projekt',names:['Raketenstart','Mondlandung','Mondbasis eröffnen'],icon:'🌕',req:()=>state.expand>=6||state.moon>0,msg:'Das Mond-Projekt kommt voran! Das Pitch-Deck dazu ist größer als die Rakete.',onBuy:()=>{if(state.moon>=3){sfx.corpFound();setTimeout(()=>toast('🌕 Der Mond gehört jetzt dem Konzern. Mondhonig wird ab sofort in Mondgläsern verkauft, Mondwolle in Mondpullovern, Mondholz gibt es nicht. SPIEL GEWONNEN (vorerst).',25000),700)}},count:()=>state.moon,tiers:[
+  {lvl:38,c:5e12,desc:'Der Weltkonzern braucht neue Märkte. Der Aufsichtsrat nickt, ohne gelesen zu haben'},
+  {lvl:41,c:1.5e13,desc:'Ein großer Schritt für die Quartalszahlen'},
+  {lvl:46,c:4e13,desc:'Der Konzern erobert seinen letzten Markt'}]},
 {world:'corp',id:'taxadv',name:'Steueroptimierung',desc:'Schützt vor Betriebsprüfungen. Völlig legal, versprochen',base:6e7,scale:1,icon:'🧾',res:'coins',count:()=>state.taxadv,minLevel:6,max:1,unlock:'Gefahr im Konzern! Schutzabteilungen sind verfügbar.'},
 {world:'corp',id:'comms',name:'Kommunikationsabteilung',desc:'Schützt vor Shitstorms. „Wir nehmen das sehr ernst“',base:8e7,scale:1,icon:'📱',res:'coins',count:()=>state.comms,minLevel:6,max:1}
 ];

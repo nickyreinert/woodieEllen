@@ -30,11 +30,12 @@ Strategie (Leitern):
 - **Konferenzraum:** Besprechungsecke, Großer Konferenzraum, Tagungszentrum, Villa am See, Wolkenkratzer-Etage, Raumstation, Mondbasis. Mehr Ideen pro Meeting.
 - **Unternehmensberatung:** Berater-Azubi bis Weltmarktführer-Beratung. Besserer Kurs beim Verwerten.
 
+**Expansion (Leiter):** Regionalbüro, Landesweite Niederlassungen, Filialen in den Nachbarländern, Unionsweite Präsenz, Kontinentalkonzern, Weltkonzern. Ideen bringen mehr. Jede Stufe der Lieferkette (regional bis global) braucht die passende Expansionsstufe, die interplanetare die Mondlandung. Das Mond-Projekt startet erst als Weltkonzern.
+
 Gebäude (Firmensitz, 6 Stufen): Büro-Container, Büro, Bürogebäude, Glas-Hochhaus, Konzernzentrale, Mondbasis.
 
 ## Später
 - Titelleiter (Praktikantin bis Aufsichtsrat) im Kopf.
 - Vorstandsboni (Münzen kosten, bringen nichts, steigern aber Titel).
 - Events: Betriebsprüfung, Shitstorm, Betriebsfeier.
-- Globaler Konzern: Regionen und Lieferketten. Mond.
 - Eigene Sounds (Büro-Murmeln, Stempel, Kaffeemaschine).
