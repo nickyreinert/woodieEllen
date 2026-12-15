@@ -24,10 +24,10 @@
     return R;
   }
   function fieldRows(){
-    const sheared=state.shepherds*shearAmt(),spinCap=state.spinneries*5,hall=state.halls*hallRate()*adAuto('field');
+    const sheared=state.shepherds*shearAmt(),spinCap=state.spinneries*PROC.fSpin.batch,hall=state.halls*hallRate()*adAuto('field');
     const fleeceIn=state.sheep*BREED_MULT[Math.min(state.merino,7)]*Math.min(1,fFed);
     const woolIn=Math.min(sheared,state.fleece+fleeceIn),spinRun=Math.min(spinCap,woolIn+state.wool);
-    const yarnIn=Math.floor(spinRun/5)*procOut('fSpin'),knitCap=state.knitters*4,knitRun=Math.min(knitCap,yarnIn+state.yarn);
+    const yarnIn=Math.floor(spinRun/PROC.fSpin.batch)*procOut('fSpin'),knitCap=state.knitters*4,knitRun=Math.min(knitCap,yarnIn+state.yarn);
     const swIn=Math.floor(knitRun/4)*procOut('fKnit'),dealY=state.fdealers*8*adAuto('field'),dealS=state.fdealers*2*adAuto('field');
     // Rohstoff is the grass: the sheep eat it and grow wool, the Schäferinnen shear it (wool still on the sheep is no stock of its own here)
     const grassIn=1+Math.floor(state.grass*0.05)+(state.autoSow?state.sowers*5*sowN():0);
@@ -70,12 +70,12 @@
     const meet=state.autoIntern?state.interns:0,slide=state.autoSlide?state.slideStaff:0,strat=state.autoStrat?state.stratStaff:0,found=state.autoFound?state.founders:0;
     const rows=[
       {box:'csynBox',raw:{i:'🗓️',n:'Meetings',use:meet,sub:'+'+fmtN(meetGain())+' je Meeting · '+fmtN(meetCost())+' Taler'},
-       prod:{i:'🧑‍💼',n:'Praktikantinnen',cnt:state.interns},res:{i:'💡',n:'Ideen',stock:state.syn,in:meet*meetGain(),out:slide*5},sell:{i:'👩‍💼',n:'Sekretärin',amt:state.autoSec?secCap():0,price:pSyn()}},
-      {box:'cfolBox',raw:{i:'💡',n:'Ideen',use:slide*5},
-       prod:{i:'📑',n:'Pitch-Praktikantinnen',cnt:state.slideStaff},res:{i:'📑',n:'Pitch-Decks',stock:state.folien,in:slide*procOut('cSlide'),out:strat*4},sell:{i:'🧮',n:'Investoren',amt:state.autoCtrl?10*state.controller:0,price:pFolie()}},
-      {box:'cstratBox',raw:{i:'📑',n:'Pitch-Decks',use:strat*4},
-       prod:{i:'📘',n:'Strategieberaterinnen',cnt:state.stratStaff},res:{i:'📘',n:'Businesspläne',stock:state.strat,in:strat*procOut('cStrat'),out:found*3},sell:{i:'🧮',n:'Franchise',amt:state.autoCtrlS?5*state.controller:0,price:pStrat()}},
-      {box:'cstartBox',raw:{i:'📘',n:'Businesspläne',use:found*3,sub:'+ 🪑 Möbel, 🧥 Pullover, 🫙 Honig'},
+       prod:{i:'🧑‍💼',n:'Praktikantinnen',cnt:state.interns},res:{i:'💡',n:'Ideen',stock:state.syn,in:meet*meetGain(),out:slide*PROC.cSlide.batch},sell:{i:'👩‍💼',n:'Sekretärin',amt:state.autoSec?secCap():0,price:pSyn()}},
+      {box:'cfolBox',raw:{i:'💡',n:'Ideen',use:slide*PROC.cSlide.batch},
+       prod:{i:'📑',n:'Pitch-Praktikantinnen',cnt:state.slideStaff},res:{i:'📑',n:'Pitch-Decks',stock:state.folien,in:slide*procOut('cSlide'),out:strat*PROC.cStrat.batch},sell:{i:'🧮',n:'Investoren',amt:state.autoCtrl?10*state.controller:0,price:pFolie()}},
+      {box:'cstratBox',raw:{i:'📑',n:'Pitch-Decks',use:strat*PROC.cStrat.batch},
+       prod:{i:'📘',n:'Strategieberaterinnen',cnt:state.stratStaff},res:{i:'📘',n:'Businesspläne',stock:state.strat,in:strat*procOut('cStrat'),out:found*PROC.cFound.batch},sell:{i:'🧮',n:'Franchise',amt:state.autoCtrlS?5*state.controller:0,price:pStrat()}},
+      {box:'cstartBox',raw:{i:'📘',n:'Businesspläne',use:found*PROC.cFound.batch,sub:'+ 🪑 Möbel, 🧥 Pullover, 🫙 Honig'},
        prod:{i:'🚀',n:'Gründerinnen',cnt:state.founders},res:{i:'🚀',n:'Startups',stock:state.startups,in:found*procOut('cFound'),out:0},sell:{i:'🔔',n:'Exit',amt:state.autoBank?2*state.bankers:0,price:pExit()}}
     ];
     rows[0].pre=[{t:'n',i:'🗓️',n:'Meeting',l:[['Kosten ',meetCost(),fmtN,' Taler/Meeting']]}];

@@ -96,14 +96,14 @@ upgrades.push(...FIELD_UPGRADES,...BEES_UPGRADES,APID_UPGRADE,...CORP_UPGRADES,C
 const PROC={
   cut:{build:'carpentry',edu:'tischler',in:'wood',out:'planks',batch:10,base:2,inN:'Holz',outN:'Bretter',bN:'Sägewerke',btn:'Brett sägen'},
   craft:{build:'carpenters',edu:'moebel',in:'planks',out:'furn',batch:4,base:1,inN:'Bretter',outN:'Möbel',bN:'Tischlereien',btn:'Möbel bauen'},
-  fSpin:{build:'spinneries',edu:'spinEdu',in:'wool',out:'yarn',batch:5,base:1,inN:'Wolle',outN:'Garn',bN:'Spinnereien',btn:'Garn spinnen'},
+  fSpin:{build:'spinneries',edu:'spinEdu',in:'wool',out:'yarn',batch:10,base:2,inN:'Wolle',outN:'Garn',bN:'Spinnereien',btn:'Garn spinnen'},
   fKnit:{build:'knitters',edu:'knitEdu',in:'yarn',out:'sweater',batch:4,base:1,inN:'Garn',outN:'Pullover',bN:'Strickereien',btn:'Pullover stricken'},
   bSpin:{build:'centrifuges',edu:'schlEdu',in:'nectar',out:'honey',batch:5,base:1,mult:()=>spinBonus(),inN:'Nektar',outN:'Honig',bN:'Schleudereien',btn:'Honig schleudern'},
   bFill:{build:'fillers',edu:'fillEdu',in:'honey',out:'jars',batch:4,base:1,inN:'Honig',outN:'Gläser',bN:'Abfüllerinnen',btn:'Gläser abfüllen'},
-  cSlide:{build:'slideStaff',edu:'slideEdu',in:'syn',out:'folien',batch:5,base:1,inN:'Ideen',outN:'Pitch-Decks',bN:'Pitch-Praktikantinnen',btn:'Pitch-Deck bauen'},
+  cSlide:{build:'slideStaff',edu:'slideEdu',in:'syn',out:'folien',batch:10,base:2,inN:'Ideen',outN:'Pitch-Decks',bN:'Pitch-Praktikantinnen',btn:'Pitch-Deck bauen'},
   cStrat:{build:'stratStaff',edu:'stratEdu',in:'folien',out:'strat',batch:4,base:1,inN:'Pitch-Decks',outN:'Businesspläne',bN:'Strategieberaterinnen',btn:'Businessplan schreiben'},
   // founding also needs goods of the other worlds per batch (office furniture, team hoodies, honey for the coffee kitchen)
-  cFound:{build:'founders',edu:'foundEdu',in:'strat',out:'startups',batch:3,base:1,extra:{furn:10,sweater:5,jars:5},inN:'Businesspläne',outN:'Startups',bN:'Gründerinnen',btn:'Startup gründen'}
+  cFound:{build:'founders',edu:'foundEdu',in:'strat',out:'startups',batch:2,base:1,extra:{furn:2,sweater:2,jars:2},inN:'Businesspläne',outN:'Startups',bN:'Gründerinnen',btn:'Startup gründen'}
 };
 const EXTRA_N={furn:'Möbel',sweater:'Pullover',jars:'Gläser'};
 const fmtD=n=>n<1e4?(Math.round(n*10)/10).toLocaleString('de-DE'):fmtN(n);

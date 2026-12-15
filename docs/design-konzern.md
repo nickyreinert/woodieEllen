@@ -16,9 +16,9 @@ Der Konzern ist eine Startup-Fabrik: Er verkauft das Wissen aus Wald, Feld und I
 | Stufe | Entsteht durch | Verkauf (von Hand / automatisch) |
 |---|---|---|
 | 💡 Geschäftsidee | Meeting im Konferenzraum (A), kostet Taler / Praktikantin | Ideen an die Konkurrenz (S) / Sekretärin |
-| 📑 Pitch-Deck | 5 Ideen (D) / Pitch-Praktikantin | Investoren pitchen (F) / Controllerin |
+| 📑 Pitch-Deck | 10 Ideen (D) / Pitch-Praktikantin | Investoren pitchen (F) / Controllerin |
 | 📘 Businessplan | 4 Decks (G) / Strategieberaterin | Franchise-Lizenz (H) / Controllerin |
-| 🚀 Startup | 3 Pläne + 10 Möbel, 5 Pullover, 5 Honiggläser (J) / Gründerin | Exit an der Börse (K) / Investmentbankerin |
+| 🚀 Startup | 2 Pläne + 2 Möbel, 2 Pullover, 2 Honiggläser (J) / Gründerin | Exit an der Börse (K) / Investmentbankerin |
 
 Die Startup-Stufe schaltet die Gründer-Weiterbildung frei. Die Spielstand-Schlüssel heißen weiter `syn`, `folien`, `strat`.
 

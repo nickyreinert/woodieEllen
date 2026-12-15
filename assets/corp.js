@@ -181,8 +181,9 @@ function corpStep(){
   const am=attEff(),cnt=n=>Math.floor(n*am+Math.random());
   let meet=0,sold=0,bought=0,paid=0;
   if(state.autoIntern&&state.interns>0){const mc=meetCost(),n=Math.min(cnt(state.interns),Math.floor(state.coins/mc));if(n>0){state.syn+=n*meetGain();state.coins-=n*mc;paid+=n*mc;meet=n}}
-  if(state.autoSec&&state.secretary>0){const n=Math.min(Math.floor(state.syn),secCap());if(n>0){state.syn-=n;state.coins+=n*pSyn();sold=n}}
   for(const [a,k,pk] of [['autoSlide','slideStaff','cSlide'],['autoStrat','stratStaff','cStrat'],['autoFound','founders','cFound']])if(state[a]&&state[k]>0){const b=procFit(pk,cnt(state[k]));if(b>0)procRun(pk,b)}
+  // the secretary sells only what the pitch staff left over (selling first starved the decks)
+  if(state.autoSec&&state.secretary>0){const n=Math.min(Math.floor(state.syn),secCap());if(n>0){state.syn-=n;state.coins+=n*pSyn();sold+=n}}
   if((state.autoCtrl||state.autoCtrlS)&&state.controller>0){const f=Math.min(Math.floor(state.folien),10*state.controller),t=Math.min(Math.floor(state.strat),5*state.controller);if(state.autoCtrl&&f>0){state.folien-=f;state.coins+=f*pFolie();sold+=f}if(state.autoCtrlS&&t>0){state.strat-=t;state.coins+=t*pStrat();sold+=t}}
   if(state.autoBank&&state.bankers>0){const n=Math.min(Math.floor(state.startups),2*state.bankers);if(n>0){state.startups-=n;state.coins+=n*pExit();sold+=n}}
   for(const [k,a,stock,bk,per,price] of BRANCHES){if(!state[a]||!state[k])continue;const n=Math.min(Math.floor(state[stock])-(stock==='furn'?furnNeed():0),per*state[k]);if(n>0){state[stock]-=n;state.coins+=n*price*BR_MULT[Math.min(state[bk],6)];sold++}}

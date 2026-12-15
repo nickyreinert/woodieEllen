@@ -20,7 +20,7 @@ const GRASS_PRICE=5;
 const WOOL_N=[20,60,200,600],YARN_N=[10,30,100,300],SWE_N=[5,15,50,150];
 // Wool the automatics can take per tick (halls with ads, spinneries) and the stock Schäferinnen build up before they wait for sales:
 // without this limit shearing outgrows the sales for good (sheep cap × breed ≫ halls × press) and only wages are wasted
-const woolSinks=()=>state.halls*hallRate()*adAuto('field')+state.spinneries*5;
+const woolSinks=()=>state.halls*hallRate()*adAuto('field')+state.spinneries*PROC.fSpin.batch;
 // plus the wool the halls keep back for other worlds (Schleuderei), so shearing does not stop below that reserve
 const woolBuffer=()=>woolNeed()+Math.max(100,10*woolSinks(),3*WOOL_N[state.ftrader],3*shearAmt());
 let pWool=3,pYarn=18,pSweater=100,fLastWage=0,fLastNet=0,fFed=1,world='forest',bornNow=false;
@@ -108,7 +108,7 @@ function fieldStep(){
   if(fFed>0.9&&state.sheep<scap){const s0=state.sheep;state.breed+=state.sheep*0.03;while(state.breed>=1&&state.sheep<scap){state.sheep++;state.breed--}if(state.sheep>s0)bornNow=true}
   if(fFed<0.3){state.hunger++;if(state.hunger>=5){state.sheep=Math.max(2,state.sheep-1);state.hunger=0}}else state.hunger=0;
   const wb=woolBuffer();for(let i=0;i<(state.autoShear?cnt(state.shepherds):0);i++){const w=fWage();if(state.wool>=wb)break;if(state.coins<w||state.fleece<=0)continue;const take=Math.min(state.fleece,shearAmt());state.fleece-=take;state.wool+=take;state.coins-=w;paid+=w;sheared++}
-  for(let i=0;i<(state.autoSpin?cnt(state.spinneries):0);i++){const w=fWage();if(state.wool>=5&&state.coins>=w){state.wool-=5;state.yarn+=procOut('fSpin');state.coins-=w;paid+=w;spun++}}
+  for(let i=0;i<(state.autoSpin?cnt(state.spinneries):0);i++){const w=fWage();if(state.wool>=PROC.fSpin.batch&&state.coins>=w){state.wool-=PROC.fSpin.batch;state.yarn+=procOut('fSpin');state.coins-=w;paid+=w;spun++}}
   for(let i=0;i<(state.autoKnit?cnt(state.knitters):0);i++){const w=fWage();if(state.yarn>=4&&state.coins>=w){state.yarn-=4;state.sweater+=procOut('fKnit');state.coins-=w;paid+=w;knit++}}
   // halls keep back the wool another world is saving for (like Holzhandel and Baumarkt), see resNeed
   const wn=woolNeed();for(let i=0;i<(state.autoWool?cnt(state.halls*adAuto('field')):0);i++){const n=Math.min(state.wool-wn,hallRate());if(n>0){state.wool-=n;state.coins+=n*hallPrice();sold++}}
